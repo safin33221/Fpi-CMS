@@ -29,27 +29,29 @@ export default function EditAcademicSessionDialog({
     open,
     onOpenChange,
 }: Props) {
-    const [name, setName] = useState("");
-    const [startDate, setStartDate] = useState("");
-    const [endDate, setEndDate] = useState("");
-    const [isCurrent, setIsCurrent] = useState(false);
-    const [isActive, setIsActive] = useState(true);
+    const [name, setName] = useState(session?.name ?? "");
+    const [startDate, setStartDate] = useState(
+        session?.startDate ? session.startDate.split("T")[0] : ""
+    );
+    const [endDate, setEndDate] = useState(
+        session?.endDate ? session.endDate.split("T")[0] : ""
+    );
+    const [isCurrent, setIsCurrent] = useState(session?.isCurrent ?? false);
+    const [isActive, setIsActive] = useState(session?.isActive ?? true);
     const [error, setError] = useState<string | null>(null);
+    const [prevSessionId, setPrevSessionId] = useState<string | null>(session?.id ?? null);
 
     const [isPending, startTransition] = useTransition();
 
-    useEffect(() => {
-        if (session) {
-            setName(session.name);
-            setStartDate(
-                session.startDate ? session.startDate.split("T")[0] : ""
-            );
-            setEndDate(session.endDate ? session.endDate.split("T")[0] : "");
-            setIsCurrent(session.isCurrent);
-            setIsActive(session.isActive);
-            setError(null);
-        }
-    }, [session]);
+    if (session && session.id !== prevSessionId) {
+        setPrevSessionId(session.id);
+        setName(session.name);
+        setStartDate(session.startDate ? session.startDate.split("T")[0] : "");
+        setEndDate(session.endDate ? session.endDate.split("T")[0] : "");
+        setIsCurrent(session.isCurrent);
+        setIsActive(session.isActive);
+        setError(null);
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();

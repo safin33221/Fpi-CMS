@@ -3,7 +3,6 @@
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "react-hot-toast";
 import {
-    FileBarChart,
     Download,
     Printer,
     Building2,
@@ -188,38 +187,32 @@ export default function AdminReportsCenter({ initialReport, departments }: Props
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between print:hidden">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
                 <div>
-                    <div className="flex items-center gap-2 mb-1">
-                        <Badge variant="outline" className="gap-1 bg-primary/5 text-primary border-primary/20">
-                            <FileBarChart className="h-3 w-3" />
-                            Institutional Reporting
-                        </Badge>
-                    </div>
-                    <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+                    <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground">
                         Reports & Data Export Center
                     </h1>
-                    <p className="text-sm text-muted-foreground mt-0.5">
+                    <p className="text-[13px] md:text-sm text-muted-foreground mt-1">
                         Generate, filter, print, and export official campus ERP reports.
                     </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Button
                         variant="outline"
                         size="sm"
                         onClick={() => loadReport(reportType, departmentFilter, statusFilter)}
                         disabled={isPending}
                     >
-                        <RefreshCw className={`h-4 w-4 mr-1.5 ${isPending ? "animate-spin" : ""}`} />
+                        <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
                         Refresh
                     </Button>
                     <Button variant="outline" size="sm" onClick={handlePrint}>
-                        <Printer className="h-4 w-4 mr-1.5" />
+                        <Printer className="h-3.5 w-3.5" />
                         Print
                     </Button>
                     <Button size="sm" onClick={handleExportCsv} disabled={filteredRows.length === 0}>
-                        <Download className="h-4 w-4 mr-1.5" />
+                        <Download className="h-3.5 w-3.5" />
                         Export CSV
                     </Button>
                 </div>
@@ -235,10 +228,10 @@ export default function AdminReportsCenter({ initialReport, departments }: Props
                             key={item.type}
                             type="button"
                             onClick={() => handleTypeChange(item.type)}
-                            className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                            className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
                                 active
-                                    ? "border-primary bg-primary/5 shadow-xs"
-                                    : "bg-card hover:border-primary/40"
+                                    ? "border-primary bg-primary/5"
+                                    : "border-border bg-card hover:border-slate-300 hover:bg-slate-50/70"
                             }`}
                         >
                             <div className="flex items-center justify-between mb-1.5">
@@ -248,10 +241,10 @@ export default function AdminReportsCenter({ initialReport, departments }: Props
                                     }`}
                                 />
                                 {active && (
-                                    <Badge className="text-[10px] px-1.5 py-0">Active</Badge>
+                                    <Badge variant="default">Active</Badge>
                                 )}
                             </div>
-                            <p className="text-sm font-semibold">{item.title}</p>
+                            <p className="text-[13px] font-medium text-foreground">{item.title}</p>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 {item.description}
                             </p>

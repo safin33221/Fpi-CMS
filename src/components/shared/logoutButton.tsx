@@ -1,13 +1,17 @@
 "use client";
 
-
 import { logoutUser } from "@/services/auth/logout";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 
+interface LogoutButtonProps {
+    compact?: boolean;
+    className?: string;
+}
 
-export default function LogoutButton() {
+export default function LogoutButton({ compact = false, className }: LogoutButtonProps) {
     const router = useRouter();
     const [isPending, setIsPending] = useState(false);
 
@@ -16,12 +20,9 @@ export default function LogoutButton() {
         try {
             const result = await logoutUser();
             if (result.success) {
-                // Redirect to login or home page
                 router.replace("/login");
-                // Optionally clear client-side auth state (e.g., context, localStorage)
             } else {
                 console.error("Logout failed");
-                // Show error toast/notification
             }
         } catch (error) {
             console.error("Unexpected error during logout:", error);
@@ -32,14 +33,20 @@ export default function LogoutButton() {
 
     return (
         <button
-
-            className="flex items-center gap-2 rounded-xl px-4 py-3 text-red-500 hover:bg-red-500/5"
+            type="button"
+            title={compact ? "Logout" : undefined}
+            className={cn(
+                "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-[#FFF1F2] hover:text-[#BE123C] disabled:opacity-50",
+                compact && "justify-center px-2",
+                className
+            )}
             onClick={handleLogout}
             disabled={isPending}
         >
-            <LogOut className="h-5 w-5" />
-            {isPending ? "Logging out..." : "Logout"}
+            <LogOut className="h-4 w-4 shrink-0" />
+            {!compact && (
+                <span>{isPending ? "Signing out..." : "Sign out"}</span>
+            )}
         </button>
     );
 }
-

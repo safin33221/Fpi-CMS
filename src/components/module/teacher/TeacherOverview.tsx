@@ -4,22 +4,21 @@ import Link from "next/link";
 import {
     AlertTriangle,
     ArrowUpRight,
-    BookOpen,
     CalendarDays,
     ClipboardCheck,
     Clock,
-    GraduationCap,
     MapPin,
     PenSquare,
     Presentation,
-    Sparkles,
-    Users,
 } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import RefreshButton from "@/components/shared/RefreshButton";
+import { KpiCard } from "@/components/shared/KpiCard";
+import { ChartCard, CleanBarChart } from "@/components/shared/ChartCard";
+import EmptyState from "@/components/shared/EmptyState";
 import { TeacherOverviewData } from "@/types/teacher-dashboard";
 import { Weekday } from "@/types/routine";
 
@@ -40,14 +39,16 @@ const DAY_LABELS: Record<Weekday, string> = {
 export default function TeacherOverview({ data }: Props) {
     if (!data) {
         return (
-            <Card className="border-destructive/30 bg-destructive/5">
-                <CardContent className="flex flex-col items-center justify-center py-14 text-center space-y-3">
-                    <AlertTriangle className="h-10 w-10 text-destructive" />
-                    <h2 className="text-lg font-semibold">Unable to Load Teacher Dashboard</h2>
-                    <p className="text-sm text-muted-foreground max-w-md">
-                        Could not retrieve your teaching overview. Ensure your teacher profile is configured and the backend server is running.
-                    </p>
-                    <RefreshButton />
+            <Card className="border-destructive/30">
+                <CardContent className="py-10">
+                    <EmptyState
+                        icon={AlertTriangle}
+                        title="Unable to load teacher dashboard"
+                        description="Ensure your teacher profile is configured and the backend server is running."
+                    />
+                    <div className="flex justify-center mt-2">
+                        <RefreshButton />
+                    </div>
                 </CardContent>
             </Card>
         );
@@ -64,140 +65,84 @@ export default function TeacherOverview({ data }: Props) {
         recentAttendance,
     } = data;
 
-    const maxWeeklySlots = Math.max(1, ...weeklyCoverage.map((d) => d.slots));
-
-    const kpiCards = [
-        {
-            title: "Assigned Subjects",
-            value: kpis.assignedSubjects,
-            subtext: `${kpis.marksEntriesCount} marks entries recorded`,
-            icon: BookOpen,
-            href: "/teacher/dashboard/classes",
-            accent: "text-blue-600 bg-blue-500/10 border-blue-500/20",
-        },
-        {
-            title: "Total Students",
-            value: kpis.totalStudents,
-            subtext: "Across your assigned cohorts",
-            icon: GraduationCap,
-            href: "/teacher/dashboard/classes",
-            accent: "text-indigo-600 bg-indigo-500/10 border-indigo-500/20",
-        },
-        {
-            title: "Weekly Classes",
-            value: kpis.weeklyClasses,
-            subtext: `${kpis.attendanceRecordsCount} attendance records saved`,
-            icon: CalendarDays,
-            href: "/teacher/dashboard/routine",
-            accent: "text-violet-600 bg-violet-500/10 border-violet-500/20",
-        },
-        {
-            title: "Today's Classes",
-            value: kpis.todaysClasses,
-            subtext: `Schedule for ${DAY_LABELS[todayWeekday] ?? todayWeekday}`,
-            icon: Clock,
-            href: "/teacher/dashboard/routine",
-            accent: "text-emerald-600 bg-emerald-500/10 border-emerald-500/20",
-        },
-    ];
-
     const quickModules = [
-        {
-            title: "My Classes",
-            desc: "Subjects & student rosters",
-            href: "/teacher/dashboard/classes",
-            icon: Presentation,
-        },
-        {
-            title: "Class Routine",
-            desc: "Weekly schedule & rooms",
-            href: "/teacher/dashboard/routine",
-            icon: CalendarDays,
-        },
-        {
-            title: "Attendance",
-            desc: "Daily roll-call & history",
-            href: "/teacher/dashboard/attendance",
-            icon: ClipboardCheck,
-        },
-        {
-            title: "Marks Entry",
-            desc: "Theory, practical & exam marks",
-            href: "/teacher/dashboard/marks",
-            icon: PenSquare,
-        },
+        { title: "My Classes", desc: "Subjects & student rosters", href: "/teacher/dashboard/classes", icon: Presentation },
+        { title: "Class Routine", desc: "Weekly schedule & rooms", href: "/teacher/dashboard/routine", icon: CalendarDays },
+        { title: "Attendance", desc: "Daily roll-call & history", href: "/teacher/dashboard/attendance", icon: ClipboardCheck },
+        { title: "Marks Entry", desc: "Theory, practical & exam marks", href: "/teacher/dashboard/marks", icon: PenSquare },
     ];
+
+    const weeklyChartData = weeklyCoverage.map((item) => ({
+        label: `${DAY_LABELS[item.day]}${item.day === todayWeekday ? " (Today)" : ""}`,
+        value: item.slots,
+        secondaryLabel: item.slots === 1 ? "class" : "classes",
+    }));
 
     return (
         <div className="space-y-6">
             {/* Faculty Header */}
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                        <Badge variant="outline" className="gap-1 bg-primary/5 text-primary border-primary/20">
-                            <Users className="h-3.5 w-3.5" />
-                            {teacher.department.name} ({teacher.department.code})
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground">
+                            {teacher.name}
+                        </h1>
+                        <Badge variant="neutral">
+                            {teacher.department.code}
                         </Badge>
-                        <Badge variant="secondary" className="text-xs font-mono">
+                        <Badge variant="neutral" className="font-mono tabular-nums">
                             ID: {teacher.teacherId}
                         </Badge>
                         {currentSession && (
-                            <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400">
-                                <Sparkles className="h-3 w-3 mr-1" />
+                            <Badge variant="success">
                                 Session: {currentSession.name}
                             </Badge>
                         )}
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                        {teacher.name}
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-0.5">
+                    <p className="text-[13px] md:text-sm text-muted-foreground mt-1">
                         {teacher.designation}
-                        {teacher.qualification ? ` • ${teacher.qualification}` : ""} — Teaching Workspace & Classroom Command Center
+                        {teacher.qualification ? ` · ${teacher.qualification}` : ""} · {teacher.department.name}
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
+                    <RefreshButton />
                     <Link
                         href="/teacher/dashboard/attendance"
                         className={buttonVariants({ variant: "default", size: "sm" })}
                     >
-                        <ClipboardCheck className="h-4 w-4 mr-1.5" />
+                        <ClipboardCheck className="h-3.5 w-3.5" />
                         Take Attendance
                     </Link>
-                    <RefreshButton />
                 </div>
             </div>
 
-            {/* KPI Cards */}
+            {/* 4-Column KPI Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {kpiCards.map((card) => {
-                    const Icon = card.icon;
-                    return (
-                        <Link key={card.title} href={card.href} className="group block">
-                            <Card className="h-full transition-all hover:shadow-md hover:border-primary/40">
-                                <CardContent className="p-5">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div>
-                                            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                                                {card.title}
-                                            </p>
-                                            <p className="text-3xl font-bold mt-2 tracking-tight">
-                                                {card.value}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground mt-1.5">
-                                                {card.subtext}
-                                            </p>
-                                        </div>
-                                        <div className={`p-2.5 rounded-xl border ${card.accent}`}>
-                                            <Icon className="h-5 w-5" />
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </Link>
-                    );
-                })}
+                <KpiCard
+                    label="Assigned Subjects"
+                    value={kpis.assignedSubjects}
+                    subtext={`${kpis.marksEntriesCount} marks entries recorded`}
+                    href="/teacher/dashboard/classes"
+                />
+                <KpiCard
+                    label="Total Students"
+                    value={kpis.totalStudents}
+                    subtext="Across your assigned cohorts"
+                    href="/teacher/dashboard/classes"
+                />
+                <KpiCard
+                    label="Weekly Classes"
+                    value={kpis.weeklyClasses}
+                    subtext={`${kpis.attendanceRecordsCount} attendance records saved`}
+                    href="/teacher/dashboard/routine"
+                />
+                <KpiCard
+                    label="Today's Classes"
+                    value={kpis.todaysClasses}
+                    subtext={`Schedule for ${DAY_LABELS[todayWeekday] ?? todayWeekday}`}
+                    href="/teacher/dashboard/routine"
+                />
             </div>
 
             {/* Quick Modules */}
@@ -205,33 +150,33 @@ export default function TeacherOverview({ data }: Props) {
                 {quickModules.map((mod) => {
                     const Icon = mod.icon;
                     return (
-                        <Link key={mod.href} href={mod.href}>
-                            <Card className="h-full hover:border-primary/40 hover:bg-accent/30 transition-colors">
-                                <CardContent className="p-4 flex items-center justify-between gap-3">
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
-                                            <Icon className="h-4 w-4" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <p className="font-semibold text-sm truncate">{mod.title}</p>
-                                            <p className="text-xs text-muted-foreground truncate">{mod.desc}</p>
-                                        </div>
-                                    </div>
-                                    <ArrowUpRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                                </CardContent>
-                            </Card>
+                        <Link
+                            key={mod.href}
+                            href={mod.href}
+                            className="rounded-xl border border-border bg-card p-4 flex items-center justify-between gap-3 transition-colors hover:border-slate-300 hover:bg-slate-50/70"
+                        >
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/50 text-primary shrink-0">
+                                    <Icon className="h-4 w-4" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="font-medium text-[13px] text-foreground truncate">{mod.title}</p>
+                                    <p className="text-xs text-muted-foreground truncate">{mod.desc}</p>
+                                </div>
+                            </div>
+                            <ArrowUpRight className="h-4 w-4 text-muted-foreground shrink-0" />
                         </Link>
                     );
                 })}
             </div>
 
-            {/* Main Grid: Today's Schedule + Weekly Coverage */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <Card className="lg:col-span-2">
-                    <CardHeader className="flex flex-row items-center justify-between pb-3">
+            {/* Today's Schedule + Weekly Load */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <Card className="lg:col-span-2 gap-3 py-5">
+                    <CardHeader className="flex flex-row items-center justify-between px-5">
                         <div>
-                            <CardTitle className="text-lg">Today&apos;s Classes</CardTitle>
-                            <CardDescription>
+                            <CardTitle>Today&apos;s Classes</CardTitle>
+                            <CardDescription className="text-xs">
                                 Scheduled sessions for {todayWeekday.charAt(0) + todayWeekday.slice(1).toLowerCase()}
                             </CardDescription>
                         </div>
@@ -242,41 +187,39 @@ export default function TeacherOverview({ data }: Props) {
                             Full Routine
                         </Link>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-5">
                         {todaysClasses.length === 0 ? (
-                            <div className="rounded-xl border border-dashed p-8 text-center">
-                                <CalendarDays className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                                <p className="font-medium text-sm">No classes scheduled for today</p>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                    Check your weekly routine or review your assigned subjects.
-                                </p>
-                            </div>
+                            <EmptyState
+                                icon={CalendarDays}
+                                title="No classes scheduled today"
+                                description="Check your weekly routine or review your assigned subjects."
+                            />
                         ) : (
-                            <div className="space-y-3">
+                            <div className="divide-y divide-border">
                                 {todaysClasses.map((cls) => (
                                     <div
                                         key={cls.id}
-                                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-4 hover:bg-accent/30 transition-colors"
+                                        className="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                                     >
-                                        <div className="space-y-1">
+                                        <div className="space-y-1 min-w-0">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <Badge variant="outline" className="font-mono text-xs">
+                                                <Badge variant="neutral" className="font-mono">
                                                     {cls.subjectCode}
                                                 </Badge>
-                                                <span className="font-semibold text-sm">
+                                                <span className="font-medium text-[13px] text-foreground">
                                                     {cls.subjectName}
                                                 </span>
-                                                <Badge variant="secondary" className="text-xs">
+                                                <Badge variant="info">
                                                     {cls.semesterName}
                                                 </Badge>
                                             </div>
-                                            <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                                            <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground tabular-nums">
                                                 <span className="inline-flex items-center gap-1 font-medium text-foreground">
                                                     <Clock className="h-3.5 w-3.5 text-primary" />
                                                     {cls.startTime} - {cls.endTime}
                                                 </span>
                                                 <span className="inline-flex items-center gap-1">
-                                                    <MapPin className="h-3.5 w-3.5 text-blue-600" />
+                                                    <MapPin className="h-3.5 w-3.5" />
                                                     Room {cls.roomCode}
                                                     {cls.buildingName ? ` (${cls.buildingName})` : ""}
                                                 </span>
@@ -287,13 +230,13 @@ export default function TeacherOverview({ data }: Props) {
                                         <div className="flex items-center gap-2 shrink-0">
                                             <Link
                                                 href={`/teacher/dashboard/attendance?classId=${cls.subjectAssignmentId}`}
-                                                className={buttonVariants({ variant: "outline", size: "sm" })}
+                                                className={buttonVariants({ variant: "outline", size: "xs" })}
                                             >
                                                 Attendance
                                             </Link>
                                             <Link
                                                 href={`/teacher/dashboard/marks?classId=${cls.subjectAssignmentId}`}
-                                                className={buttonVariants({ variant: "secondary", size: "sm" })}
+                                                className={buttonVariants({ variant: "secondary", size: "xs" })}
                                             >
                                                 Marks
                                             </Link>
@@ -305,82 +248,58 @@ export default function TeacherOverview({ data }: Props) {
                     </CardContent>
                 </Card>
 
-                {/* Weekly Routine Coverage */}
-                <Card>
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-lg">Weekly Load</CardTitle>
-                        <CardDescription>Classes per day across the week</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        {weeklyCoverage.map((item) => {
-                            const widthPct = Math.round((item.slots / maxWeeklySlots) * 100);
-                            const isToday = item.day === todayWeekday;
-                            return (
-                                <div key={item.day} className="space-y-1">
-                                    <div className="flex items-center justify-between text-xs">
-                                        <span className={isToday ? "font-bold text-primary" : "font-medium"}>
-                                            {DAY_LABELS[item.day]} {isToday ? "(Today)" : ""}
-                                        </span>
-                                        <span className="text-muted-foreground">
-                                            {item.slots} {item.slots === 1 ? "class" : "classes"}
-                                        </span>
-                                    </div>
-                                    <div className="h-2 rounded-full bg-muted overflow-hidden">
-                                        <div
-                                            className={`h-full rounded-full transition-all ${
-                                                isToday ? "bg-primary" : "bg-primary/60"
-                                            }`}
-                                            style={{ width: `${item.slots > 0 ? Math.max(10, widthPct) : 0}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </CardContent>
-                </Card>
+                <ChartCard
+                    title="Weekly Load"
+                    description="Classes per day across the week"
+                >
+                    <CleanBarChart data={weeklyChartData} />
+                </ChartCard>
             </div>
 
             {/* Bottom Grid: Assigned Classes + Recent Attendance */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <Card className="gap-3 py-5">
+                    <CardHeader className="flex flex-row items-center justify-between px-5">
                         <div>
-                            <CardTitle className="text-lg">Assigned Classes</CardTitle>
-                            <CardDescription>Subjects & student cohorts you teach</CardDescription>
+                            <CardTitle>Assigned Classes</CardTitle>
+                            <CardDescription className="text-xs">
+                                Subjects & student cohorts you teach
+                            </CardDescription>
                         </div>
                         <Link
                             href="/teacher/dashboard/classes"
-                            className={buttonVariants({ variant: "ghost", size: "sm" })}
+                            className={buttonVariants({ variant: "outline", size: "sm" })}
                         >
-                            View All
+                            View all
                         </Link>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-5">
                         {assignedClasses.length === 0 ? (
-                            <p className="text-sm text-muted-foreground py-6 text-center">
-                                No classes have been assigned to you yet.
-                            </p>
+                            <EmptyState
+                                title="No assigned classes"
+                                description="Subjects assigned to you will appear here."
+                            />
                         ) : (
-                            <div className="space-y-2.5">
+                            <div className="divide-y divide-border">
                                 {assignedClasses.slice(0, 5).map((cls) => (
                                     <div
                                         key={cls.subjectAssignmentId}
-                                        className="flex items-center justify-between gap-3 rounded-lg border p-3"
+                                        className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                                     >
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-2">
-                                                <Badge variant="outline" className="font-mono text-xs shrink-0">
+                                                <Badge variant="neutral" className="font-mono shrink-0">
                                                     {cls.subjectCode}
                                                 </Badge>
-                                                <p className="font-medium text-sm truncate">
+                                                <p className="font-medium text-[13px] text-foreground truncate">
                                                     {cls.subjectName}
                                                 </p>
                                             </div>
-                                            <p className="text-xs text-muted-foreground mt-1">
-                                                {cls.departmentCode} • {cls.semesterName} • {cls.weeklySlotsCount} weekly slots
+                                            <p className="text-xs text-muted-foreground tabular-nums mt-1">
+                                                {cls.departmentCode} · {cls.semesterName} · {cls.weeklySlotsCount} weekly slots
                                             </p>
                                         </div>
-                                        <Badge variant="secondary" className="shrink-0">
+                                        <Badge variant="info" className="shrink-0 tabular-nums">
                                             {cls.studentCount} students
                                         </Badge>
                                     </div>
@@ -390,63 +309,52 @@ export default function TeacherOverview({ data }: Props) {
                     </CardContent>
                 </Card>
 
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <Card className="gap-3 py-5">
+                    <CardHeader className="flex flex-row items-center justify-between px-5">
                         <div>
-                            <CardTitle className="text-lg">Recent Attendance Sessions</CardTitle>
-                            <CardDescription>Latest roll-calls recorded by you</CardDescription>
+                            <CardTitle>Recent Attendance Sessions</CardTitle>
+                            <CardDescription className="text-xs">
+                                Latest roll-calls recorded by you
+                            </CardDescription>
                         </div>
                         <Link
                             href="/teacher/dashboard/attendance"
-                            className={buttonVariants({ variant: "ghost", size: "sm" })}
+                            className={buttonVariants({ variant: "outline", size: "sm" })}
                         >
                             Open Attendance
                         </Link>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-5">
                         {recentAttendance.length === 0 ? (
-                            <div className="py-6 text-center">
-                                <p className="text-sm text-muted-foreground">
-                                    No attendance sessions recorded yet.
-                                </p>
-                                <Link
-                                    href="/teacher/dashboard/attendance"
-                                    className={buttonVariants({ variant: "outline", size: "sm", className: "mt-3" })}
-                                >
-                                    Record First Attendance
-                                </Link>
-                            </div>
+                            <EmptyState
+                                title="No attendance sessions yet"
+                                description="Record your first class attendance to see history here."
+                            />
                         ) : (
-                            <div className="space-y-2.5">
+                            <div className="divide-y divide-border">
                                 {recentAttendance.map((att) => (
                                     <div
                                         key={`${att.subjectAssignmentId}-${att.date}`}
-                                        className="flex items-center justify-between gap-3 rounded-lg border p-3"
+                                        className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                                     >
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-2">
-                                                <Badge variant="outline" className="font-mono text-xs">
+                                                <Badge variant="neutral" className="font-mono">
                                                     {att.subjectCode}
                                                 </Badge>
-                                                <p className="font-medium text-sm truncate">
+                                                <p className="font-medium text-[13px] text-foreground truncate">
                                                     {att.subjectName}
                                                 </p>
                                             </div>
-                                            <p className="text-xs text-muted-foreground mt-1">
-                                                {att.date} • {att.semesterName}
+                                            <p className="text-xs text-muted-foreground tabular-nums mt-1">
+                                                {att.date} · {att.semesterName}
                                             </p>
                                         </div>
-                                        <div className="flex items-center gap-1.5 shrink-0 text-xs">
-                                            <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20">
-                                                P: {att.present}
-                                            </Badge>
-                                            <Badge className="bg-rose-500/10 text-rose-700 border-rose-500/20">
-                                                A: {att.absent}
-                                            </Badge>
+                                        <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
+                                            <Badge variant="success">P: {att.present}</Badge>
+                                            <Badge variant="danger">A: {att.absent}</Badge>
                                             {att.late > 0 && (
-                                                <Badge className="bg-amber-500/10 text-amber-700 border-amber-500/20">
-                                                    L: {att.late}
-                                                </Badge>
+                                                <Badge variant="warning">L: {att.late}</Badge>
                                             )}
                                         </div>
                                     </div>

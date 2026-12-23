@@ -20,29 +20,17 @@ export const StudentColumns: columns<IStudent>[] = [
     {
         header: "Student",
         accessor: (student) => (
-            <div className="flex items-center gap-3">
-                <div
-                    className="
-                        flex h-10 w-10 items-center justify-center
-                        rounded-xl
-                        bg-linear-to-br
-                        from-sky-500
-                        via-blue-500
-                        to-indigo-500
-                        text-sm font-semibold
-                        text-white
-                        shadow-md
-                    "
-                >
-                    {student.name.charAt(0)}
+            <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    {student.name.charAt(0).toUpperCase()}
                 </div>
 
-                <div>
-                    <p className="font-medium">
+                <div className="min-w-0">
+                    <p className="font-medium text-foreground truncate">
                         {student.name}
                     </p>
 
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground truncate">
                         {student.user?.email ??
                             student.user?.loginId}
                     </p>
@@ -54,8 +42,8 @@ export const StudentColumns: columns<IStudent>[] = [
     {
         header: "Academic",
         accessor: (student) => (
-            <div className="space-y-1">
-                <p className="font-medium">
+            <div className="space-y-0.5 tabular-nums">
+                <p className="font-medium text-foreground">
                     Roll: {student.roll}
                 </p>
 

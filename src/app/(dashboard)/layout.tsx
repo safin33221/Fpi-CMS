@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 
-
 import DashboardNavbar from "@/components/module/dashboard/DashboardNavbar";
 import DashboardSidebar from "@/components/module/dashboard/DashboardSidebar";
 
@@ -10,21 +9,21 @@ export default function Layout({
     children: React.ReactNode;
 }) {
     return (
-        <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]">
-            {/* Sidebar */}
-            <aside className="hidden lg:block lg:sticky lg:top-0 lg:h-dvh">
+        <div className="min-h-dvh bg-background flex">
+            {/* Collapsible Left Sidebar */}
+            <aside className="hidden lg:block lg:sticky lg:top-0 lg:h-dvh shrink-0 z-30">
                 <DashboardSidebar />
             </aside>
 
-            {/* Right Content */}
-            <div className="relative">
-                {/* Navbar */}
-                <header className="fixed top-0 right-0 left-0 lg:left-72 z-40 h-16 border-b bg-background/90 backdrop-blur">
+            {/* Main Content Column */}
+            <div className="flex-1 min-w-0 flex flex-col">
+                {/* Sticky 56px Top Bar */}
+                <header className="sticky top-0 z-20 h-14 border-b border-border bg-card/95 backdrop-blur-xs">
                     <DashboardNavbar />
                 </header>
 
-                {/* Page */}
-                <main className="mt-16 md:mt-20 p-4 lg:p-6">
+                {/* Page Canvas */}
+                <main className="flex-1 px-4 py-5 md:px-6 md:py-6 max-w-[1600px] w-full mx-auto">
                     {children}
                 </main>
             </div>

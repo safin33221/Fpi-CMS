@@ -97,8 +97,25 @@ export default function AddRoutineDialog({
     defaultSemesterId,
     sessions = [],
 }: Props) {
-    const [semesterId, setSemesterId] = useState(defaultSemesterId ?? semesters[0]?.id ?? "");
-    const [academicSessionId, setAcademicSessionId] = useState<string>("");
+    const resolveSessionForSemester = (targetSemId: string): string => {
+        if (!sessions || sessions.length === 0) return "";
+        const sem = semesters.find((s) => s.id === targetSemId);
+        if (sem) {
+            const semNum = sem.number || 1;
+            const batchIdx = Math.floor((semNum - 1) / 2);
+            if (sessions[batchIdx]) {
+                return sessions[batchIdx].id;
+            }
+        }
+        return sessions[0]?.id ?? "";
+    };
+
+    const initialSemesterId = defaultSemesterId ?? semesters[0]?.id ?? "";
+    const [semesterId, setSemesterId] = useState(initialSemesterId);
+    const [academicSessionId, setAcademicSessionId] = useState<string>(() =>
+        resolveSessionForSemester(initialSemesterId)
+    );
+    const [prevSemesterId, setPrevSemesterId] = useState<string>(initialSemesterId);
     const [subjectAssignmentId, setSubjectAssignmentId] = useState("");
     const [teacherId, setTeacherId] = useState("");
     const [roomId, setRoomId] = useState("");
@@ -109,22 +126,11 @@ export default function AddRoutineDialog({
 
     const [isPending, startTransition] = useTransition();
 
-    // Auto-select session matching semester batch
-    useEffect(() => {
-        if (!sessions || sessions.length === 0) return;
-        const sem = semesters.find((s) => s.id === semesterId);
-        if (sem) {
-            const semNum = sem.number || 1;
-            const batchIdx = Math.floor((semNum - 1) / 2);
-            if (sessions[batchIdx]) {
-                setAcademicSessionId(sessions[batchIdx].id);
-                return;
-            }
-        }
-        if (sessions[0]) {
-            setAcademicSessionId(sessions[0].id);
-        }
-    }, [semesterId, semesters, sessions]);
+    if (semesterId !== prevSemesterId) {
+        setPrevSemesterId(semesterId);
+        const matched = resolveSessionForSemester(semesterId);
+        if (matched) setAcademicSessionId(matched);
+    }
 
     // Human readable selected objects (prevents raw UUIDs from ever displaying)
     const selectedSession = useMemo(

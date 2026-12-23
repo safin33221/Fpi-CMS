@@ -294,7 +294,7 @@ export default function RoomManagement({ rooms }: Props) {
                                         <DoorOpen className="h-10 w-10 mx-auto opacity-40 mb-2" />
                                         <p className="font-semibold text-sm">কোনো ক্লাসরুম বা ল্যাব পাওয়া যায়নি</p>
                                         <p className="text-xs text-muted-foreground mt-0.5">
-                                            উপরে "নতুন রুম যুক্ত করুন" বাটনে ক্লিক করে ক্যাম্পাস রুম এন্ট্রি দিন।
+                                            উপরে &ldquo;নতুন রুম যুক্ত করুন&rdquo; বাটনে ক্লিক করে ক্যাম্পাস রুম এন্ট্রি দিন।
                                         </p>
                                     </td>
                                 </tr>

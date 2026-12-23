@@ -26,23 +26,27 @@ interface Props {
 }
 
 export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
-    const [buildingName, setBuildingName] = useState("");
-    const [roomCode, setRoomCode] = useState("");
-    const [capacity, setCapacity] = useState("");
-    const [isActive, setIsActive] = useState(true);
+    const [buildingName, setBuildingName] = useState(
+        room?.buildingName || room?.name || ""
+    );
+    const [roomCode, setRoomCode] = useState(room?.roomCode || room?.code || "");
+    const [capacity, setCapacity] = useState(
+        room?.capacity ? String(room.capacity) : ""
+    );
+    const [isActive, setIsActive] = useState(room?.isActive ?? true);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [prevRoomId, setPrevRoomId] = useState<string | null>(room?.id ?? null);
 
     const [isPending, startTransition] = useTransition();
 
-    useEffect(() => {
-        if (room) {
-            setBuildingName(room.buildingName || room.name || "");
-            setRoomCode(room.roomCode || room.code || "");
-            setCapacity(room.capacity ? String(room.capacity) : "");
-            setIsActive(room.isActive ?? true);
-            setErrorMessage(null);
-        }
-    }, [room]);
+    if (room && room.id !== prevRoomId) {
+        setPrevRoomId(room.id);
+        setBuildingName(room.buildingName || room.name || "");
+        setRoomCode(room.roomCode || room.code || "");
+        setCapacity(room.capacity ? String(room.capacity) : "");
+        setIsActive(room.isActive ?? true);
+        setErrorMessage(null);
+    }
 
     const handleSubmit = () => {
         if (!room) return;

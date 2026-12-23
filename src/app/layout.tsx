@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Roboto_Slab } from "next/font/google";
+import { Geist_Mono, Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "react-hot-toast";
 
-const robotoSlab = Roboto_Slab({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-serif",
+  variable: "--font-sans",
+  display: "swap",
 });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bengali",
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -116,23 +119,33 @@ export default function RootLayout({
     <html
       lang="en"
       className={cn(
-        "h-full bg-white text-neutral-950",
-        geistSans.variable,
-        geistMono.variable,
-        "font-serif",
-        robotoSlab.variable
+        "h-full bg-background text-foreground font-sans antialiased",
+        inter.variable,
+        hindSiliguri.variable,
+        geistMono.variable
       )}
       style={{ colorScheme: "light" }}
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-white text-neutral-950"
+        className="min-h-full flex flex-col bg-background text-foreground font-sans"
       >
         {children}
 
         <Toaster
-          position="top-center"
+          position="top-right"
           reverseOrder={false}
+          toastOptions={{
+            duration: 3500,
+            style: {
+              background: "#FFFFFF",
+              color: "#0F172A",
+              border: "1px solid #E2E8F0",
+              borderRadius: "8px",
+              fontSize: "13px",
+              boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+            },
+          }}
         />
       </body>
     </html>

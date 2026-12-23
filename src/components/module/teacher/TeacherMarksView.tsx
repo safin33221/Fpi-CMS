@@ -102,9 +102,16 @@ export default function TeacherMarksView({ classes, initialClassId }: Props) {
     }, []);
 
     useEffect(() => {
-        if (selectedClassId && examType) {
-            loadSheet(selectedClassId, examType);
-        }
+        if (!selectedClassId || !examType) return;
+        let active = true;
+        Promise.resolve().then(() => {
+            if (active) {
+                loadSheet(selectedClassId, examType);
+            }
+        });
+        return () => {
+            active = false;
+        };
     }, [selectedClassId, examType, loadSheet]);
 
     const filteredStudents = useMemo(() => {

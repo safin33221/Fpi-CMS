@@ -84,9 +84,16 @@ export default function TeacherAttendanceView({ classes, initialClassId }: Props
     }, []);
 
     useEffect(() => {
-        if (selectedClassId && date) {
-            loadSheet(selectedClassId, date);
-        }
+        if (!selectedClassId || !date) return;
+        let active = true;
+        Promise.resolve().then(() => {
+            if (active) {
+                loadSheet(selectedClassId, date);
+            }
+        });
+        return () => {
+            active = false;
+        };
     }, [selectedClassId, date, loadSheet]);
 
     const filteredStudents = useMemo(() => {

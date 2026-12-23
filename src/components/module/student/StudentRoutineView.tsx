@@ -8,7 +8,6 @@ import {
     Printer,
     User,
     BookOpen,
-    Sparkles,
 } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -133,11 +132,11 @@ export default function StudentRoutineView({
 
             {/* Today's Classes Spotlight */}
             {todaysClasses.length > 0 && (
-                <div className="rounded-xl border border-primary/20 bg-linear-to-r from-primary/5 via-sky-50/50 to-transparent p-4 dark:bg-slate-900/50">
-                    <div className="flex items-center gap-2 text-sm font-bold text-primary mb-3">
-                        <Sparkles className="h-4 w-4" />
-                        <span>আজকের ক্লাসের সময়সূচী (Today's Classes)</span>
-                        <Badge variant="default" className="text-xs">
+                <div className="rounded-xl border border-border bg-card p-4">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-foreground mb-3">
+                        <Clock className="h-4 w-4 text-primary" />
+                        <span>আজকের ক্লাসের সময়সূচী (Today&apos;s Classes)</span>
+                        <Badge variant="info">
                             {todaysClasses.length} টি ক্লাস
                         </Badge>
                     </div>

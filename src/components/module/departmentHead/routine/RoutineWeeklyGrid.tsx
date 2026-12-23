@@ -300,7 +300,7 @@ function EmptyRoutineState({
             <BookOpen className="h-10 w-10 text-muted-foreground/60" />
             <h3 className="mt-3 text-base font-semibold">কোনো ক্লাস শিডিউল নেই</h3>
             <p className="mt-1 text-sm text-muted-foreground max-w-sm">
-                এই সেমিস্টার বা দিনে এখনো কোনো ক্লাস নির্ধারণ করা হয়নি। উপরে "নতুন ক্লাস শিডিউল যুক্ত করুন" বাটনে ক্লিক করে ক্লাস যোগ করুন।
+                এই সেমিস্টার বা দিনে এখনো কোনো ক্লাস নির্ধারণ করা হয়নি। উপরে &ldquo;নতুন ক্লাস শিডিউল যুক্ত করুন&rdquo; বাটনে ক্লিক করে ক্লাস যোগ করুন।
             </p>
         </div>
     );
