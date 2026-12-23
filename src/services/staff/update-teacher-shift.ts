@@ -5,11 +5,12 @@ import { serverFetch } from "@/lib/serverFetch";
 
 export async function updateTeacherShift(
     teacherId: string,
-    primaryShift: "MORNING" | "DAY" | null
+    shiftOrPrimary: "MORNING" | "DAY" | "BOTH" | null
 ): Promise<{ success: boolean; message: string }> {
     try {
+        const shift = shiftOrPrimary ?? "BOTH";
         const res = await serverFetch.patch(`/staff/teachers/${teacherId}/shift`, {
-            body: JSON.stringify({ primaryShift }),
+            body: JSON.stringify({ shift }),
         });
         const json = await res.json();
         if (!res.ok) {

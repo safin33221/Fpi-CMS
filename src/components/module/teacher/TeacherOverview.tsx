@@ -32,6 +32,11 @@ import {
 } from "@/lib/time-schedule";
 import { TeacherOverviewData, TeacherTodayClass } from "@/types/teacher-dashboard";
 import { cn } from "@/lib/utils";
+import {
+  ShiftBadge,
+  ShiftFilterToggle,
+  ShiftFilterValue,
+} from "@/components/shared/ShiftBadge";
 
 interface Props {
   data: TeacherOverviewData | null;
@@ -46,6 +51,7 @@ export default function TeacherOverview({ data }: Props) {
   const [selectedClass, setSelectedClass] = useState<TeacherTodayClass | null>(
     null
   );
+  const [shiftFilter, setShiftFilter] = useState<ShiftFilterValue>("ALL");
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -74,9 +80,15 @@ export default function TeacherOverview({ data }: Props) {
 
   const activeData = data ?? cachedData;
 
+  const filteredTodaysClasses = useMemo(() => {
+    const list = activeData?.todaysClasses ?? [];
+    if (shiftFilter === "ALL") return list;
+    return list.filter((c) => c.shift === shiftFilter);
+  }, [activeData?.todaysClasses, shiftFilter]);
+
   const schedule = useMemo(
-    () => resolveDaySchedule(activeData?.todaysClasses ?? [], now),
-    [activeData?.todaysClasses, now]
+    () => resolveDaySchedule(filteredTodaysClasses, now),
+    [filteredTodaysClasses, now]
   );
 
   const todayIso = useMemo(() => now.toISOString().split("T")[0], [now]);
@@ -136,10 +148,11 @@ export default function TeacherOverview({ data }: Props) {
           <p className="text-[12px] font-medium text-slate-500">
             {greeting}, {firstName}
           </p>
-          <div className="flex items-center gap-2 mt-0.5">
+          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
             <span className="text-[13px] font-semibold text-slate-800 truncate">
               {teacher.department.code} · {teacher.designation}
             </span>
+            {teacher.shift && <ShiftBadge shift={teacher.shift} />}
             {currentSession && (
               <StatusPill tone="neutral" className="text-[10px] px-2 py-0">
                 {currentSession.name}
@@ -157,6 +170,13 @@ export default function TeacherOverview({ data }: Props) {
           <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
         </button>
       </div>
+
+      {teacher.shift === "BOTH" && (
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[12px] font-medium text-slate-500">Shift View</span>
+          <ShiftFilterToggle value={shiftFilter} onChange={setShiftFilter} />
+        </div>
+      )}
 
       {/* Pinned Top Hero Card: Now / Up Next */}
       {heroSlot ? (
@@ -324,11 +344,14 @@ export default function TeacherOverview({ data }: Props) {
                   subtitle={`${item.semesterName} · Room ${item.roomCode}`}
                   meta={`${formatTimeDisplay(item.startTime)} – ${formatTimeDisplay(item.endTime)}`}
                   trailing={
-                    submitted ? (
-                      <StatusPill tone="emerald">Done</StatusPill>
-                    ) : phase === "ONGOING" ? (
-                      <StatusPill tone="indigo">Now</StatusPill>
-                    ) : null
+                    <div className="flex items-center gap-1.5">
+                      {item.shift && <ShiftBadge shift={item.shift} />}
+                      {submitted ? (
+                        <StatusPill tone="emerald">Done</StatusPill>
+                      ) : phase === "ONGOING" ? (
+                        <StatusPill tone="indigo">Now</StatusPill>
+                      ) : null}
+                    </div>
                   }
                 />
               );

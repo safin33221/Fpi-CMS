@@ -12,7 +12,8 @@ type AssignTeacherResult = {
 export const assignTeacher = async (
     subjectId: string,
     teacherId: string,
-    subjectAssignmentId: string
+    subjectAssignmentId: string,
+    shift: "MORNING" | "DAY" = "MORNING"
 ): Promise<AssignTeacherResult> => {
     try {
         const res =
@@ -27,6 +28,7 @@ export const assignTeacher = async (
                     body: JSON.stringify({
                         teacherId,
                         subjectAssignmentId,
+                        shift,
                     }),
                 }
             );

@@ -33,6 +33,7 @@ import {
 } from "@/types/teacher-dashboard";
 import TeacherLiveQrPanel from "./TeacherLiveQrPanel";
 import { cn } from "@/lib/utils";
+import { ShiftBadge } from "@/components/shared/ShiftBadge";
 
 interface Props {
   classes: TeacherClassItem[];
@@ -70,31 +71,34 @@ export default function TeacherAttendanceView({
     [classes, selectedClassId]
   );
 
-  const loadSheet = useCallback(async (classId: string, targetDate: string) => {
-    if (!classId) return;
-    setLoading(true);
-    const sheet = await getTeacherAttendanceSheet(classId, targetDate);
-    setLoading(false);
-    if (!sheet) {
-      toast.error("Failed to load attendance sheet");
-      return;
-    }
-    setStudents(sheet.students);
-    setIsSaved(sheet.isSaved);
-  }, []);
+  const loadSheet = useCallback(
+    async (classId: string, targetDate: string, shift?: "MORNING" | "DAY") => {
+      if (!classId) return;
+      setLoading(true);
+      const sheet = await getTeacherAttendanceSheet(classId, targetDate, shift);
+      setLoading(false);
+      if (!sheet) {
+        toast.error("Failed to load attendance sheet");
+        return;
+      }
+      setStudents(sheet.students);
+      setIsSaved(sheet.isSaved);
+    },
+    []
+  );
 
   useEffect(() => {
     if (!selectedClassId || !date) return;
     let active = true;
     Promise.resolve().then(() => {
       if (active) {
-        void loadSheet(selectedClassId, date);
+        void loadSheet(selectedClassId, date, selectedClass?.shift);
       }
     });
     return () => {
       active = false;
     };
-  }, [selectedClassId, date, loadSheet]);
+  }, [selectedClassId, date, selectedClass?.shift, loadSheet]);
 
   const setStudentStatus = (studentId: string, status: AttendanceStatus) => {
     setStudents((prev) =>
@@ -338,9 +342,12 @@ export default function TeacherAttendanceView({
               )}
             >
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-semibold text-slate-900 truncate">
-                  {student.name}
-                </p>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-[14px] font-semibold text-slate-900 truncate">
+                    {student.name}
+                  </p>
+                  {student.shift && <ShiftBadge shift={student.shift} />}
+                </div>
                 <p className="text-[12px] font-medium text-slate-500 tabular-nums mt-0.5">
                   Roll: {student.roll || "—"}
                 </p>

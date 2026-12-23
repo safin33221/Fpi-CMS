@@ -41,6 +41,7 @@ import { fetchStudentActiveSessions } from "@/services/attendance/attendanceClie
 import StudentCheckInSheet from "./StudentCheckInSheet";
 import StudentQRScannerModal from "./StudentQRScannerModal";
 import { cn } from "@/lib/utils";
+import { ShiftBadge } from "@/components/shared/ShiftBadge";
 
 interface Props {
   data: StudentOverviewData | null;
@@ -166,10 +167,12 @@ export default function StudentOverview({ data, fees }: Props) {
           <p className="text-[12px] font-medium text-slate-500">
             {greeting}, {firstName}
           </p>
-          <p className="text-[13px] font-semibold text-slate-800 truncate mt-0.5 tabular-nums">
-            {student.department.code} · {student.semester.name}
-            {student.shift ? ` · ${student.shift === "DAY" ? "Day" : "Morning"} Shift` : ""}
-            {student.roll ? ` · Roll ${student.roll}` : ""}
+          <p className="text-[13px] font-semibold text-slate-800 truncate mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
+            <span>
+              {student.department.code} · {student.semester.name}
+              {student.roll ? ` · Roll ${student.roll}` : ""}
+            </span>
+            {student.shift && <ShiftBadge shift={student.shift} />}
           </p>
         </div>
 
@@ -472,9 +475,10 @@ export default function StudentOverview({ data, fees }: Props) {
                 subtitle={`${item.teacherName} · Room ${item.roomCode}`}
                 meta={`${formatTimeDisplay(item.startTime)} – ${formatTimeDisplay(item.endTime)}`}
                 trailing={
-                  phase === "ONGOING" ? (
-                    <StatusPill tone="indigo">Now</StatusPill>
-                  ) : null
+                  <div className="flex items-center gap-1.5">
+                    {item.shift && <ShiftBadge shift={item.shift} />}
+                    {phase === "ONGOING" && <StatusPill tone="indigo">Now</StatusPill>}
+                  </div>
                 }
               />
             ))}

@@ -23,6 +23,7 @@ export interface IRoom {
 export interface IClassRoutine {
     id: string;
     day: Weekday;
+    shift?: "MORNING" | "DAY";
     startTime: string;
     endTime: string;
     room: IRoom;

@@ -12,9 +12,12 @@ import {
     TeacherOverviewData,
 } from "@/types/teacher-dashboard";
 
-export const getTeacherOverview = async (): Promise<TeacherOverviewData | null> => {
+export const getTeacherOverview = async (
+    shift?: "MORNING" | "DAY"
+): Promise<TeacherOverviewData | null> => {
     try {
-        const res = await serverFetch.get("/teacher-dashboard/overview");
+        const query = shift ? `?shift=${shift}` : "";
+        const res = await serverFetch.get(`/teacher-dashboard/overview${query}`);
         if (!res.ok) return null;
         const result: { success: boolean; data?: TeacherOverviewData } = await res.json();
         return result.data ?? null;
@@ -24,9 +27,12 @@ export const getTeacherOverview = async (): Promise<TeacherOverviewData | null> 
     }
 };
 
-export const getTeacherClasses = async (): Promise<TeacherClassItem[]> => {
+export const getTeacherClasses = async (
+    shift?: "MORNING" | "DAY"
+): Promise<TeacherClassItem[]> => {
     try {
-        const res = await serverFetch.get("/teacher-dashboard/classes");
+        const query = shift ? `?shift=${shift}` : "";
+        const res = await serverFetch.get(`/teacher-dashboard/classes${query}`);
         if (!res.ok) return [];
         const result: { success: boolean; data?: TeacherClassItem[] } = await res.json();
         return result.data ?? [];
@@ -37,11 +43,13 @@ export const getTeacherClasses = async (): Promise<TeacherClassItem[]> => {
 };
 
 export const getTeacherClassStudents = async (
-    subjectAssignmentId: string
+    subjectAssignmentId: string,
+    shift?: "MORNING" | "DAY"
 ): Promise<ClassStudentsResponse | null> => {
     try {
+        const query = shift ? `?shift=${shift}` : "";
         const res = await serverFetch.get(
-            `/teacher-dashboard/classes/${subjectAssignmentId}/students`
+            `/teacher-dashboard/classes/${subjectAssignmentId}/students${query}`
         );
         if (!res.ok) return null;
         const result: { success: boolean; data?: ClassStudentsResponse } = await res.json();
@@ -54,10 +62,12 @@ export const getTeacherClassStudents = async (
 
 export const getTeacherAttendanceSheet = async (
     subjectAssignmentId: string,
-    date: string
+    date: string,
+    shift?: "MORNING" | "DAY"
 ): Promise<AttendanceSheetData | null> => {
     try {
         const params = new URLSearchParams({ subjectAssignmentId, date });
+        if (shift) params.set("shift", shift);
         const res = await serverFetch.get(
             `/teacher-dashboard/attendance?${params.toString()}`
         );

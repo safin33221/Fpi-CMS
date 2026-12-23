@@ -59,6 +59,7 @@ export interface StudentOverviewData {
         startTime: string;
         endTime: string;
         day: Weekday;
+        shift?: "MORNING" | "DAY";
     }>;
     weeklyCoverage: Array<{
         day: Weekday;
@@ -125,6 +126,7 @@ export interface StudentSubjectItem {
     routines: Array<{
         id: string;
         day: Weekday;
+        shift?: "MORNING" | "DAY";
         startTime: string;
         endTime: string;
         roomCode: string;

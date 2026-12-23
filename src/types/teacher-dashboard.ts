@@ -16,6 +16,7 @@ export interface TeacherProfileSummary {
     email: string;
     designation: string;
     qualification: string | null;
+    shift?: "MORNING" | "DAY" | "BOTH";
     profileImage: string | null;
     department: {
         id: string;
@@ -27,6 +28,7 @@ export interface TeacherProfileSummary {
 export interface TeacherTodayClass {
     id: string;
     subjectAssignmentId: string;
+    shift?: "MORNING" | "DAY";
     subjectCode: string;
     subjectName: string;
     departmentName: string;
@@ -41,6 +43,7 @@ export interface TeacherTodayClass {
 
 export interface TeacherAssignedClassSummary {
     subjectAssignmentId: string;
+    shift?: "MORNING" | "DAY";
     subjectCode: string;
     subjectName: string;
     credit: number | null;
@@ -93,6 +96,7 @@ export interface TeacherOverviewData {
 
 export interface TeacherClassItem {
     subjectAssignmentId: string;
+    shift?: "MORNING" | "DAY";
     subject: {
         id: string;
         code: string;
@@ -120,6 +124,7 @@ export interface TeacherClassItem {
     routines: Array<{
         id: string;
         day: Weekday;
+        shift?: "MORNING" | "DAY";
         startTime: string;
         endTime: string;
         roomCode: string;
@@ -138,6 +143,7 @@ export interface ClassStudentItem {
     session: string | null;
     batch: string | null;
     phone: string | null;
+    shift?: "MORNING" | "DAY";
     status: string;
     user?: {
         email: string;
@@ -177,6 +183,7 @@ export interface AttendanceSheetStudent {
     roll: string | null;
     registrationNo: string | null;
     session: string | null;
+    shift?: "MORNING" | "DAY";
     status: AttendanceStatus;
     remarks: string;
 }

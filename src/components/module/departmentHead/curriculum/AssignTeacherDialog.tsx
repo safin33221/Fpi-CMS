@@ -90,6 +90,7 @@ function AssignTeacherForm({
     const [isPending, startTransition] = useTransition();
     const [roomId, setRoomId] = useState("");
     const [day, setDay] = useState<Weekday>("SATURDAY");
+    const [shift, setShift] = useState<"MORNING" | "DAY">("MORNING");
     const [startTime, setStartTime] = useState("");
     const [endTime, setEndTime] = useState("");
     const assignmentRoutines = routines.filter(
@@ -105,7 +106,8 @@ function AssignTeacherForm({
             const result = await assignTeacher(
                 assignment.subjectId,
                 teacherId,
-                assignment.id
+                assignment.id,
+                shift
             );
 
             if (result.success) {
@@ -124,7 +126,7 @@ function AssignTeacherForm({
         if (!teacherId || !roomId || !startTime || !endTime) return;
         setMessage("");
         startTransition(async () => {
-            const result = await createRoutine({ subjectAssignmentId: assignment.id, teacherId, roomId, day, startTime, endTime });
+            const result = await createRoutine({ subjectAssignmentId: assignment.id, teacherId, roomId, day, shift, startTime, endTime });
             if (result.success) {
                 onOpenChange(false);
                 return;
@@ -183,6 +185,24 @@ function AssignTeacherForm({
                 </div>
 
                 <Separator />
+
+                <div className="space-y-2">
+                    <Label htmlFor="assign-shift">Shift (Required)</Label>
+                    <Select
+                        value={shift}
+                        onValueChange={(value) => {
+                            if (value === "MORNING" || value === "DAY") setShift(value);
+                        }}
+                    >
+                        <SelectTrigger id="assign-shift" className="w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="MORNING">1st Shift (Morning)</SelectItem>
+                            <SelectItem value="DAY">2nd Shift (Day)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
 
                 <div className="space-y-2">
                     <Label htmlFor="teacher">Assigned Teacher</Label>

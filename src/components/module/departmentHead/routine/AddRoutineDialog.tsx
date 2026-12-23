@@ -120,6 +120,7 @@ export default function AddRoutineDialog({
     const [teacherId, setTeacherId] = useState("");
     const [roomId, setRoomId] = useState("");
     const [day, setDay] = useState<Weekday>("SATURDAY");
+    const [shift, setShift] = useState<"MORNING" | "DAY">("MORNING");
     const [startTime, setStartTime] = useState("08:00");
     const [endTime, setEndTime] = useState("08:45");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -176,9 +177,10 @@ export default function AddRoutineDialog({
         }
     };
 
-    const handleApplyPreset = (start: string, end: string) => {
+    const handleApplyPreset = (start: string, end: string, presetShift?: "MORNING" | "DAY") => {
         setStartTime(start);
         setEndTime(end);
+        if (presetShift) setShift(presetShift);
         setErrorMessage(null);
     };
 
@@ -213,6 +215,7 @@ export default function AddRoutineDialog({
                 roomId,
                 academicSessionId: academicSessionId || undefined,
                 day,
+                shift,
                 startTime,
                 endTime,
             });
@@ -480,6 +483,29 @@ export default function AddRoutineDialog({
                             </span>
                         </div>
 
+                        {/* Explicit Required Shift Selector */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2">
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                Shift (Required)
+                            </span>
+                            <div className="inline-flex items-center gap-1.5">
+                                {(["MORNING", "DAY"] as const).map((opt) => (
+                                    <button
+                                        key={opt}
+                                        type="button"
+                                        onClick={() => setShift(opt)}
+                                        className={`rounded-md px-3 py-1 text-xs font-semibold border transition-colors ${
+                                            shift === opt
+                                                ? "bg-primary text-primary-foreground border-primary"
+                                                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                                        }`}
+                                    >
+                                        {opt === "MORNING" ? "1st Shift (Morning)" : "2nd Shift (Day)"}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
                         {/* 1st Shift Periods */}
                         <div className="space-y-1.5">
                             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
@@ -494,7 +520,7 @@ export default function AddRoutineDialog({
                                         <button
                                             key={period.label}
                                             type="button"
-                                            onClick={() => handleApplyPreset(period.start, period.end)}
+                                            onClick={() => handleApplyPreset(period.start, period.end, "MORNING")}
                                             className={`flex flex-col items-center justify-center rounded-lg border p-1.5 text-center transition-all cursor-pointer ${
                                                 isSelected
                                                     ? "border-primary bg-primary text-primary-foreground font-bold shadow-xs"
@@ -525,7 +551,7 @@ export default function AddRoutineDialog({
                                             <button
                                                 key={period.label}
                                                 type="button"
-                                                onClick={() => handleApplyPreset(period.start, period.end)}
+                                                onClick={() => handleApplyPreset(period.start, period.end, "MORNING")}
                                                 className={`flex flex-col items-center justify-center rounded-lg border p-1.5 text-center transition-all cursor-pointer ${
                                                     isSelected
                                                         ? "border-primary bg-primary text-primary-foreground font-bold shadow-xs"
@@ -554,7 +580,7 @@ export default function AddRoutineDialog({
                                             <button
                                                 key={period.label}
                                                 type="button"
-                                                onClick={() => handleApplyPreset(period.start, period.end)}
+                                                onClick={() => handleApplyPreset(period.start, period.end, "MORNING")}
                                                 className={`flex flex-col items-center justify-center rounded-lg border p-1.5 text-center transition-all cursor-pointer ${
                                                     isSelected
                                                         ? "border-primary bg-primary text-primary-foreground font-bold shadow-xs"

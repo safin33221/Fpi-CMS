@@ -9,6 +9,7 @@ import {
   StatusPill,
 } from "@/components/mobile/MobilePrimitives";
 import { DaySwitcher } from "@/components/mobile/DaySwitcher";
+import { ShiftBadge } from "@/components/shared/ShiftBadge";
 import {
   formatTimeDisplay,
   getDhakaWeekday,
@@ -81,9 +82,12 @@ export default function StudentRoutineView({
                   {formatTimeDisplay(slot.startTime)} –{" "}
                   {formatTimeDisplay(slot.endTime)}
                 </span>
-                <StatusPill tone="neutral">
-                  {slot.subjectAssignment?.subject?.code ?? "SUB"}
-                </StatusPill>
+                <div className="flex items-center gap-1.5">
+                  {slot.shift && <ShiftBadge shift={slot.shift} />}
+                  <StatusPill tone="neutral">
+                    {slot.subjectAssignment?.subject?.code ?? "SUB"}
+                  </StatusPill>
+                </div>
               </div>
 
               <h3 className="text-[15px] font-semibold text-slate-900">

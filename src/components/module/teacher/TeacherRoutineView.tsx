@@ -10,8 +10,17 @@ import {
   StatusPill,
 } from "@/components/mobile/MobilePrimitives";
 import { DaySwitcher } from "@/components/mobile/DaySwitcher";
-import { formatTimeDisplay, WEEKDAY_ORDER } from "@/lib/time-schedule";
+import {
+  formatTimeDisplay,
+  getDhakaWeekday,
+  WEEKDAY_ORDER,
+} from "@/lib/time-schedule";
 import { IClassRoutine, Weekday } from "@/types/routine";
+import {
+  ShiftBadge,
+  ShiftFilterToggle,
+  ShiftFilterValue,
+} from "@/components/shared/ShiftBadge";
 
 interface Props {
   routines: IClassRoutine[];
@@ -20,50 +29,53 @@ interface Props {
   departmentName: string;
 }
 
-function getTodayWeekday(): Weekday {
-  const map: Weekday[] = [
-    "SUNDAY",
-    "MONDAY",
-    "TUESDAY",
-    "WEDNESDAY",
-    "THURSDAY",
-    "FRIDAY",
-    "SATURDAY",
-  ];
-  return map[new Date().getDay()];
-}
-
 export default function TeacherRoutineView({
   routines,
   designation,
   departmentName,
 }: Props) {
-  const todayWeekday = useMemo(() => getTodayWeekday(), []);
+  const todayWeekday = useMemo(() => getDhakaWeekday(), []);
   const [selectedDay, setSelectedDay] = useState<Weekday>(todayWeekday);
+  const [shiftFilter, setShiftFilter] = useState<ShiftFilterValue>("ALL");
+
+  const hasMultipleShifts = useMemo(() => {
+    const shifts = new Set(routines.map((r) => r.shift).filter(Boolean));
+    return shifts.size > 1;
+  }, [routines]);
+
+  const shiftFilteredRoutines = useMemo(() => {
+    if (shiftFilter === "ALL") return routines;
+    return routines.filter((r) => r.shift === shiftFilter);
+  }, [routines, shiftFilter]);
 
   const countsByDay = useMemo(() => {
     const counts: Partial<Record<Weekday, number>> = {};
     for (const d of WEEKDAY_ORDER) {
-      counts[d.key] = routines.filter((r) => r.day === d.key).length;
+      counts[d.key] = shiftFilteredRoutines.filter((r) => r.day === d.key).length;
     }
     return counts;
-  }, [routines]);
+  }, [shiftFilteredRoutines]);
 
   const dayRoutines = useMemo(
     () =>
-      routines
+      shiftFilteredRoutines
         .filter((r) => r.day === selectedDay)
         .sort((a, b) => a.startTime.localeCompare(b.startTime)),
-    [routines, selectedDay]
+    [shiftFilteredRoutines, selectedDay]
   );
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between px-0.5">
+      <div className="flex items-center justify-between px-0.5 flex-wrap gap-2">
         <p className="text-[12px] font-medium text-slate-500">
           {departmentName} · {designation}
         </p>
-        <StatusPill tone="indigo">{routines.length} slots/wk</StatusPill>
+        <div className="flex items-center gap-2">
+          {hasMultipleShifts && (
+            <ShiftFilterToggle value={shiftFilter} onChange={setShiftFilter} />
+          )}
+          <StatusPill tone="indigo">{shiftFilteredRoutines.length} slots/wk</StatusPill>
+        </div>
       </div>
 
       <DaySwitcher
@@ -89,9 +101,12 @@ export default function TeacherRoutineView({
                   {formatTimeDisplay(slot.startTime)} –{" "}
                   {formatTimeDisplay(slot.endTime)}
                 </span>
-                <StatusPill tone="neutral">
-                  {slot.subjectAssignment?.semester?.name ?? "Class"}
-                </StatusPill>
+                <div className="flex items-center gap-1.5">
+                  {slot.shift && <ShiftBadge shift={slot.shift} />}
+                  <StatusPill tone="neutral">
+                    {slot.subjectAssignment?.semester?.name ?? "Class"}
+                  </StatusPill>
+                </div>
               </div>
 
               <div>

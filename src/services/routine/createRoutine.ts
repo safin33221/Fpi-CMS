@@ -11,6 +11,7 @@ type CreateRoutineInput = {
     roomId: string;
     academicSessionId?: string;
     day: Weekday;
+    shift: "MORNING" | "DAY";
     startTime: string;
     endTime: string;
 };

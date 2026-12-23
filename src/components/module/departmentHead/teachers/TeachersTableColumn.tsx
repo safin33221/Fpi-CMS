@@ -23,22 +23,19 @@ import { updateTeacherShift } from "@/services/staff/update-teacher-shift";
 import { ITeacher } from "@/types/teacher";
 
 function TeacherShiftCell({ teacher }: { teacher: ITeacher }) {
-    const [shift, setShift] = useState<"MORNING" | "DAY" | "UNASSIGNED">(
-        teacher.primaryShift ?? "UNASSIGNED"
+    const [shift, setShift] = useState<"MORNING" | "DAY" | "BOTH">(
+        teacher.shift ?? teacher.primaryShift ?? "BOTH"
     );
     const [saving, setSaving] = useState(false);
 
     const handleChange = async (value: string | null) => {
         if (!value) return;
-        const nextVal = value as "MORNING" | "DAY" | "UNASSIGNED";
+        const nextVal = value as "MORNING" | "DAY" | "BOTH";
         const previous = shift;
         setShift(nextVal);
         setSaving(true);
 
-        const res = await updateTeacherShift(
-            teacher.id,
-            nextVal === "UNASSIGNED" ? null : nextVal
-        );
+        const res = await updateTeacherShift(teacher.id, nextVal);
         setSaving(false);
 
         if (!res.success) {
@@ -54,12 +51,12 @@ function TeacherShiftCell({ teacher }: { teacher: ITeacher }) {
             ? "border-amber-200 bg-amber-50 text-amber-800"
             : shift === "DAY"
               ? "border-indigo-200 bg-indigo-50 text-indigo-800"
-              : "border-slate-200 bg-slate-50 text-slate-600";
+              : "border-emerald-200 bg-emerald-50 text-emerald-700";
 
     return (
         <div className="flex items-center gap-2">
             <Select value={shift} onValueChange={handleChange} disabled={saving}>
-                <SelectTrigger className={`h-8 w-[165px] text-xs font-semibold ${pillClass}`}>
+                <SelectTrigger className={`h-8 w-[180px] text-xs font-semibold ${pillClass}`}>
                     <div className="flex items-center gap-1.5">
                         {saving ? (
                             <Loader2 size={12} className="animate-spin" />
@@ -72,7 +69,7 @@ function TeacherShiftCell({ teacher }: { teacher: ITeacher }) {
                 <SelectContent>
                     <SelectItem value="MORNING">1st Shift (Morning)</SelectItem>
                     <SelectItem value="DAY">2nd Shift (Day)</SelectItem>
-                    <SelectItem value="UNASSIGNED">Remove Shift (Unassigned)</SelectItem>
+                    <SelectItem value="BOTH">Both Shifts (M &amp; D)</SelectItem>
                 </SelectContent>
             </Select>
         </div>
