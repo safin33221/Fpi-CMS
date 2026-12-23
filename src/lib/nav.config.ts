@@ -4,6 +4,7 @@ import { NavSection } from "@/types/nav-menu";
 
 const ALL_ROLES: UserRole[] = [
     UserRole.PRINCIPAL,
+    UserRole.VICE_PRINCIPAL,
     UserRole.ADMIN,
     UserRole.REGISTRAR,
     UserRole.DEPARTMENT_HEAD,
@@ -132,10 +133,34 @@ export const adminNavItems: NavSection[] = [
                 roles: [UserRole.ADMIN, UserRole.PRINCIPAL],
             },
             {
+                title: "System Audit Logs",
+                href: "/admin/dashboard/audit-logs",
+                icon: "ShieldCheck",
+                roles: [UserRole.ADMIN],
+            },
+            {
                 title: "System Settings",
                 href: "/admin/dashboard/settings",
                 icon: "ShieldCheck",
                 roles: [UserRole.ADMIN],
+            },
+        ],
+    },
+];
+
+/* -------------------------------------------------------------------------- */
+/*                         PRINCIPAL / VICE PRINCIPAL                         */
+/* -------------------------------------------------------------------------- */
+
+export const principalNavItems: NavSection[] = [
+    {
+        title: "Governance & Audit",
+        items: [
+            {
+                title: "System Audit Logs",
+                href: "/principal/dashboard/audit-logs",
+                icon: "ShieldCheck",
+                roles: [UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL],
             },
         ],
     },
@@ -450,6 +475,10 @@ export const getNavItemsByRole = async (
 
     switch (role) {
         case "PRINCIPAL":
+        case "VICE_PRINCIPAL":
+            roleItems = principalNavItems;
+            break;
+
         case "ADMIN":
             roleItems = adminNavItems;
             break;

@@ -1,6 +1,8 @@
 export enum UserRole {
   PRINCIPAL = "PRINCIPAL",
 
+  VICE_PRINCIPAL = "VICE_PRINCIPAL",
+
   ADMIN = "ADMIN",
 
   REGISTRAR = "REGISTRAR",

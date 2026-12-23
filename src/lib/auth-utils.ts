@@ -25,6 +25,11 @@ const adminProtectedRoutes: RouteConfig = {
   patterns: [/^\/admin(\/.*)?$/],
 };
 
+const principalProtectedRoutes: RouteConfig = {
+  exact: [],
+  patterns: [/^\/principal(\/.*)?$/],
+};
+
 const registrarProtectedRoutes: RouteConfig = {
   exact: [],
   patterns: [/^\/registrar(\/.*)?$/],
@@ -83,6 +88,7 @@ export const getRouteOwner = (
   pathname: string
 ):
   | "PRINCIPAL"
+  | "VICE_PRINCIPAL"
   | "ADMIN"
   | "REGISTRAR"
   | "DEPARTMENT_HEAD"
@@ -93,6 +99,14 @@ export const getRouteOwner = (
   | "STUDENT"
   | "COMMON"
   | "PUBLIC" => {
+  if (
+    isRouteMatches(
+      pathname,
+      principalProtectedRoutes
+    )
+  )
+    return "PRINCIPAL";
+
   if (
     isRouteMatches(
       pathname,
@@ -173,7 +187,8 @@ export const getDefaultDashboard = (
 ): string => {
   switch (role) {
     case "PRINCIPAL":
-      return "/admin/principal";
+    case "VICE_PRINCIPAL":
+      return "/principal/dashboard";
     case "ADMIN":
       return "/admin/dashboard";
 
@@ -212,6 +227,13 @@ export const canAccessRoute = (
   switch (routeOwner) {
     case "COMMON":
       return true;
+
+    case "PRINCIPAL":
+      return (
+        role === "PRINCIPAL" ||
+        role === "VICE_PRINCIPAL" ||
+        role === "ADMIN"
+      );
 
     case "ADMIN":
       return role === "ADMIN";
