@@ -1,11 +1,20 @@
-"use client"
-import UnderDevelopment from "@/components/common/UnderDevelopment";
+import AdminReportsCenter from "@/components/module/admin/reports/AdminReportsCenter";
+import { getAdminReport } from "@/services/admin-dashboard/adminDashboard";
+import { getAllDepartment } from "@/services/department/getDepartment";
+import { IDepartment } from "@/types/department";
 
-export default function ReportsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ReportsPage() {
+    const [initialReport, departments] = await Promise.all([
+        getAdminReport({ type: "departments" }),
+        getAllDepartment(),
+    ]);
+
     return (
-        <UnderDevelopment
-            title="Reports Module"
-            description="The Reports module is currently under development. It will be available in an upcoming release."
+        <AdminReportsCenter
+            initialReport={initialReport}
+            departments={(departments as IDepartment[] | null) ?? []}
         />
     );
 }

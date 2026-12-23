@@ -1,8 +1,10 @@
+import RegistrarOverviewDashboard from "@/components/module/register/overview/RegistrarOverviewDashboard";
+import { getRegistrarOverview } from "@/services/registrar/registrarDashboard";
 
-export default function page() {
-    return (
-        <div>
-            <h1>Dashboard Component</h1>
-        </div>
-    );
-};
+export const dynamic = "force-dynamic";
+
+export default async function RegistrarDashboardPage() {
+    const overview = await getRegistrarOverview();
+
+    return <RegistrarOverviewDashboard data={overview} />;
+}

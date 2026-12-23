@@ -1,11 +1,10 @@
-"use client"
-import UnderDevelopment from "@/components/common/UnderDevelopment";
+import AdminAnalyticsView from "@/components/module/admin/analytics/AdminAnalyticsView";
+import { getAdminOverview } from "@/services/admin-dashboard/adminDashboard";
 
-export default function AnalyticsPage() {
-    return (
-        <UnderDevelopment
-            title="Analytics Module"
-            description="Analytics and insights are currently being developed."
-        />
-    );
+export const dynamic = "force-dynamic";
+
+export default async function AnalyticsPage() {
+    const overview = await getAdminOverview();
+
+    return <AdminAnalyticsView data={overview} />;
 }

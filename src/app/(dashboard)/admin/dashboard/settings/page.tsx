@@ -1,11 +1,14 @@
-"use client"
-import UnderDevelopment from "@/components/common/UnderDevelopment";
+import AdminSystemSettings from "@/components/module/admin/settings/AdminSystemSettings";
+import { getAllAcademicSessions } from "@/services/academicSession/getAllAcademicSessions";
+import { getSystemHealth } from "@/services/admin-dashboard/adminDashboard";
 
-export default function SettingPage() {
-    return (
-        <UnderDevelopment
-            title="Setting Module"
-            description="The Setting module is currently under development. It will be available in an upcoming release."
-        />
-    );
+export const dynamic = "force-dynamic";
+
+export default async function SettingPage() {
+    const [health, sessions] = await Promise.all([
+        getSystemHealth(),
+        getAllAcademicSessions(),
+    ]);
+
+    return <AdminSystemSettings health={health} sessions={sessions} />;
 }
