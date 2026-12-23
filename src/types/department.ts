@@ -7,6 +7,8 @@ export interface IDepartment {
     code: string;
 
     headId?: string | null;
+    morningCiId?: string | null;
+    dayCiId?: string | null;
 
     createdAt: string;
     updatedAt: string;
@@ -14,7 +16,9 @@ export interface IDepartment {
     students?: IStudent[];
     teachers?: ITeacher[];
 
-    head?: ITeacher
+    head?: ITeacher | null;
+    morningCi?: ITeacher | null;
+    dayCi?: ITeacher | null;
 
     _count?: {
         students: number;

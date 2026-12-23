@@ -183,9 +183,14 @@ Password: ${state.data.password}`
                             </SelectTrigger>
 
                             <SelectContent>
-                                {Object.values(
-                                    UserRole
-                                ).map((role) => (
+                                {Object.values(UserRole)
+                                    .filter(
+                                        (r) =>
+                                            r !== UserRole.STUDENT &&
+                                            r !== UserRole.DEPARTMENT_HEAD &&
+                                            r !== UserRole.CHIEF_INSTRUCTOR
+                                    )
+                                    .map((role) => (
                                     <SelectItem
                                         key={role}
                                         value={role}

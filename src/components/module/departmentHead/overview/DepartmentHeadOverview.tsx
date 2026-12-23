@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import {
     Users,
     GraduationCap,
@@ -11,6 +13,7 @@ import {
     AlertTriangle,
     ArrowUpRight,
     AlertCircle,
+    Lock,
 } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +41,9 @@ const statusBadgeVariant = (status: string): "success" | "warning" | "neutral" =
 };
 
 export default function DepartmentHeadOverview({ data }: Props) {
+    const router = useRouter();
+    const [isSwitching, startTransition] = useTransition();
+
     if (!data) {
         return (
             <Card className="border-destructive/30">
@@ -56,6 +62,7 @@ export default function DepartmentHeadOverview({ data }: Props) {
     }
 
     const {
+        scope,
         department,
         currentSession,
         kpis,
@@ -65,6 +72,26 @@ export default function DepartmentHeadOverview({ data }: Props) {
         recentStudents,
         recentRoutines,
     } = data;
+
+    const isChiefInstructor = scope?.role === "CHIEF_INSTRUCTOR";
+    const activeShift = scope?.activeShift ?? "ALL";
+
+    const handleShiftChange = (nextShift: "ALL" | "MORNING" | "DAY") => {
+        startTransition(() => {
+            if (nextShift === "ALL") {
+                router.push("/department-head/dashboard");
+            } else {
+                router.push(`/department-head/dashboard?shift=${nextShift}`);
+            }
+        });
+    };
+
+    const lockedShiftLabel =
+        scope?.isMorningCi && scope?.isDayCi
+            ? "Morning & Day Shift CI"
+            : scope?.allowedShifts?.includes("MORNING")
+              ? "Morning Shift CI"
+              : "Day Shift CI";
 
     const quickModules = [
         { title: "Teachers", desc: "Faculty & loads", href: "/department-head/dashboard/teachers", icon: Users },
@@ -103,6 +130,46 @@ export default function DepartmentHeadOverview({ data }: Props) {
                             <Badge variant="success">
                                 Session: {currentSession.name}
                             </Badge>
+                        )}
+                        {isChiefInstructor ? (
+                            <Badge
+                                variant="neutral"
+                                className="inline-flex items-center gap-1.5 border-amber-300/70 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+                            >
+                                <Lock className="h-3 w-3" />
+                                {lockedShiftLabel}
+                            </Badge>
+                        ) : (
+                            <div
+                                role="group"
+                                aria-label="Shift filter"
+                                className="inline-flex items-center rounded-lg border bg-muted/60 p-0.5 text-xs"
+                            >
+                                {(
+                                    [
+                                        { value: "ALL", label: "All Shifts" },
+                                        { value: "MORNING", label: "Morning" },
+                                        { value: "DAY", label: "Day" },
+                                    ] as const
+                                ).map((opt) => {
+                                    const active = activeShift === opt.value;
+                                    return (
+                                        <button
+                                            key={opt.value}
+                                            type="button"
+                                            disabled={isSwitching}
+                                            onClick={() => handleShiftChange(opt.value)}
+                                            className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                                                active
+                                                    ? "bg-background text-foreground shadow-xs"
+                                                    : "text-muted-foreground hover:text-foreground"
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         )}
                     </div>
                     <p className="text-[13px] md:text-sm text-muted-foreground mt-1">

@@ -8,6 +8,7 @@ const ALL_ROLES: UserRole[] = [
     UserRole.ADMIN,
     UserRole.REGISTRAR,
     UserRole.DEPARTMENT_HEAD,
+    UserRole.CHIEF_INSTRUCTOR,
     UserRole.TEACHER,
     UserRole.ACCOUNTANT,
     UserRole.EXAM_CONTROLLER,
@@ -231,13 +232,13 @@ export const departmentHeadNavItems: NavSection[] = [
                 title: "Teachers",
                 href: "/department-head/dashboard/teachers",
                 icon: "Users",
-                roles: [UserRole.DEPARTMENT_HEAD],
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
             },
             {
                 title: "Students",
                 href: "/department-head/dashboard/students",
                 icon: "GraduationCap",
-                roles: [UserRole.DEPARTMENT_HEAD],
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
             },
         ],
     },
@@ -248,25 +249,25 @@ export const departmentHeadNavItems: NavSection[] = [
                 title: "Subjects",
                 href: "/department-head/dashboard/subjects",
                 icon: "BookOpen",
-                roles: [UserRole.DEPARTMENT_HEAD],
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
             },
             {
                 title: "Curriculum",
                 href: "/department-head/dashboard/curriculum",
                 icon: "FileSpreadsheet",
-                roles: [UserRole.DEPARTMENT_HEAD],
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
             },
             {
                 title: "Class Routine",
                 href: "/department-head/dashboard/routine",
                 icon: "CalendarDays",
-                roles: [UserRole.DEPARTMENT_HEAD],
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
             },
             {
                 title: "Attendance",
                 href: "/department-head/dashboard/attendance",
                 icon: "ClipboardCheck",
-                roles: [UserRole.DEPARTMENT_HEAD],
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
             },
         ],
     },
@@ -488,6 +489,7 @@ export const getNavItemsByRole = async (
             break;
 
         case "DEPARTMENT_HEAD":
+        case "CHIEF_INSTRUCTOR":
             roleItems = departmentHeadNavItems;
             break;
 

@@ -43,29 +43,37 @@ export const DepartmentColumns: columns<IDepartment>[] = [
     },
 
     {
-        header: "Head",
-        accessor: (department) =>
-            department?.head ? (
-                <div className="flex items-center gap-2">
-                    <div className="rounded-lg bg-primary/10 p-1.5 text-primary">
-                        <UserCheck size={13} />
-                    </div>
-
-                    <div>
-                        <p className="font-medium">
-                            {department?.head?.user?.name}
-                        </p>
-
-                        <p className="text-xs text-muted-foreground">
-                            Department Head
-                        </p>
-                    </div>
+        header: "Leadership",
+        accessor: (department) => (
+            <div className="space-y-1 text-xs">
+                <div className="flex items-center gap-1.5">
+                    <span className="font-medium text-muted-foreground w-16 shrink-0">Head:</span>
+                    {department?.head ? (
+                        <span className="font-medium text-foreground">
+                            {department.head.user?.name}
+                        </span>
+                    ) : (
+                        <span className="text-muted-foreground">Not Assigned</span>
+                    )}
                 </div>
-            ) : (
-                <span className="text-xs text-muted-foreground">
-                    Not Assigned
-                </span>
-            ),
+                <div className="flex items-center gap-1.5">
+                    <span className="font-medium text-muted-foreground w-16 shrink-0">Morning CI:</span>
+                    {department?.morningCi ? (
+                        <span className="text-foreground">{department.morningCi.user?.name}</span>
+                    ) : (
+                        <span className="text-muted-foreground">Not Assigned</span>
+                    )}
+                </div>
+                <div className="flex items-center gap-1.5">
+                    <span className="font-medium text-muted-foreground w-16 shrink-0">Day CI:</span>
+                    {department?.dayCi ? (
+                        <span className="text-foreground">{department.dayCi.user?.name}</span>
+                    ) : (
+                        <span className="text-muted-foreground">Not Assigned</span>
+                    )}
+                </div>
+            </div>
+        ),
     },
 
     {

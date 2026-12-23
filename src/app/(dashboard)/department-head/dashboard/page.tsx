@@ -3,8 +3,19 @@ import { getDepartmentHeadOverview } from "@/services/department-head/department
 
 export const dynamic = "force-dynamic";
 
-export default async function DepartmentHeadDashboardPage() {
-    const overview = await getDepartmentHeadOverview();
+interface PageProps {
+    searchParams?: Promise<{ shift?: string }>;
+}
+
+export default async function DepartmentHeadDashboardPage({ searchParams }: PageProps) {
+    const resolvedParams = searchParams ? await searchParams : {};
+    const rawShift = resolvedParams.shift?.toUpperCase();
+    const shift =
+        rawShift === "MORNING" || rawShift === "DAY"
+            ? (rawShift as "MORNING" | "DAY")
+            : undefined;
+
+    const overview = await getDepartmentHeadOverview(shift);
 
     return <DepartmentHeadOverview data={overview} />;
 }

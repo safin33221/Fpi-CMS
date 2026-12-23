@@ -74,7 +74,17 @@ export interface DepartmentRecentRoutine {
     buildingName: string;
 }
 
+export interface DepartmentLeadershipScopeInfo {
+    role: string;
+    allowedShifts: ("MORNING" | "DAY")[];
+    activeShift: "ALL" | "MORNING" | "DAY";
+    isDepartmentHead: boolean;
+    isMorningCi: boolean;
+    isDayCi: boolean;
+}
+
 export interface DepartmentHeadOverviewData {
+    scope?: DepartmentLeadershipScopeInfo;
     department: DepartmentHeadDepartmentInfo;
     currentSession: DepartmentHeadSessionInfo | null;
     kpis: DepartmentHeadKPIs;

@@ -1,14 +1,83 @@
 "use client";
 
+import { useState } from "react";
+import toast from "react-hot-toast";
 import {
     BadgeCheck,
     Building2,
+    Clock,
     GraduationCap,
+    Loader2,
     UserRound,
 } from "lucide-react";
 
 import { columns } from "@/components/shared/ManagementTable";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { updateTeacherShift } from "@/services/staff/update-teacher-shift";
 import { ITeacher } from "@/types/teacher";
+
+function TeacherShiftCell({ teacher }: { teacher: ITeacher }) {
+    const [shift, setShift] = useState<"MORNING" | "DAY" | "UNASSIGNED">(
+        teacher.primaryShift ?? "UNASSIGNED"
+    );
+    const [saving, setSaving] = useState(false);
+
+    const handleChange = async (value: string | null) => {
+        if (!value) return;
+        const nextVal = value as "MORNING" | "DAY" | "UNASSIGNED";
+        const previous = shift;
+        setShift(nextVal);
+        setSaving(true);
+
+        const res = await updateTeacherShift(
+            teacher.id,
+            nextVal === "UNASSIGNED" ? null : nextVal
+        );
+        setSaving(false);
+
+        if (!res.success) {
+            setShift(previous);
+            toast.error(res.message);
+            return;
+        }
+        toast.success(res.message);
+    };
+
+    const pillClass =
+        shift === "MORNING"
+            ? "border-amber-200 bg-amber-50 text-amber-800"
+            : shift === "DAY"
+              ? "border-indigo-200 bg-indigo-50 text-indigo-800"
+              : "border-slate-200 bg-slate-50 text-slate-600";
+
+    return (
+        <div className="flex items-center gap-2">
+            <Select value={shift} onValueChange={handleChange} disabled={saving}>
+                <SelectTrigger className={`h-8 w-[165px] text-xs font-semibold ${pillClass}`}>
+                    <div className="flex items-center gap-1.5">
+                        {saving ? (
+                            <Loader2 size={12} className="animate-spin" />
+                        ) : (
+                            <Clock size={12} />
+                        )}
+                        <SelectValue />
+                    </div>
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="MORNING">1st Shift (Morning)</SelectItem>
+                    <SelectItem value="DAY">2nd Shift (Day)</SelectItem>
+                    <SelectItem value="UNASSIGNED">Remove Shift (Unassigned)</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+    );
+}
 
 export const TeacherTableColumns: columns<ITeacher>[] = [
     {
@@ -87,6 +156,11 @@ export const TeacherTableColumns: columns<ITeacher>[] = [
                 </span>
             </div>
         ),
+    },
+
+    {
+        header: "Shift",
+        accessor: (teacher) => <TeacherShiftCell teacher={teacher} />,
     },
 
     {

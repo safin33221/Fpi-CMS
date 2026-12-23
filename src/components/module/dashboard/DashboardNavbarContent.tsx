@@ -64,6 +64,11 @@ const ROLE_QUICK_ACTIONS: Partial<
         { label: "Class Routine", href: "/department-head/dashboard/routine" },
         { label: "Add Subject", href: "/department-head/dashboard/subjects" },
     ],
+    [UserRole.CHIEF_INSTRUCTOR]: [
+        { label: "Class Routine", href: "/department-head/dashboard/routine" },
+        { label: "Students", href: "/department-head/dashboard/students" },
+        { label: "Attendance", href: "/department-head/dashboard/attendance" },
+    ],
     [UserRole.TEACHER]: [
         { label: "Take Attendance", href: "/teacher/dashboard/attendance" },
         { label: "Enter Marks", href: "/teacher/dashboard/marks" },

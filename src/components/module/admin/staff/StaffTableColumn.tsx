@@ -1,6 +1,7 @@
 import {
     Briefcase,
     Building2,
+    Clock,
     Mail,
     Phone,
     ShieldCheck,
@@ -124,6 +125,37 @@ export const StaffColumns: columns<IUser>[] = [
                 </span>
             </div>
         ),
+    },
+
+    {
+        header: "Shift",
+        accessor: (staff) => {
+            const shift = staff.teacher?.primaryShift;
+            if (!staff.teacher) {
+                return <span className="text-xs text-muted-foreground">—</span>;
+            }
+            if (!shift) {
+                return (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-500">
+                        <Clock size={11} />
+                        Unassigned
+                    </span>
+                );
+            }
+            const isMorning = shift === "MORNING";
+            return (
+                <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                        isMorning
+                            ? "border-amber-200 bg-amber-50 text-amber-700"
+                            : "border-indigo-200 bg-indigo-50 text-indigo-700"
+                    }`}
+                >
+                    <Clock size={11} />
+                    {isMorning ? "1st Shift (Morning)" : "2nd Shift (Day)"}
+                </span>
+            );
+        },
     },
 
     {

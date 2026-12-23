@@ -196,6 +196,7 @@ export const getDefaultDashboard = (
       return "/registrar/dashboard";
 
     case "DEPARTMENT_HEAD":
+    case "CHIEF_INSTRUCTOR":
       return "/department-head/dashboard";
 
     case "TEACHER":
@@ -242,7 +243,10 @@ export const canAccessRoute = (
       return role === "REGISTRAR";
 
     case "DEPARTMENT_HEAD":
-      return role === "DEPARTMENT_HEAD";
+      return (
+        role === "DEPARTMENT_HEAD" ||
+        role === "CHIEF_INSTRUCTOR"
+      );
 
     case "TEACHER":
       return role === "TEACHER";

@@ -3,9 +3,13 @@
 import { serverFetch } from "@/lib/serverFetch";
 import { DepartmentHeadOverviewData } from "@/types/department-head-dashboard";
 
-export const getDepartmentHeadOverview = async (): Promise<DepartmentHeadOverviewData | null> => {
+export const getDepartmentHeadOverview = async (
+    shift?: "ALL" | "MORNING" | "DAY"
+): Promise<DepartmentHeadOverviewData | null> => {
     try {
-        const res = await serverFetch.get("/department-head-dashboard/overview");
+        const query =
+            shift === "MORNING" || shift === "DAY" ? `?shift=${shift}` : "";
+        const res = await serverFetch.get(`/department-head-dashboard/overview${query}`);
         if (!res.ok) {
             return null;
         }

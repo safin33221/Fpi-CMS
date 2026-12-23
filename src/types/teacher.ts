@@ -13,6 +13,8 @@ export interface ITeacher {
 
   qualification?: string | null;
 
+  primaryShift?: "MORNING" | "DAY" | null;
+
   joiningDate?: string | null;
 
   experienceYears?: number | null;
