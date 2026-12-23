@@ -360,24 +360,24 @@ export const accountantNavItems: NavSection[] = [
 
 export const examControllerNavItems: NavSection[] = [
     {
-        title: "Examinations",
+        title: "BTEB Results & Promotion",
         items: [
             {
-                title: "Exams",
-                href: "/exam-controller/exams",
+                title: "Result Batches & Import",
+                href: "/exam-controller/results",
                 icon: "FileSpreadsheet",
                 roles: [UserRole.EXAM_CONTROLLER],
             },
             {
-                title: "Results",
-                href: "/exam-controller/results",
-                icon: "Award",
+                title: "Semester Promotion",
+                href: "/exam-controller/promotions",
+                icon: "ArrowUpCircle",
                 roles: [UserRole.EXAM_CONTROLLER],
             },
             {
-                title: "Marksheets",
-                href: "/exam-controller/marksheets",
-                icon: "FileCheck",
+                title: "Backlogs & Re-Scrutiny",
+                href: "/exam-controller/backlogs",
+                icon: "Award",
                 roles: [UserRole.EXAM_CONTROLLER],
             },
         ],

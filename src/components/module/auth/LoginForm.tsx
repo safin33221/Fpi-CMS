@@ -38,6 +38,11 @@ const demoAccounts = [
     identifier: "10003",
     password: "FPI@10003",
   },
+  {
+    label: "Exam Controller",
+    identifier: "10005",
+    password: "FPI@10005",
+  },
 ];
 
 export default function LoginForm() {
