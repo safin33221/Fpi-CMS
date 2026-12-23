@@ -281,9 +281,7 @@ export default function StudentOverview({ data, fees }: Props) {
       ) : (
         <MobileCard className="border-slate-200 bg-white space-y-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-              <Sparkles className="h-5 w-5" />
-            </div>
+
             <div className="min-w-0 flex-1">
               <h2 className="text-[16px] font-semibold text-slate-900">
                 {schedule.allCompleted

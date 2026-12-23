@@ -146,7 +146,7 @@ export default function AcademicSessionManagement({ sessions }: Props) {
 
             {/* Polytechnic Real-World Context Notice */}
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-start gap-3">
-                <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+              
                 <div className="text-xs space-y-1">
                     <p className="font-bold text-foreground">
                         পলিটেকনিক মাল্টি-সেশন স্ট্রাকচার (BTEB Multi-Session):

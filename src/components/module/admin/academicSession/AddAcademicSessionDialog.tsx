@@ -104,7 +104,8 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                     <div className="rounded-xl bg-muted/40 p-3.5 border border-border/50 space-y-2">
                         <div className="flex items-center justify-between">
                             <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                        
+                        
                                 পলিটেকনিক রানিং সেশন প্রিসেট (Quick Batches):
                             </p>
                             <span className="text-[10px] text-muted-foreground">১ ক্লিকে সিলেক্ট করুন</span>
