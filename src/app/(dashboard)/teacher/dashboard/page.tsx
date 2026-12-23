@@ -1,8 +1,10 @@
+import TeacherOverview from "@/components/module/teacher/TeacherOverview";
+import { getTeacherOverview } from "@/services/teacher/teacherDashboard";
 
-export default function page()  {
-  return (
-    <div>
-      <h1>page Component</h1>
-    </div>
-  );
-};
+export const dynamic = "force-dynamic";
+
+export default async function TeacherDashboardPage() {
+    const overview = await getTeacherOverview();
+
+    return <TeacherOverview data={overview} />;
+}

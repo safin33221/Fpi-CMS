@@ -1,6 +1,10 @@
-import { notFound } from "next/navigation";
+import StudentSubjectsView from "@/components/module/student/StudentSubjectsView";
+import { getStudentSubjects } from "@/services/student/studentDashboard";
 
-export default function page()  {
-    
-  return notFound()
-};
+export const dynamic = "force-dynamic";
+
+export default async function StudentSubjectsPage() {
+    const subjects = await getStudentSubjects();
+
+    return <StudentSubjectsView subjects={subjects} />;
+}

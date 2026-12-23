@@ -13,28 +13,30 @@ const demoAccounts = [
     password: "Admin@123",
   },
   {
+    label: "Principal",
+    identifier: "principal@fpi.edu.bd",
+    password: "Admin@123",
+  },
+  {
     label: "D Head",
-    identifier: "10005",
-    password: "FPI@10005",
+    identifier: "20201",
+    password: "FPI@20201",
+  },
+  {
+    label: "Teacher",
+    identifier: "20202",
+    password: "FPI@20202",
   },
   {
     label: "Student",
-    identifier: "student@gmail.com",
-    password: "student",
+    identifier: "654321",
+    password: "FPI@654321",
   },
-
-  // Future
   {
-    label: "Teacher",
+    label: "Registrar",
     identifier: "10003",
     password: "FPI@10003",
   },
-  {
-    label: "Register",
-    identifier: "10004",
-    password: "FPI@10004",
-  },
-
 ];
 
 export default function LoginForm() {
