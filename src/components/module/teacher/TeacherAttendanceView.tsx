@@ -3,452 +3,400 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import {
-    Calendar,
-    CheckCircle2,
-    ClipboardCheck,
-    Clock,
-    Download,
-    Loader2,
-    Save,
-    Search,
-    Users,
-    XCircle,
+  Calendar,
+  Check,
+  ChevronDown,
+  ClipboardCheck,
+  Loader2,
+  Search,
+  Users,
 } from "lucide-react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+  EmptyMobileState,
+  MobileCard,
+  MobileSkeleton,
+  StatusPill,
+} from "@/components/mobile/MobilePrimitives";
+import { BottomSheet } from "@/components/mobile/BottomSheet";
+import { StickyActionBar } from "@/components/mobile/StickyActionBar";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
-import {
-    getTeacherAttendanceSheet,
-    saveTeacherAttendance,
+  getTeacherAttendanceSheet,
+  saveTeacherAttendance,
 } from "@/services/teacher/teacherDashboard";
 import {
-    AttendanceSheetStudent,
-    AttendanceStatus,
-    TeacherClassItem,
+  AttendanceSheetStudent,
+  AttendanceStatus,
+  TeacherClassItem,
 } from "@/types/teacher-dashboard";
+import { cn } from "@/lib/utils";
 
 interface Props {
-    classes: TeacherClassItem[];
-    initialClassId?: string;
+  classes: TeacherClassItem[];
+  initialClassId?: string;
 }
 
 export default function TeacherAttendanceView({ classes, initialClassId }: Props) {
-    const defaultClassId =
-        (initialClassId && classes.some((c) => c.subjectAssignmentId === initialClassId)
-            ? initialClassId
-            : classes[0]?.subjectAssignmentId) ?? "";
+  const defaultClassId =
+    (initialClassId &&
+    classes.some((c) => c.subjectAssignmentId === initialClassId)
+      ? initialClassId
+      : classes[0]?.subjectAssignmentId) ?? "";
 
-    const [selectedClassId, setSelectedClassId] = useState<string>(defaultClassId);
-    const [date, setDate] = useState<string>(new Date().toISOString().split("T")[0]);
-    const [searchQuery, setSearchQuery] = useState<string>("");
-    const [loading, setLoading] = useState<boolean>(false);
-    const [saving, setSaving] = useState<boolean>(false);
-    const [isSaved, setIsSaved] = useState<boolean>(false);
-    const [students, setStudents] = useState<AttendanceSheetStudent[]>([]);
-    const [recentDates, setRecentDates] = useState<Array<{ date: string; count: number }>>([]);
+  const [selectedClassId, setSelectedClassId] = useState<string>(defaultClassId);
+  const [date, setDate] = useState<string>(
+    () => new Date().toISOString().split("T")[0]
+  );
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [students, setStudents] = useState<AttendanceSheetStudent[]>([]);
+  const [classPickerOpen, setClassPickerOpen] = useState(false);
 
-    const selectedClass = useMemo(
-        () => classes.find((c) => c.subjectAssignmentId === selectedClassId),
-        [classes, selectedClassId]
+  const selectedClass = useMemo(
+    () => classes.find((c) => c.subjectAssignmentId === selectedClassId),
+    [classes, selectedClassId]
+  );
+
+  const loadSheet = useCallback(async (classId: string, targetDate: string) => {
+    if (!classId) return;
+    setLoading(true);
+    const sheet = await getTeacherAttendanceSheet(classId, targetDate);
+    setLoading(false);
+    if (!sheet) {
+      toast.error("Failed to load attendance sheet");
+      return;
+    }
+    setStudents(sheet.students);
+    setIsSaved(sheet.isSaved);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedClassId || !date) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        void loadSheet(selectedClassId, date);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedClassId, date, loadSheet]);
+
+  const setStudentStatus = (studentId: string, status: AttendanceStatus) => {
+    setStudents((prev) =>
+      prev.map((s) => (s.id === studentId ? { ...s, status } : s))
     );
+  };
 
-    const loadSheet = useCallback(async (classId: string, targetDate: string) => {
-        if (!classId) return;
-        setLoading(true);
-        const sheet = await getTeacherAttendanceSheet(classId, targetDate);
-        setLoading(false);
-        if (!sheet) {
-            toast.error("Failed to load attendance sheet");
-            return;
-        }
-        setStudents(sheet.students);
-        setIsSaved(sheet.isSaved);
-        setRecentDates(sheet.recentDates);
-    }, []);
+  const markAllPresent = () => {
+    setStudents((prev) => prev.map((s) => ({ ...s, status: "PRESENT" })));
+    toast.success("All students marked Present");
+  };
 
-    useEffect(() => {
-        if (!selectedClassId || !date) return;
-        let active = true;
-        Promise.resolve().then(() => {
-            if (active) {
-                loadSheet(selectedClassId, date);
-            }
-        });
-        return () => {
-            active = false;
-        };
-    }, [selectedClassId, date, loadSheet]);
+  const stats = useMemo(() => {
+    const total = students.length;
+    const present = students.filter((s) => s.status === "PRESENT").length;
+    const absent = students.filter((s) => s.status === "ABSENT").length;
+    const late = students.filter((s) => s.status === "LATE").length;
+    return { total, present, absent, late };
+  }, [students]);
 
-    const filteredStudents = useMemo(() => {
-        const q = searchQuery.toLowerCase().trim();
-        if (!q) return students;
-        return students.filter(
-            (s) =>
-                s.name.toLowerCase().includes(q) ||
-                (s.roll ?? "").toLowerCase().includes(q) ||
-                (s.registrationNo ?? "").toLowerCase().includes(q)
-        );
-    }, [students, searchQuery]);
+  const filteredStudents = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return students;
+    return students.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        (s.roll ?? "").toLowerCase().includes(q)
+    );
+  }, [students, searchQuery]);
 
-    const stats = useMemo(() => {
-        let present = 0;
-        let absent = 0;
-        let late = 0;
-        for (const s of students) {
-            if (s.status === "PRESENT") present += 1;
-            else if (s.status === "ABSENT") absent += 1;
-            else late += 1;
-        }
-        const total = students.length;
-        const rate = total > 0 ? Math.round(((present + late) / total) * 100) : 0;
-        return { total, present, absent, late, rate };
-    }, [students]);
+  const handleSave = async () => {
+    if (!selectedClassId || students.length === 0) return;
+    setSaving(true);
+    const res = await saveTeacherAttendance({
+      subjectAssignmentId: selectedClassId,
+      date,
+      records: students.map((s) => ({
+        studentId: s.id,
+        status: s.status,
+        remarks: s.remarks,
+      })),
+    });
+    setSaving(false);
 
-    const updateStudentStatus = (studentId: string, status: AttendanceStatus) => {
-        setStudents((prev) =>
-            prev.map((s) => (s.id === studentId ? { ...s, status } : s))
-        );
-    };
-
-    const updateStudentRemarks = (studentId: string, remarks: string) => {
-        setStudents((prev) =>
-            prev.map((s) => (s.id === studentId ? { ...s, remarks } : s))
-        );
-    };
-
-    const markAll = (status: AttendanceStatus) => {
-        setStudents((prev) => prev.map((s) => ({ ...s, status })));
-        toast.success(`Marked all ${students.length} students as ${status.toLowerCase()}`);
-    };
-
-    const handleSave = async () => {
-        if (!selectedClassId || students.length === 0) return;
-        setSaving(true);
-        const res = await saveTeacherAttendance({
-            subjectAssignmentId: selectedClassId,
-            date,
-            records: students.map((s) => ({
-                studentId: s.id,
-                status: s.status,
-                remarks: s.remarks || undefined,
-            })),
-        });
-        setSaving(false);
-
-        if (res.success) {
-            toast.success(res.message);
-            setIsSaved(true);
-            loadSheet(selectedClassId, date);
-        } else {
-            toast.error(res.message);
-        }
-    };
-
-    const exportCsv = () => {
-        if (!selectedClass || students.length === 0) return;
-        const headers = ["Roll", "Name", "Registration No", "Date", "Status", "Remarks"];
-        const rows = students.map((s) => [
-            s.roll ?? "",
-            `"${s.name.replace(/"/g, '""')}"`,
-            s.registrationNo ?? "",
-            date,
-            s.status,
-            `"${(s.remarks ?? "").replace(/"/g, '""')}"`,
-        ]);
-        const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `attendance_${selectedClass.subject.code}_${date}.csv`;
-        link.click();
-        URL.revokeObjectURL(url);
-    };
-
-    if (classes.length === 0) {
-        return (
-            <Card className="border-dashed">
-                <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-                    <ClipboardCheck className="h-10 w-10 text-muted-foreground mb-3" />
-                    <h3 className="font-semibold text-base">No Assigned Classes</h3>
-                    <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                        You need at least one assigned subject to record student attendance.
-                    </p>
-                </CardContent>
-            </Card>
-        );
+    if (!res.success) {
+      toast.error(res.message);
+      return;
     }
 
+    setIsSaved(true);
+    toast.success(res.message);
+  };
+
+  if (classes.length === 0) {
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
-                <div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                        <ClipboardCheck className="h-4 w-4 text-primary" />
-                        <span>CLASSROOM ACTIVITIES</span>
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                        Student Attendance
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                        Record, update, and export daily roll-call for your assigned classes.
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={exportCsv} disabled={students.length === 0} className="gap-1.5">
-                        <Download className="h-4 w-4" />
-                        Export CSV
-                    </Button>
-                    <Button onClick={handleSave} disabled={saving || loading || students.length === 0} className="gap-1.5">
-                        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                        Save Attendance
-                    </Button>
-                </div>
-            </div>
-
-            {/* Class & Date Selector */}
-            <Card>
-                <CardContent className="p-4 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="md:col-span-2 space-y-1.5">
-                            <label className="text-xs font-medium text-muted-foreground">
-                                Select Class / Subject
-                            </label>
-                            <Select
-                                value={selectedClassId}
-                                onValueChange={(v) => v && setSelectedClassId(v)}
-                            >
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Choose a class" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {classes.map((cls) => (
-                                        <SelectItem key={cls.subjectAssignmentId} value={cls.subjectAssignmentId}>
-                                            [{cls.subject.code}] {cls.subject.name} — {cls.semester.name} ({cls.department.code})
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                                <Calendar className="h-3.5 w-3.5" />
-                                Session Date
-                            </label>
-                            <Input
-                                type="date"
-                                value={date}
-                                onChange={(e) => setDate(e.target.value)}
-                            />
-                        </div>
-                    </div>
-
-                    {recentDates.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t text-xs">
-                            <span className="text-muted-foreground font-medium">Recent saved dates:</span>
-                            {recentDates.map((d) => (
-                                <Button
-                                    key={d.date}
-                                    type="button"
-                                    variant={d.date === date ? "default" : "outline"}
-                                    size="sm"
-                                    className="h-7 text-xs px-2.5"
-                                    onClick={() => setDate(d.date)}
-                                >
-                                    {d.date} ({d.count})
-                                </Button>
-                            ))}
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-
-            {/* Live Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Total</p>
-                            <p className="text-2xl font-bold">{stats.total}</p>
-                        </div>
-                        <Users className="h-5 w-5 text-muted-foreground" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Present</p>
-                            <p className="text-2xl font-bold text-emerald-600">{stats.present}</p>
-                        </div>
-                        <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Absent</p>
-                            <p className="text-2xl font-bold text-rose-600">{stats.absent}</p>
-                        </div>
-                        <XCircle className="h-5 w-5 text-rose-600" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Late</p>
-                            <p className="text-2xl font-bold text-amber-600">{stats.late}</p>
-                        </div>
-                        <Clock className="h-5 w-5 text-amber-600" />
-                    </CardContent>
-                </Card>
-                <Card className="col-span-2 sm:col-span-1">
-                    <CardContent className="p-4">
-                        <p className="text-xs text-muted-foreground">Attendance Rate</p>
-                        <p className="text-2xl font-bold text-primary">{stats.rate}%</p>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Attendance Sheet */}
-            <Card>
-                <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <CardTitle className="text-lg">Roll-Call Sheet</CardTitle>
-                            <Badge variant={isSaved ? "default" : "outline"} className="text-xs">
-                                {isSaved ? "Saved in Database" : "Not Saved Yet"}
-                            </Badge>
-                        </div>
-                        <CardDescription>
-                            {selectedClass
-                                ? `${selectedClass.subject.name} • ${selectedClass.semester.name} • ${date}`
-                                : ""}
-                        </CardDescription>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                        <div className="relative w-full sm:w-60">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                placeholder="Search roll or name..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="pl-9 h-9"
-                            />
-                        </div>
-                        <Button variant="outline" size="sm" onClick={() => markAll("PRESENT")}>
-                            All Present
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => markAll("ABSENT")}>
-                            All Absent
-                        </Button>
-                    </div>
-                </CardHeader>
-
-                <CardContent>
-                    {loading ? (
-                        <div className="flex items-center justify-center py-14">
-                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                        </div>
-                    ) : (
-                        <div className="border rounded-lg overflow-x-auto">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="w-[100px]">Roll</TableHead>
-                                        <TableHead>Student Name</TableHead>
-                                        <TableHead className="hidden md:table-cell">Reg. No</TableHead>
-                                        <TableHead className="w-[260px]">Status</TableHead>
-                                        <TableHead className="hidden sm:table-cell">Remarks</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {filteredStudents.length === 0 ? (
-                                        <TableRow>
-                                            <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">
-                                                No students found for this class.
-                                            </TableCell>
-                                        </TableRow>
-                                    ) : (
-                                        filteredStudents.map((student) => (
-                                            <TableRow key={student.id}>
-                                                <TableCell className="font-mono font-semibold">
-                                                    {student.roll ?? "—"}
-                                                </TableCell>
-                                                <TableCell className="font-medium">
-                                                    {student.name}
-                                                </TableCell>
-                                                <TableCell className="hidden md:table-cell font-mono text-xs text-muted-foreground">
-                                                    {student.registrationNo ?? "—"}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex items-center gap-1.5">
-                                                        {(["PRESENT", "ABSENT", "LATE"] as AttendanceStatus[]).map((status) => {
-                                                            const active = student.status === status;
-                                                            const activeClass =
-                                                                status === "PRESENT"
-                                                                    ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                                                                    : status === "ABSENT"
-                                                                    ? "bg-rose-600 text-white hover:bg-rose-700"
-                                                                    : "bg-amber-500 text-white hover:bg-amber-600";
-                                                            return (
-                                                                <Button
-                                                                    key={status}
-                                                                    type="button"
-                                                                    size="sm"
-                                                                    variant={active ? "default" : "outline"}
-                                                                    className={`h-7 px-2.5 text-xs ${active ? activeClass : ""}`}
-                                                                    onClick={() => updateStudentStatus(student.id, status)}
-                                                                >
-                                                                    {status === "PRESENT"
-                                                                        ? "Present"
-                                                                        : status === "ABSENT"
-                                                                        ? "Absent"
-                                                                        : "Late"}
-                                                                </Button>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="hidden sm:table-cell">
-                                                    <Input
-                                                        placeholder="Optional note..."
-                                                        value={student.remarks}
-                                                        onChange={(e) =>
-                                                            updateStudentRemarks(student.id, e.target.value)
-                                                        }
-                                                        className="h-8 text-xs"
-                                                    />
-                                                </TableCell>
-                                            </TableRow>
-                                        ))
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-        </div>
+      <EmptyMobileState
+        icon={ClipboardCheck}
+        title="No assigned classes"
+        description="You do not have any subjects assigned yet."
+      />
     );
+  }
+
+  return (
+    <div className="space-y-4 pb-20">
+      {/* Class & Date Selector Card */}
+      <MobileCard className="p-3.5 space-y-3">
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Class / Subject
+          </label>
+          <button
+            type="button"
+            onClick={() => setClassPickerOpen(true)}
+            className="pressable touch-target flex w-full items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-slate-50/70 px-3.5 py-2.5 text-left"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-semibold text-slate-900 truncate">
+                {selectedClass?.subject.name ?? "Select a class"}
+              </p>
+              {selectedClass && (
+                <p className="text-[12px] text-slate-500 truncate">
+                  {selectedClass.subject.code} · {selectedClass.department.code} ·{" "}
+                  {selectedClass.semester.name}
+                </p>
+              )}
+            </div>
+            <ChevronDown className="h-4 w-4 text-slate-500 shrink-0" />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Date
+            </label>
+            <div className="relative flex items-center">
+              <Calendar className="h-4 w-4 text-slate-400 absolute left-3 pointer-events-none" />
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-slate-50/70 pl-9 pr-3 text-[16px] font-medium text-slate-900 tabular-nums outline-none focus:border-[#3730A3]"
+              />
+            </div>
+          </div>
+
+          <div className="pt-5">
+            {isSaved ? (
+              <StatusPill tone="emerald">Saved</StatusPill>
+            ) : (
+              <StatusPill tone="amber">Unsaved</StatusPill>
+            )}
+          </div>
+        </div>
+      </MobileCard>
+
+      {/* Compact Stat Strip (Zero bloated cards) */}
+      <div className="grid grid-cols-4 gap-2">
+        <div className="rounded-xl bg-white border border-[#E5E7EB] px-2.5 py-2 text-center">
+          <p className="text-[16px] font-bold text-slate-900 tabular-nums leading-tight">
+            {stats.total}
+          </p>
+          <p className="text-[11px] font-medium text-slate-500">Total</p>
+        </div>
+        <div className="rounded-xl bg-emerald-50/60 border border-emerald-200/80 px-2.5 py-2 text-center">
+          <p className="text-[16px] font-bold text-emerald-700 tabular-nums leading-tight">
+            {stats.present}
+          </p>
+          <p className="text-[11px] font-medium text-emerald-700">Present</p>
+        </div>
+        <div className="rounded-xl bg-rose-50/60 border border-rose-200/80 px-2.5 py-2 text-center">
+          <p className="text-[16px] font-bold text-rose-700 tabular-nums leading-tight">
+            {stats.absent}
+          </p>
+          <p className="text-[11px] font-medium text-rose-700">Absent</p>
+        </div>
+        <div className="rounded-xl bg-amber-50/60 border border-amber-200/80 px-2.5 py-2 text-center">
+          <p className="text-[16px] font-bold text-amber-700 tabular-nums leading-tight">
+            {stats.late}
+          </p>
+          <p className="text-[11px] font-medium text-amber-700">Late</p>
+        </div>
+      </div>
+
+      {/* Search & Quick All-Present */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search name or roll..."
+            className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white pl-9 pr-3 text-[16px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#3730A3]"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={markAllPresent}
+          disabled={loading || students.length === 0}
+          className="pressable touch-target shrink-0 rounded-xl border border-[#E5E7EB] bg-white px-3 text-[12px] font-semibold text-slate-700 disabled:opacity-50"
+        >
+          All Present
+        </button>
+      </div>
+
+      {/* Thumb-Friendly Student Roll-Call List */}
+      {loading ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <MobileSkeleton className="h-16" />
+          <MobileSkeleton className="h-16" />
+          <MobileSkeleton className="h-16" />
+          <MobileSkeleton className="h-16" />
+        </div>
+      ) : filteredStudents.length === 0 ? (
+        <EmptyMobileState
+          icon={Users}
+          title="No students found"
+          description="Try clearing your search filter or select another class."
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          {filteredStudents.map((student) => (
+            <div
+              key={student.id}
+              className={cn(
+                "flex items-center justify-between gap-2.5 rounded-2xl bg-white border p-3 transition-colors",
+                student.status === "ABSENT"
+                  ? "border-rose-200 bg-rose-50/20"
+                  : student.status === "LATE"
+                    ? "border-amber-200 bg-amber-50/20"
+                    : "border-[#E5E7EB]"
+              )}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-[14px] font-semibold text-slate-900 truncate">
+                  {student.name}
+                </p>
+                <p className="text-[12px] font-medium text-slate-500 tabular-nums mt-0.5">
+                  Roll: {student.roll || "—"}
+                </p>
+              </div>
+
+              {/* 1-Tap P / A / L Chips (44px+ touch height) */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                {(
+                  [
+                    { key: "PRESENT", label: "P", activeCls: "bg-emerald-600 text-white border-emerald-600" },
+                    { key: "ABSENT", label: "A", activeCls: "bg-rose-600 text-white border-rose-600" },
+                    { key: "LATE", label: "L", activeCls: "bg-amber-500 text-white border-amber-500" },
+                  ] as const
+                ).map((opt) => {
+                  const active = student.status === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setStudentStatus(student.id, opt.key)}
+                      aria-label={`Mark ${student.name} ${opt.key.toLowerCase()}`}
+                      className={cn(
+                        "pressable h-11 w-11 rounded-xl border text-[13px] font-bold transition-colors",
+                        active
+                          ? opt.activeCls
+                          : "bg-slate-50 text-slate-600 border-slate-200"
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Sticky Bottom Summary + Submit Bar */}
+      <StickyActionBar
+        summary={
+          <div className="tabular-nums">
+            <p className="text-[13px] font-semibold text-slate-900">
+              Present: <span className="text-emerald-700">{stats.present}</span>{" "}
+              <span className="text-slate-300 mx-1">|</span> Absent:{" "}
+              <span className="text-rose-600">{stats.absent}</span>
+            </p>
+            {stats.late > 0 && (
+              <p className="text-[11px] font-medium text-amber-700">
+                Late: {stats.late}
+              </p>
+            )}
+          </div>
+        }
+        action={
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || loading || students.length === 0}
+            className="pressable inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-5 text-[14px] font-semibold text-white disabled:opacity-50"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+            {saving ? "Saving..." : isSaved ? "Update" : "Submit"}
+          </button>
+        }
+      />
+
+      {/* BottomSheet Class Picker */}
+      <BottomSheet
+        open={classPickerOpen}
+        onClose={() => setClassPickerOpen(false)}
+        title="Select Class"
+        subtitle="Choose a subject for attendance"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          {classes.map((cls) => {
+            const active = cls.subjectAssignmentId === selectedClassId;
+            return (
+              <button
+                key={cls.subjectAssignmentId}
+                type="button"
+                onClick={() => {
+                  setSelectedClassId(cls.subjectAssignmentId);
+                  setClassPickerOpen(false);
+                }}
+                className={cn(
+                  "pressable flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left",
+                  active
+                    ? "border-[#3730A3] bg-indigo-50/50"
+                    : "border-[#E5E7EB] bg-white"
+                )}
+              >
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold text-slate-900 truncate">
+                    {cls.subject.name}
+                  </p>
+                  <p className="text-[12px] text-slate-500 mt-0.5">
+                    {cls.subject.code} · {cls.department.code} · {cls.semester.name}
+                  </p>
+                </div>
+                {active && (
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3730A3] text-white">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </BottomSheet>
+    </div>
+  );
 }

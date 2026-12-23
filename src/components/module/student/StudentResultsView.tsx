@@ -1,269 +1,174 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-    AlertTriangle,
-    Award,
-    CheckCircle2,
-    Download,
-    Search,
-    TrendingUp,
-} from "lucide-react";
+import { AlertTriangle, Award, Search } from "lucide-react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
+  EmptyMobileState,
+  MobileCard,
+  StatusPill,
+} from "@/components/mobile/MobilePrimitives";
+import { StudentAcademicsNav } from "./StudentAcademicsNav";
 import { StudentResultsData } from "@/types/student-dashboard";
+import { cn } from "@/lib/utils";
 
 interface Props {
-    data: StudentResultsData | null;
+  data: StudentResultsData | null;
 }
 
-const getGrade = (score: number, maxMarks: number) => {
-    const pct = maxMarks > 0 ? (score / maxMarks) * 100 : score;
-    if (pct >= 80) return { label: "A+", cls: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20" };
-    if (pct >= 75) return { label: "A", cls: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20" };
-    if (pct >= 70) return { label: "A-", cls: "bg-blue-500/10 text-blue-700 border-blue-500/20" };
-    if (pct >= 65) return { label: "B+", cls: "bg-blue-500/10 text-blue-700 border-blue-500/20" };
-    if (pct >= 60) return { label: "B", cls: "bg-indigo-500/10 text-indigo-700 border-indigo-500/20" };
-    if (pct >= 50) return { label: "C", cls: "bg-amber-500/10 text-amber-700 border-amber-500/20" };
-    if (pct >= 40) return { label: "D", cls: "bg-orange-500/10 text-orange-700 border-orange-500/20" };
-    return { label: "F", cls: "bg-rose-500/10 text-rose-700 border-rose-500/20" };
-};
+const EXAM_FILTERS = [
+  { key: "ALL", label: "All" },
+  { key: "CLASS_TEST", label: "Class Test" },
+  { key: "MID_TERM", label: "Mid-Term" },
+  { key: "FINAL", label: "Final" },
+  { key: "PRACTICAL", label: "Practical" },
+];
+
+function getGradeBadge(score: number, maxMarks: number) {
+  const pct = maxMarks > 0 ? (score / maxMarks) * 100 : score;
+  if (pct >= 80) return { label: "A+", tone: "emerald" as const };
+  if (pct >= 70) return { label: "A", tone: "emerald" as const };
+  if (pct >= 60) return { label: "B", tone: "indigo" as const };
+  if (pct >= 50) return { label: "C", tone: "amber" as const };
+  if (pct >= 40) return { label: "D", tone: "amber" as const };
+  return { label: "F", tone: "rose" as const };
+}
 
 export default function StudentResultsView({ data }: Props) {
-    const [examFilter, setExamFilter] = useState<string>("ALL");
-    const [searchQuery, setSearchQuery] = useState<string>("");
+  const [examFilter, setExamFilter] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
-    const filteredResults = useMemo(() => {
-        if (!data) return [];
-        const q = searchQuery.toLowerCase().trim();
-        return data.results.filter((r) => {
-            const matchesExam = examFilter === "ALL" || r.examType === examFilter;
-            const matchesQuery =
-                !q ||
-                r.subjectName.toLowerCase().includes(q) ||
-                r.subjectCode.toLowerCase().includes(q);
-            return matchesExam && matchesQuery;
-        });
-    }, [data, examFilter, searchQuery]);
+  const filteredResults = useMemo(() => {
+    if (!data) return [];
+    const q = searchQuery.toLowerCase().trim();
+    return data.results.filter((r) => {
+      const matchesExam = examFilter === "ALL" || r.examType === examFilter;
+      const matchesQuery =
+        !q ||
+        r.subjectName.toLowerCase().includes(q) ||
+        r.subjectCode.toLowerCase().includes(q);
+      return matchesExam && matchesQuery;
+    });
+  }, [data, examFilter, searchQuery]);
 
-    if (!data) {
-        return (
-            <Card className="border-destructive/30 bg-destructive/5">
-                <CardContent className="flex flex-col items-center justify-center py-14 text-center space-y-2">
-                    <AlertTriangle className="h-10 w-10 text-destructive" />
-                    <h2 className="text-lg font-semibold">Unable to Load Results</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Could not fetch your exam marks and results from the server.
-                    </p>
-                </CardContent>
-            </Card>
-        );
-    }
-
-    const { student, summary } = data;
-
-    const exportCsv = () => {
-        const headers = [
-            "Subject Code",
-            "Subject Name",
-            "Exam Type",
-            "Theory",
-            "Practical",
-            "Total",
-            "Max Marks",
-            "Grade",
-        ];
-        const rows = filteredResults.map((r) => [
-            r.subjectCode,
-            `"${r.subjectName.replace(/"/g, '""')}"`,
-            r.examType,
-            r.theoryMarks,
-            r.practicalMarks,
-            r.totalMarks,
-            r.maxTotalMarks,
-            getGrade(r.totalMarks, r.maxTotalMarks).label,
-        ]);
-        const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `results_${student.roll ?? "student"}.csv`;
-        link.click();
-        URL.revokeObjectURL(url);
-    };
-
+  if (!data) {
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
-                <div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                        <Award className="h-4 w-4 text-primary" />
-                        <span>RECORDS & FINANCE</span>
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                        Academic Results & Marksheet
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                        {student.name} • {student.departmentName} • {student.semesterName}
+      <div className="space-y-4">
+        <StudentAcademicsNav />
+        <EmptyMobileState
+          icon={AlertTriangle}
+          title="Unable to load results"
+          description="Could not fetch your exam results right now."
+        />
+      </div>
+    );
+  }
+
+  const { summary } = data;
+
+  return (
+    <div className="space-y-4">
+      <StudentAcademicsNav />
+
+      {/* Compact 3-Metric Strip */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-xl bg-white border border-[#E5E7EB] px-3 py-2.5 text-center">
+          <p className="text-[17px] font-bold text-slate-900 tabular-nums leading-tight">
+            {summary.avgPercentage}%
+          </p>
+          <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+            Average
+          </p>
+        </div>
+        <div className="rounded-xl bg-white border border-[#E5E7EB] px-3 py-2.5 text-center">
+          <p className="text-[17px] font-bold text-indigo-700 tabular-nums leading-tight">
+            {summary.highestPercentage}%
+          </p>
+          <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+            Highest
+          </p>
+        </div>
+        <div className="rounded-xl bg-emerald-50/60 border border-emerald-200/80 px-3 py-2.5 text-center">
+          <p className="text-[17px] font-bold text-emerald-700 tabular-nums leading-tight">
+            {summary.passRate}%
+          </p>
+          <p className="text-[11px] font-medium text-emerald-700 mt-0.5">
+            Pass Rate
+          </p>
+        </div>
+      </div>
+
+      {/* Exam Type Pills */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {EXAM_FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => setExamFilter(f.key)}
+            className={cn(
+              "pressable shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold",
+              examFilter === f.key
+                ? "bg-[#3730A3] text-white border-[#3730A3]"
+                : "bg-white text-slate-600 border-[#E5E7EB]"
+            )}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="relative">
+        <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search subject..."
+          className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white pl-9 pr-3 text-[16px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#3730A3]"
+        />
+      </div>
+
+      {filteredResults.length === 0 ? (
+        <EmptyMobileState
+          icon={Award}
+          title="No results yet"
+          description="Published assessment marks will appear here."
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+          {filteredResults.map((res) => {
+            const grade = getGradeBadge(res.totalMarks, res.maxTotalMarks);
+            return (
+              <MobileCard key={res.id} className="p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-semibold text-slate-900 truncate">
+                      {res.subjectName}
                     </p>
+                    <p className="text-[12px] text-slate-500 mt-0.5">
+                      {res.subjectCode} · {res.examType.replace(/_/g, " ")}
+                    </p>
+                  </div>
+                  <StatusPill tone={grade.tone}>{grade.label}</StatusPill>
                 </div>
 
-                <Button variant="outline" size="sm" onClick={exportCsv} disabled={filteredResults.length === 0} className="gap-1.5">
-                    <Download className="h-4 w-4" />
-                    Export CSV
-                </Button>
-            </div>
-
-            {/* Summary KPIs */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Assessments</p>
-                            <p className="text-2xl font-bold">{summary.totalAssessments}</p>
-                        </div>
-                        <Award className="h-5 w-5 text-muted-foreground" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Average Score</p>
-                            <p className="text-2xl font-bold text-primary">{summary.avgPercentage}%</p>
-                        </div>
-                        <TrendingUp className="h-5 w-5 text-primary" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Highest Score</p>
-                            <p className="text-2xl font-bold text-emerald-600">{summary.highestPercentage}%</p>
-                        </div>
-                        <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4">
-                        <p className="text-xs text-muted-foreground">Pass Rate</p>
-                        <p className="text-2xl font-bold">{summary.passRate}%</p>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Results Table */}
-            <Card>
-                <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3">
-                    <div>
-                        <CardTitle className="text-lg">Published Marks</CardTitle>
-                        <CardDescription>Subject-wise theory, practical, and total scores</CardDescription>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <div className="relative w-full sm:w-56">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                placeholder="Search subject..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="pl-9 h-9"
-                            />
-                        </div>
-                        <Select
-                            value={examFilter}
-                            onValueChange={(v) => v && setExamFilter(v)}
-                        >
-                            <SelectTrigger className="w-[170px] h-9">
-                                <SelectValue placeholder="All Exams" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="ALL">All Exam Types</SelectItem>
-                                <SelectItem value="CLASS_TEST">Class Test</SelectItem>
-                                <SelectItem value="MID_TERM">Mid-Term Exam</SelectItem>
-                                <SelectItem value="FINAL">Final Exam</SelectItem>
-                                <SelectItem value="PRACTICAL">Practical</SelectItem>
-                                <SelectItem value="ASSIGNMENT">Assignment</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </CardHeader>
-
-                <CardContent>
-                    <div className="border rounded-lg overflow-x-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Subject</TableHead>
-                                    <TableHead>Exam Type</TableHead>
-                                    <TableHead>Theory</TableHead>
-                                    <TableHead>Practical</TableHead>
-                                    <TableHead>Total</TableHead>
-                                    <TableHead>Grade</TableHead>
-                                    <TableHead className="hidden md:table-cell">Instructor</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {filteredResults.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                                            No exam marks published yet.
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
-                                    filteredResults.map((res) => {
-                                        const grade = getGrade(res.totalMarks, res.maxTotalMarks);
-                                        return (
-                                            <TableRow key={res.id}>
-                                                <TableCell>
-                                                    <span className="font-mono text-xs text-muted-foreground mr-1.5">
-                                                        [{res.subjectCode}]
-                                                    </span>
-                                                    <span className="font-medium">{res.subjectName}</span>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Badge variant="outline" className="text-xs">
-                                                        {res.examType.replace("_", " ")}
-                                                    </Badge>
-                                                </TableCell>
-                                                <TableCell>{res.theoryMarks}</TableCell>
-                                                <TableCell>{res.practicalMarks}</TableCell>
-                                                <TableCell className="font-bold">
-                                                    {res.totalMarks} / {res.maxTotalMarks}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Badge className={grade.cls}>{grade.label}</Badge>
-                                                </TableCell>
-                                                <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                                                    {res.teacherName}
-                                                </TableCell>
-                                            </TableRow>
-                                        );
-                                    })
-                                )}
-                            </TableBody>
-                        </Table>
-                    </div>
-                </CardContent>
-            </Card>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[12px] tabular-nums">
+                  <span className="text-slate-500">
+                    Theory: <strong className="text-slate-800">{res.theoryMarks}</strong> ·
+                    Practical: <strong className="text-slate-800">{res.practicalMarks}</strong>
+                  </span>
+                  <span className="text-[14px] font-bold text-slate-900">
+                    {res.totalMarks}
+                    <span className="text-[11px] font-normal text-slate-400">
+                      /{res.maxTotalMarks}
+                    </span>
+                  </span>
+                </div>
+              </MobileCard>
+            );
+          })}
         </div>
-    );
+      )}
+    </div>
+  );
 }

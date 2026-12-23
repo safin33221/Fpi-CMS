@@ -1,10 +1,16 @@
 import StudentOverview from "@/components/module/student/StudentOverview";
-import { getStudentOverview } from "@/services/student/studentDashboard";
+import {
+  getStudentFees,
+  getStudentOverview,
+} from "@/services/student/studentDashboard";
 
 export const dynamic = "force-dynamic";
 
 export default async function StudentDashboardPage() {
-    const overview = await getStudentOverview();
+  const [overview, fees] = await Promise.all([
+    getStudentOverview(),
+    getStudentFees(),
+  ]);
 
-    return <StudentOverview data={overview} />;
+  return <StudentOverview data={overview} fees={fees} />;
 }

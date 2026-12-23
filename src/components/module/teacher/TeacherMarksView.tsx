@@ -3,501 +3,429 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import {
-    Award,
-    Download,
-    Loader2,
-    PenSquare,
-    Save,
-    Search,
-    TrendingUp,
-    Users,
+  Check,
+  ChevronDown,
+  Loader2,
+  PenSquare,
+  Search,
+  Users,
 } from "lucide-react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+  EmptyMobileState,
+  MobileCard,
+  MobileSkeleton,
+  StatusPill,
+} from "@/components/mobile/MobilePrimitives";
+import { BottomSheet } from "@/components/mobile/BottomSheet";
+import { StickyActionBar } from "@/components/mobile/StickyActionBar";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
-import {
-    getTeacherMarksSheet,
-    saveTeacherMarks,
+  getTeacherMarksSheet,
+  saveTeacherMarks,
 } from "@/services/teacher/teacherDashboard";
 import {
-    ExamType,
-    MarksSheetStudent,
-    TeacherClassItem,
+  ExamType,
+  MarksSheetStudent,
+  TeacherClassItem,
 } from "@/types/teacher-dashboard";
+import { cn } from "@/lib/utils";
 
 interface Props {
-    classes: TeacherClassItem[];
-    initialClassId?: string;
+  classes: TeacherClassItem[];
+  initialClassId?: string;
 }
 
 const EXAM_TYPES: Array<{ value: ExamType; label: string }> = [
-    { value: "CLASS_TEST", label: "Class Test" },
-    { value: "MID_TERM", label: "Mid-Term Exam" },
-    { value: "FINAL", label: "Final Exam" },
-    { value: "PRACTICAL", label: "Practical Assessment" },
-    { value: "ASSIGNMENT", label: "Assignment / Lab" },
+  { value: "CLASS_TEST", label: "Class Test" },
+  { value: "MID_TERM", label: "Mid-Term Exam" },
+  { value: "FINAL", label: "Final Exam" },
+  { value: "PRACTICAL", label: "Practical" },
+  { value: "ASSIGNMENT", label: "Assignment" },
 ];
 
-const getGrade = (score: number, maxMarks: number) => {
-    const pct = maxMarks > 0 ? (score / maxMarks) * 100 : score;
-    if (pct >= 80) return { label: "A+", cls: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20" };
-    if (pct >= 75) return { label: "A", cls: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20" };
-    if (pct >= 70) return { label: "A-", cls: "bg-blue-500/10 text-blue-700 border-blue-500/20" };
-    if (pct >= 65) return { label: "B+", cls: "bg-blue-500/10 text-blue-700 border-blue-500/20" };
-    if (pct >= 60) return { label: "B", cls: "bg-indigo-500/10 text-indigo-700 border-indigo-500/20" };
-    if (pct >= 50) return { label: "C", cls: "bg-amber-500/10 text-amber-700 border-amber-500/20" };
-    if (pct >= 40) return { label: "D", cls: "bg-orange-500/10 text-orange-700 border-orange-500/20" };
-    return { label: "F", cls: "bg-rose-500/10 text-rose-700 border-rose-500/20" };
-};
+function getGradeTone(score: number, maxMarks: number) {
+  const pct = maxMarks > 0 ? (score / maxMarks) * 100 : score;
+  if (pct >= 80) return { label: "A+", tone: "emerald" as const };
+  if (pct >= 70) return { label: "A", tone: "emerald" as const };
+  if (pct >= 60) return { label: "B", tone: "indigo" as const };
+  if (pct >= 50) return { label: "C", tone: "amber" as const };
+  if (pct >= 40) return { label: "D", tone: "amber" as const };
+  return { label: "F", tone: "rose" as const };
+}
 
 export default function TeacherMarksView({ classes, initialClassId }: Props) {
-    const defaultClassId =
-        (initialClassId && classes.some((c) => c.subjectAssignmentId === initialClassId)
-            ? initialClassId
-            : classes[0]?.subjectAssignmentId) ?? "";
+  const defaultClassId =
+    (initialClassId &&
+    classes.some((c) => c.subjectAssignmentId === initialClassId)
+      ? initialClassId
+      : classes[0]?.subjectAssignmentId) ?? "";
 
-    const [selectedClassId, setSelectedClassId] = useState<string>(defaultClassId);
-    const [examType, setExamType] = useState<ExamType>("MID_TERM");
-    const [searchQuery, setSearchQuery] = useState<string>("");
-    const [loading, setLoading] = useState<boolean>(false);
-    const [saving, setSaving] = useState<boolean>(false);
-    const [isSaved, setIsSaved] = useState<boolean>(false);
-    const [students, setStudents] = useState<MarksSheetStudent[]>([]);
+  const [selectedClassId, setSelectedClassId] = useState<string>(defaultClassId);
+  const [examType, setExamType] = useState<ExamType>("MID_TERM");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [students, setStudents] = useState<MarksSheetStudent[]>([]);
+  const [classPickerOpen, setClassPickerOpen] = useState(false);
 
-    const selectedClass = useMemo(
-        () => classes.find((c) => c.subjectAssignmentId === selectedClassId),
-        [classes, selectedClassId]
-    );
+  const selectedClass = useMemo(
+    () => classes.find((c) => c.subjectAssignmentId === selectedClassId),
+    [classes, selectedClassId]
+  );
 
-    const maxTotalMarks = selectedClass?.subject.totalMarks ?? 100;
+  const maxTotalMarks = selectedClass?.subject.totalMarks ?? 100;
 
-    const loadSheet = useCallback(async (classId: string, type: ExamType) => {
-        if (!classId) return;
-        setLoading(true);
-        const sheet = await getTeacherMarksSheet(classId, type);
-        setLoading(false);
-        if (!sheet) {
-            toast.error("Failed to load marks sheet");
-            return;
-        }
-        setStudents(sheet.students);
-        setIsSaved(sheet.isSaved);
-    }, []);
+  const loadSheet = useCallback(async (classId: string, type: ExamType) => {
+    if (!classId) return;
+    setLoading(true);
+    const sheet = await getTeacherMarksSheet(classId, type);
+    setLoading(false);
+    if (!sheet) {
+      toast.error("Failed to load marks sheet");
+      return;
+    }
+    setStudents(sheet.students);
+    setIsSaved(sheet.isSaved);
+  }, []);
 
-    useEffect(() => {
-        if (!selectedClassId || !examType) return;
-        let active = true;
-        Promise.resolve().then(() => {
-            if (active) {
-                loadSheet(selectedClassId, examType);
-            }
-        });
-        return () => {
-            active = false;
-        };
-    }, [selectedClassId, examType, loadSheet]);
+  useEffect(() => {
+    if (!selectedClassId || !examType) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        void loadSheet(selectedClassId, examType);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedClassId, examType, loadSheet]);
 
-    const filteredStudents = useMemo(() => {
-        const q = searchQuery.toLowerCase().trim();
-        if (!q) return students;
-        return students.filter(
-            (s) =>
-                s.name.toLowerCase().includes(q) ||
-                (s.roll ?? "").toLowerCase().includes(q) ||
-                (s.registrationNo ?? "").toLowerCase().includes(q)
-        );
-    }, [students, searchQuery]);
-
-    const stats = useMemo(() => {
-        if (students.length === 0) {
-            return { total: 0, average: 0, highest: 0, passRate: 0 };
-        }
-        let sum = 0;
-        let highest = 0;
-        let passed = 0;
-        const passThreshold = maxTotalMarks * 0.4;
-        for (const s of students) {
-            sum += s.totalMarks;
-            if (s.totalMarks > highest) highest = s.totalMarks;
-            if (s.totalMarks >= passThreshold) passed += 1;
-        }
+  const updateMarks = (
+    studentId: string,
+    field: "theoryMarks" | "practicalMarks",
+    raw: string
+  ) => {
+    const num = Math.max(0, Number(raw) || 0);
+    setStudents((prev) =>
+      prev.map((s) => {
+        if (s.id !== studentId) return s;
+        const nextTheory = field === "theoryMarks" ? num : s.theoryMarks;
+        const nextPractical = field === "practicalMarks" ? num : s.practicalMarks;
         return {
-            total: students.length,
-            average: Math.round((sum / students.length) * 10) / 10,
-            highest,
-            passRate: Math.round((passed / students.length) * 100),
+          ...s,
+          theoryMarks: nextTheory,
+          practicalMarks: nextPractical,
+          totalMarks: nextTheory + nextPractical,
         };
-    }, [students, maxTotalMarks]);
+      })
+    );
+  };
 
-    const updateMarksField = (
-        studentId: string,
-        field: "theoryMarks" | "practicalMarks",
-        rawValue: string
-    ) => {
-        const num = Math.max(0, Number(rawValue) || 0);
-        setStudents((prev) =>
-            prev.map((s) => {
-                if (s.id !== studentId) return s;
-                const theoryMarks = field === "theoryMarks" ? num : s.theoryMarks;
-                const practicalMarks = field === "practicalMarks" ? num : s.practicalMarks;
-                return {
-                    ...s,
-                    theoryMarks,
-                    practicalMarks,
-                    totalMarks: theoryMarks + practicalMarks,
-                };
-            })
-        );
+  const stats = useMemo(() => {
+    if (students.length === 0) return { avg: 0, highest: 0, passCount: 0 };
+    const totals = students.map((s) => s.totalMarks);
+    const sum = totals.reduce((a, b) => a + b, 0);
+    const passCount = totals.filter(
+      (t) => (maxTotalMarks > 0 ? (t / maxTotalMarks) * 100 : t) >= 40
+    ).length;
+    return {
+      avg: Math.round((sum / students.length) * 10) / 10,
+      highest: Math.max(...totals),
+      passCount,
     };
+  }, [students, maxTotalMarks]);
 
-    const updateRemarks = (studentId: string, remarks: string) => {
-        setStudents((prev) =>
-            prev.map((s) => (s.id === studentId ? { ...s, remarks } : s))
-        );
-    };
+  const filteredStudents = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return students;
+    return students.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        (s.roll ?? "").toLowerCase().includes(q)
+    );
+  }, [students, searchQuery]);
 
-    const handleSave = async () => {
-        if (!selectedClassId || students.length === 0) return;
-        setSaving(true);
-        const res = await saveTeacherMarks({
-            subjectAssignmentId: selectedClassId,
-            examType,
-            entries: students.map((s) => ({
-                studentId: s.id,
-                theoryMarks: s.theoryMarks,
-                practicalMarks: s.practicalMarks,
-                remarks: s.remarks || undefined,
-            })),
-        });
-        setSaving(false);
+  const handleSave = async () => {
+    if (!selectedClassId || students.length === 0) return;
+    setSaving(true);
+    const res = await saveTeacherMarks({
+      subjectAssignmentId: selectedClassId,
+      examType,
+      entries: students.map((s) => ({
+        studentId: s.id,
+        theoryMarks: s.theoryMarks,
+        practicalMarks: s.practicalMarks,
+        remarks: s.remarks,
+      })),
+    });
+    setSaving(false);
 
-        if (res.success) {
-            toast.success(res.message);
-            setIsSaved(true);
-            loadSheet(selectedClassId, examType);
-        } else {
-            toast.error(res.message);
-        }
-    };
-
-    const exportCsv = () => {
-        if (!selectedClass || students.length === 0) return;
-        const headers = [
-            "Roll",
-            "Name",
-            "Registration No",
-            "Exam Type",
-            "Theory",
-            "Practical",
-            "Total",
-            "Grade",
-            "Remarks",
-        ];
-        const rows = students.map((s) => [
-            s.roll ?? "",
-            `"${s.name.replace(/"/g, '""')}"`,
-            s.registrationNo ?? "",
-            examType,
-            s.theoryMarks,
-            s.practicalMarks,
-            s.totalMarks,
-            getGrade(s.totalMarks, maxTotalMarks).label,
-            `"${(s.remarks ?? "").replace(/"/g, '""')}"`,
-        ]);
-        const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `marks_${selectedClass.subject.code}_${examType}.csv`;
-        link.click();
-        URL.revokeObjectURL(url);
-    };
-
-    if (classes.length === 0) {
-        return (
-            <Card className="border-dashed">
-                <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-                    <PenSquare className="h-10 w-10 text-muted-foreground mb-3" />
-                    <h3 className="font-semibold text-base">No Assigned Classes</h3>
-                    <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                        You need at least one assigned subject to enter student marks.
-                    </p>
-                </CardContent>
-            </Card>
-        );
+    if (!res.success) {
+      toast.error(res.message);
+      return;
     }
 
+    setIsSaved(true);
+    toast.success(res.message);
+  };
+
+  if (classes.length === 0) {
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
-                <div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                        <PenSquare className="h-4 w-4 text-primary" />
-                        <span>CLASSROOM ACTIVITIES</span>
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                        Marks Entry & Grading
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                        Enter theory and practical marks, auto-calculate totals & grades, and export mark sheets.
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={exportCsv} disabled={students.length === 0} className="gap-1.5">
-                        <Download className="h-4 w-4" />
-                        Export CSV
-                    </Button>
-                    <Button onClick={handleSave} disabled={saving || loading || students.length === 0} className="gap-1.5">
-                        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                        Save Marks
-                    </Button>
-                </div>
-            </div>
-
-            {/* Class & Exam Selector */}
-            <Card>
-                <CardContent className="p-4">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="md:col-span-2 space-y-1.5">
-                            <label className="text-xs font-medium text-muted-foreground">
-                                Select Class / Subject
-                            </label>
-                            <Select
-                                value={selectedClassId}
-                                onValueChange={(v) => v && setSelectedClassId(v)}
-                            >
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Choose a class" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {classes.map((cls) => (
-                                        <SelectItem key={cls.subjectAssignmentId} value={cls.subjectAssignmentId}>
-                                            [{cls.subject.code}] {cls.subject.name} — {cls.semester.name} ({cls.department.code})
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-medium text-muted-foreground">
-                                Assessment / Exam Type
-                            </label>
-                            <Select value={examType} onValueChange={(v) => setExamType(v as ExamType)}>
-                                <SelectTrigger>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {EXAM_TYPES.map((t) => (
-                                        <SelectItem key={t.value} value={t.value}>
-                                            {t.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-
-                    {selectedClass && (
-                        <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t text-xs text-muted-foreground">
-                            <span>Subject Marks Distribution:</span>
-                            <Badge variant="outline">
-                                Theory Max: {selectedClass.subject.theoryMarks ?? "N/A"}
-                            </Badge>
-                            <Badge variant="outline">
-                                Practical Max: {selectedClass.subject.practicalMarks ?? "N/A"}
-                            </Badge>
-                            <Badge variant="secondary">
-                                Total Max: {maxTotalMarks}
-                            </Badge>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Students</p>
-                            <p className="text-2xl font-bold">{stats.total}</p>
-                        </div>
-                        <Users className="h-5 w-5 text-muted-foreground" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Average Score</p>
-                            <p className="text-2xl font-bold text-primary">{stats.average}</p>
-                        </div>
-                        <TrendingUp className="h-5 w-5 text-primary" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Highest Score</p>
-                            <p className="text-2xl font-bold text-emerald-600">{stats.highest}</p>
-                        </div>
-                        <Award className="h-5 w-5 text-emerald-600" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-4">
-                        <p className="text-xs text-muted-foreground">Pass Rate (≥40%)</p>
-                        <p className="text-2xl font-bold">{stats.passRate}%</p>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Marks Table */}
-            <Card>
-                <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <CardTitle className="text-lg">Marks Sheet</CardTitle>
-                            <Badge variant={isSaved ? "default" : "outline"} className="text-xs">
-                                {isSaved ? "Saved in Database" : "Not Saved Yet"}
-                            </Badge>
-                        </div>
-                        <CardDescription>
-                            {selectedClass
-                                ? `${selectedClass.subject.name} • ${EXAM_TYPES.find((t) => t.value === examType)?.label}`
-                                : ""}
-                        </CardDescription>
-                    </div>
-
-                    <div className="relative w-full sm:w-64">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Search roll or name..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pl-9 h-9"
-                        />
-                    </div>
-                </CardHeader>
-
-                <CardContent>
-                    {loading ? (
-                        <div className="flex items-center justify-center py-14">
-                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                        </div>
-                    ) : (
-                        <div className="border rounded-lg overflow-x-auto">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="w-[100px]">Roll</TableHead>
-                                        <TableHead>Student Name</TableHead>
-                                        <TableHead className="w-[120px]">Theory</TableHead>
-                                        <TableHead className="w-[120px]">Practical</TableHead>
-                                        <TableHead className="w-[90px]">Total</TableHead>
-                                        <TableHead className="w-[80px]">Grade</TableHead>
-                                        <TableHead className="hidden md:table-cell">Remarks</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {filteredStudents.length === 0 ? (
-                                        <TableRow>
-                                            <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                                                No students found for this class.
-                                            </TableCell>
-                                        </TableRow>
-                                    ) : (
-                                        filteredStudents.map((student) => {
-                                            const grade = getGrade(student.totalMarks, maxTotalMarks);
-                                            return (
-                                                <TableRow key={student.id}>
-                                                    <TableCell className="font-mono font-semibold">
-                                                        {student.roll ?? "—"}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <p className="font-medium">{student.name}</p>
-                                                        <p className="text-xs text-muted-foreground font-mono">
-                                                            {student.registrationNo ?? ""}
-                                                        </p>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Input
-                                                            type="number"
-                                                            min={0}
-                                                            step="0.5"
-                                                            value={student.theoryMarks}
-                                                            onChange={(e) =>
-                                                                updateMarksField(
-                                                                    student.id,
-                                                                    "theoryMarks",
-                                                                    e.target.value
-                                                                )
-                                                            }
-                                                            className="h-8 w-24"
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Input
-                                                            type="number"
-                                                            min={0}
-                                                            step="0.5"
-                                                            value={student.practicalMarks}
-                                                            onChange={(e) =>
-                                                                updateMarksField(
-                                                                    student.id,
-                                                                    "practicalMarks",
-                                                                    e.target.value
-                                                                )
-                                                            }
-                                                            className="h-8 w-24"
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="font-bold">
-                                                        {student.totalMarks}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge className={grade.cls}>{grade.label}</Badge>
-                                                    </TableCell>
-                                                    <TableCell className="hidden md:table-cell">
-                                                        <Input
-                                                            placeholder="Optional note..."
-                                                            value={student.remarks}
-                                                            onChange={(e) =>
-                                                                updateRemarks(student.id, e.target.value)
-                                                            }
-                                                            className="h-8 text-xs"
-                                                        />
-                                                    </TableCell>
-                                                </TableRow>
-                                            );
-                                        })
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-        </div>
+      <EmptyMobileState
+        icon={PenSquare}
+        title="No assigned classes"
+        description="You do not have any subjects assigned yet."
+      />
     );
+  }
+
+  return (
+    <div className="space-y-4 pb-20">
+      {/* Class Picker + Exam Type Pill Switcher */}
+      <MobileCard className="p-3.5 space-y-3">
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Class / Subject
+          </label>
+          <button
+            type="button"
+            onClick={() => setClassPickerOpen(true)}
+            className="pressable touch-target flex w-full items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-slate-50/70 px-3.5 py-2.5 text-left"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-semibold text-slate-900 truncate">
+                {selectedClass?.subject.name ?? "Select a class"}
+              </p>
+              {selectedClass && (
+                <p className="text-[12px] text-slate-500 truncate">
+                  {selectedClass.subject.code} · {selectedClass.department.code} ·{" "}
+                  {selectedClass.semester.name}
+                </p>
+              )}
+            </div>
+            <ChevronDown className="h-4 w-4 text-slate-500 shrink-0" />
+          </button>
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Assessment Type
+            </label>
+            {isSaved ? (
+              <StatusPill tone="emerald">Saved</StatusPill>
+            ) : (
+              <StatusPill tone="amber">Unsaved</StatusPill>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {EXAM_TYPES.map((t) => {
+              const active = examType === t.value;
+              return (
+                <button
+                  key={t.value}
+                  type="button"
+                  onClick={() => setExamType(t.value)}
+                  className={cn(
+                    "pressable shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors",
+                    active
+                      ? "bg-[#3730A3] text-white border-[#3730A3]"
+                      : "bg-white text-slate-600 border-[#E5E7EB]"
+                  )}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </MobileCard>
+
+      {/* Compact 3-Metric Strip */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-center">
+          <p className="text-[16px] font-bold text-slate-900 tabular-nums leading-tight">
+            {stats.avg}
+          </p>
+          <p className="text-[11px] font-medium text-slate-500">Average</p>
+        </div>
+        <div className="rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-center">
+          <p className="text-[16px] font-bold text-indigo-700 tabular-nums leading-tight">
+            {stats.highest}
+          </p>
+          <p className="text-[11px] font-medium text-slate-500">Highest</p>
+        </div>
+        <div className="rounded-xl bg-emerald-50/60 border border-emerald-200/80 px-3 py-2 text-center">
+          <p className="text-[16px] font-bold text-emerald-700 tabular-nums leading-tight">
+            {stats.passCount}/{students.length}
+          </p>
+          <p className="text-[11px] font-medium text-emerald-700">Passing</p>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search student or roll..."
+          className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white pl-9 pr-3 text-[16px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#3730A3]"
+        />
+      </div>
+
+      {/* Student Marks Cards */}
+      {loading ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+          <MobileSkeleton className="h-24" />
+          <MobileSkeleton className="h-24" />
+          <MobileSkeleton className="h-24" />
+        </div>
+      ) : filteredStudents.length === 0 ? (
+        <EmptyMobileState
+          icon={Users}
+          title="No students found"
+          description="Try clearing your search or selecting another class."
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+          {filteredStudents.map((student) => {
+            const grade = getGradeTone(student.totalMarks, maxTotalMarks);
+            return (
+              <MobileCard key={student.id} className="p-3.5 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-slate-900 truncate">
+                      {student.name}
+                    </p>
+                    <p className="text-[12px] font-medium text-slate-500 tabular-nums">
+                      Roll: {student.roll || "—"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[14px] font-bold text-slate-900 tabular-nums">
+                      {student.totalMarks}
+                      <span className="text-[11px] font-normal text-slate-400">
+                        /{maxTotalMarks}
+                      </span>
+                    </span>
+                    <StatusPill tone={grade.tone}>{grade.label}</StatusPill>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                      Theory
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      value={student.theoryMarks}
+                      onChange={(e) =>
+                        updateMarks(student.id, "theoryMarks", e.target.value)
+                      }
+                      className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-slate-50/70 px-3 text-[16px] font-semibold text-slate-900 tabular-nums outline-none focus:border-[#3730A3] focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                      Practical
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      value={student.practicalMarks}
+                      onChange={(e) =>
+                        updateMarks(student.id, "practicalMarks", e.target.value)
+                      }
+                      className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-slate-50/70 px-3 text-[16px] font-semibold text-slate-900 tabular-nums outline-none focus:border-[#3730A3] focus:bg-white"
+                    />
+                  </div>
+                </div>
+              </MobileCard>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Sticky Bottom Save Bar */}
+      <StickyActionBar
+        summary={
+          <div className="tabular-nums">
+            <p className="text-[13px] font-semibold text-slate-900">
+              {students.length} Students
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Avg: {stats.avg} · Pass: {stats.passCount}
+            </p>
+          </div>
+        }
+        action={
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || loading || students.length === 0}
+            className="pressable inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-5 text-[14px] font-semibold text-white disabled:opacity-50"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+            {saving ? "Saving..." : isSaved ? "Update" : "Save Marks"}
+          </button>
+        }
+      />
+
+      {/* BottomSheet Class Picker */}
+      <BottomSheet
+        open={classPickerOpen}
+        onClose={() => setClassPickerOpen(false)}
+        title="Select Class"
+        subtitle="Choose a subject for marks entry"
+      >
+        <div className="space-y-2">
+          {classes.map((cls) => {
+            const active = cls.subjectAssignmentId === selectedClassId;
+            return (
+              <button
+                key={cls.subjectAssignmentId}
+                type="button"
+                onClick={() => {
+                  setSelectedClassId(cls.subjectAssignmentId);
+                  setClassPickerOpen(false);
+                }}
+                className={cn(
+                  "pressable flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left",
+                  active
+                    ? "border-[#3730A3] bg-indigo-50/50"
+                    : "border-[#E5E7EB] bg-white"
+                )}
+              >
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold text-slate-900 truncate">
+                    {cls.subject.name}
+                  </p>
+                  <p className="text-[12px] text-slate-500 mt-0.5">
+                    {cls.subject.code} · {cls.department.code} · {cls.semester.name}
+                  </p>
+                </div>
+                {active && (
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3730A3] text-white">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </BottomSheet>
+    </div>
+  );
 }

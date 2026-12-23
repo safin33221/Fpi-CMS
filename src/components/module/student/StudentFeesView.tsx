@@ -1,209 +1,231 @@
 "use client";
 
-import {
-    AlertTriangle,
-    BadgeCheck,
-    CheckCircle2,
-    Clock,
-    FileCheck,
-    Printer,
-    Wallet,
-} from "lucide-react";
+import { useState } from "react";
+import { AlertTriangle, CheckCircle2, Receipt, Wallet } from "lucide-react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
+  EmptyMobileState,
+  MobileCard,
+  SectionHeader,
+  StatusPill,
+} from "@/components/mobile/MobilePrimitives";
+import { BottomSheet } from "@/components/mobile/BottomSheet";
 import { StudentFeesData } from "@/types/student-dashboard";
+import { cn } from "@/lib/utils";
 
 interface Props {
-    data: StudentFeesData | null;
+  data: StudentFeesData | null;
 }
 
-const feeStatusBadge = (status: "PAID" | "PENDING" | "DUE") => {
-    if (status === "PAID") {
-        return "bg-emerald-500/10 text-emerald-700 border-emerald-500/20";
-    }
-    if (status === "PENDING") {
-        return "bg-amber-500/10 text-amber-700 border-amber-500/20";
-    }
-    return "bg-rose-500/10 text-rose-700 border-rose-500/20";
-};
+type FeeItem = StudentFeesData["feeItems"][number];
 
 export default function StudentFeesView({ data }: Props) {
-    if (!data) {
-        return (
-            <Card className="border-destructive/30 bg-destructive/5">
-                <CardContent className="flex flex-col items-center justify-center py-14 text-center space-y-2">
-                    <AlertTriangle className="h-10 w-10 text-destructive" />
-                    <h2 className="text-lg font-semibold">Unable to Load Fee Ledger</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Could not fetch your fee & payment verification status.
-                    </p>
-                </CardContent>
-            </Card>
-        );
-    }
+  const [selectedFee, setSelectedFee] = useState<FeeItem | null>(null);
 
-    const { student, admissionStatus, summary, feeItems } = data;
-
+  if (!data) {
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
-                <div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                        <Wallet className="h-4 w-4 text-primary" />
-                        <span>RECORDS & FINANCE</span>
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                        Fees & Payment Status
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                        {student.name} • {student.departmentName} • {student.semesterName} (Session {student.sessionName})
-                    </p>
-                </div>
-
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => window.print()}
-                    className="gap-1.5 self-start sm:self-auto"
-                >
-                    <Printer className="h-4 w-4" />
-                    Print Summary
-                </Button>
-            </div>
-
-            {/* Verification Banner */}
-            <Card className="bg-primary/5 border-primary/20">
-                <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                        <BadgeCheck className="h-6 w-6 text-primary shrink-0 mt-0.5" />
-                        <div>
-                            <p className="font-semibold text-sm">
-                                Admission & Office Verification Status
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                                Admission: <span className="font-medium text-foreground">{admissionStatus.status}</span>
-                                {" • "}
-                                Fee Verification:{" "}
-                                <span className="font-medium text-foreground">
-                                    {admissionStatus.isFeeVerified ? "Verified" : "Pending"}
-                                </span>
-                                {" • "}
-                                Documents:{" "}
-                                <span className="font-medium text-foreground">
-                                    {admissionStatus.isDocumentVerified ? "Verified" : "Pending"}
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-                    <Badge
-                        className={
-                            admissionStatus.isFeeVerified
-                                ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/20"
-                                : "bg-amber-500/10 text-amber-700 border-amber-500/20"
-                        }
-                    >
-                        {admissionStatus.isFeeVerified ? "Fee Cleared" : "Verification Pending"}
-                    </Badge>
-                </CardContent>
-            </Card>
-
-            {/* Summary KPIs */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Card>
-                    <CardContent className="p-5 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Total Billed</p>
-                            <p className="text-2xl font-bold mt-1">৳ {summary.totalBilled.toLocaleString()}</p>
-                        </div>
-                        <FileCheck className="h-6 w-6 text-muted-foreground" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-5 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Total Paid / Verified</p>
-                            <p className="text-2xl font-bold text-emerald-600 mt-1">
-                                ৳ {summary.totalPaid.toLocaleString()}
-                            </p>
-                        </div>
-                        <CheckCircle2 className="h-6 w-6 text-emerald-600" />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent className="p-5 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-muted-foreground">Outstanding Due</p>
-                            <p className="text-2xl font-bold text-rose-600 mt-1">
-                                ৳ {summary.totalDue.toLocaleString()}
-                            </p>
-                        </div>
-                        <Clock className="h-6 w-6 text-rose-600" />
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Fee Breakdown Table */}
-            <Card>
-                <CardHeader className="pb-3">
-                    <CardTitle className="text-lg">Fee Breakdown</CardTitle>
-                    <CardDescription>
-                        Contact the Accounts Office for payment receipts or fee clearance updates.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="border rounded-lg overflow-x-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Fee Title</TableHead>
-                                    <TableHead>Category</TableHead>
-                                    <TableHead>Semester</TableHead>
-                                    <TableHead>Amount</TableHead>
-                                    <TableHead>Paid</TableHead>
-                                    <TableHead>Status</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {feeItems.map((item) => (
-                                    <TableRow key={item.id}>
-                                        <TableCell className="font-medium">{item.title}</TableCell>
-                                        <TableCell>
-                                            <Badge variant="outline" className="text-xs">
-                                                {item.category}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell className="text-sm text-muted-foreground">
-                                            {item.semesterName}
-                                        </TableCell>
-                                        <TableCell className="font-medium">
-                                            ৳ {item.amount.toLocaleString()}
-                                        </TableCell>
-                                        <TableCell className="text-emerald-600 font-medium">
-                                            ৳ {item.paidAmount.toLocaleString()}
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge className={feeStatusBadge(item.status)}>
-                                                {item.status}
-                                            </Badge>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
+      <EmptyMobileState
+        icon={AlertTriangle}
+        title="Unable to load fees"
+        description="Could not fetch your fee ledger right now."
+      />
     );
+  }
+
+  const { student, admissionStatus, summary, feeItems } = data;
+  const hasDue = summary.totalDue > 0;
+
+  return (
+    <div className="space-y-4">
+      {/* Compact 3-Metric Strip */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-xl bg-white border border-[#E5E7EB] px-2.5 py-2.5 text-center">
+          <p className="text-[15px] font-bold text-slate-900 tabular-nums">
+            ৳{summary.totalBilled.toLocaleString()}
+          </p>
+          <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+            Billed
+          </p>
+        </div>
+        <div className="rounded-xl bg-emerald-50/60 border border-emerald-200/80 px-2.5 py-2.5 text-center">
+          <p className="text-[15px] font-bold text-emerald-700 tabular-nums">
+            ৳{summary.totalPaid.toLocaleString()}
+          </p>
+          <p className="text-[11px] font-medium text-emerald-700 mt-0.5">
+            Paid
+          </p>
+        </div>
+        <div
+          className={cn(
+            "rounded-xl border px-2.5 py-2.5 text-center",
+            hasDue
+              ? "bg-rose-50/60 border-rose-200/80"
+              : "bg-white border-[#E5E7EB]"
+          )}
+        >
+          <p
+            className={cn(
+              "text-[15px] font-bold tabular-nums",
+              hasDue ? "text-rose-700" : "text-slate-900"
+            )}
+          >
+            ৳{summary.totalDue.toLocaleString()}
+          </p>
+          <p
+            className={cn(
+              "text-[11px] font-medium mt-0.5",
+              hasDue ? "text-rose-700" : "text-slate-500"
+            )}
+          >
+            Due
+          </p>
+        </div>
+      </div>
+
+      {/* Verification Status Card */}
+      <MobileCard className="p-3.5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[14px] font-semibold text-slate-900">
+            Admission &amp; Fee Clearance
+          </p>
+          <p className="text-[12px] text-slate-500 truncate mt-0.5">
+            {student.semesterName} · Session {student.sessionName}
+          </p>
+        </div>
+        <StatusPill tone={admissionStatus.isFeeVerified ? "emerald" : "amber"}>
+          {admissionStatus.isFeeVerified ? "Verified" : "Pending"}
+        </StatusPill>
+      </MobileCard>
+
+      {/* Fee Ledger Cards (Zero Tables) */}
+      <section className="space-y-2.5">
+        <SectionHeader title="Fee Breakdown" />
+
+        {feeItems.length === 0 ? (
+          <EmptyMobileState
+            icon={Wallet}
+            title="No fee items"
+            description="Your semester fee breakdown will appear here."
+          />
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+            {feeItems.map((item) => {
+              const tone =
+                item.status === "PAID"
+                  ? "emerald"
+                  : item.status === "PENDING"
+                    ? "amber"
+                    : "rose";
+
+              return (
+                <MobileCard
+                  key={item.id}
+                  interactive
+                  onClick={() => setSelectedFee(item)}
+                  className="p-3.5 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-semibold text-slate-900 truncate">
+                        {item.title}
+                      </p>
+                      <p className="text-[12px] text-slate-500 mt-0.5">
+                        {item.category} · {item.semesterName}
+                      </p>
+                    </div>
+                    <StatusPill tone={tone}>{item.status}</StatusPill>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[12px] tabular-nums">
+                    <span className="text-slate-500">
+                      Paid:{" "}
+                      <strong className="text-slate-800">
+                        ৳{item.paidAmount.toLocaleString()}
+                      </strong>{" "}
+                      / ৳{item.amount.toLocaleString()}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#3730A3]">
+                      <Receipt className="h-3.5 w-3.5" />
+                      Receipt
+                    </span>
+                  </div>
+                </MobileCard>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* e-Receipt BottomSheet */}
+      <BottomSheet
+        open={Boolean(selectedFee)}
+        onClose={() => setSelectedFee(null)}
+        title="Fee e-Receipt"
+        subtitle={selectedFee?.title}
+      >
+        {selectedFee && (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5 text-[13px]">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Student</span>
+                <span className="font-semibold text-slate-900">
+                  {student.name}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Roll No.</span>
+                <span className="font-semibold text-slate-900 tabular-nums">
+                  {student.roll || "—"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Semester</span>
+                <span className="font-semibold text-slate-900">
+                  {selectedFee.semesterName}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Billed Amount</span>
+                <span className="font-semibold text-slate-900 tabular-nums">
+                  ৳{selectedFee.amount.toLocaleString()}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Paid Amount</span>
+                <span className="font-bold text-emerald-700 tabular-nums">
+                  ৳{selectedFee.paidAmount.toLocaleString()}
+                </span>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                <span className="text-slate-500">Status</span>
+                <StatusPill
+                  tone={
+                    selectedFee.status === "PAID"
+                      ? "emerald"
+                      : selectedFee.status === "PENDING"
+                        ? "amber"
+                        : "rose"
+                  }
+                >
+                  {selectedFee.status}
+                </StatusPill>
+              </div>
+              {selectedFee.verifiedAt && (
+                <div className="flex items-center gap-1.5 text-[12px] text-emerald-700 pt-1">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>
+                    Verified on{" "}
+                    {new Date(selectedFee.verifiedAt).toLocaleDateString(
+                      "en-GB",
+                      { day: "numeric", month: "short", year: "numeric" }
+                    )}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </BottomSheet>
+    </div>
+  );
 }

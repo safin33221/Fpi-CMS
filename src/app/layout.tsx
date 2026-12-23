@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "react-hot-toast";
+import PwaRegistrar from "@/components/pwa/PwaRegistrar";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -102,12 +103,30 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
 
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "FPI Campus",
+  },
+
   category: "education",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#3730A3",
 };
 
 export default function RootLayout({
@@ -131,6 +150,7 @@ export default function RootLayout({
         className="min-h-full flex flex-col bg-background text-foreground font-sans"
       >
         {children}
+        <PwaRegistrar />
 
         <Toaster
           position="top-right"

@@ -176,11 +176,9 @@ export default function DashboardNavbarContent({
                     {/* + Quick Action */}
                     {quickActions.length > 0 && (
                         <DropdownMenu>
-                            <DropdownMenuTrigger>
-                                <Button size="sm" className="h-8 gap-1 px-2.5">
-                                    <Plus className="h-3.5 w-3.5" />
-                                    <span className="hidden md:inline">Quick Action</span>
-                                </Button>
+                            <DropdownMenuTrigger className="inline-flex h-8 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors">
+                                <Plus className="h-3.5 w-3.5" />
+                                <span className="hidden md:inline">Quick Action</span>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-52 rounded-lg">
                                 <DropdownMenuLabel className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -211,18 +209,13 @@ export default function DashboardNavbarContent({
 
                     {/* User / Role Menu */}
                     <DropdownMenu>
-                        <DropdownMenuTrigger>
-                            <button
-                                type="button"
-                                className="flex items-center gap-2 rounded-md border border-border bg-card px-2 py-1 text-left hover:bg-muted/50 transition-colors"
-                            >
-                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary text-[11px] font-semibold">
-                                    {user?.name?.charAt(0)?.toUpperCase() ?? "U"}
-                                </span>
-                                <span className="hidden md:block max-w-[120px] truncate text-xs font-medium text-foreground">
-                                    {user?.name}
-                                </span>
-                            </button>
+                        <DropdownMenuTrigger className="flex items-center gap-2 rounded-md border border-border bg-card px-2 py-1 text-left hover:bg-muted/50 transition-colors">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary text-[11px] font-semibold">
+                                {user?.name?.charAt(0)?.toUpperCase() ?? "U"}
+                            </span>
+                            <span className="hidden md:block max-w-[120px] truncate text-xs font-medium text-foreground">
+                                {user?.name}
+                            </span>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56 rounded-lg">
                             <DropdownMenuLabel className="font-normal">

@@ -1,17 +1,7 @@
-import DashboardBottomNav from "@/components/module/dashboard/DashboardBottomNav";
-
-export default function layout({
+export default function StudentDashboardLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    return (
-        <div className="min-h-screen">
-            <div>
-
-                {children}
-            </div>
-            <DashboardBottomNav />
-        </div>
-    );
-};
+    return <>{children}</>;
+}
