@@ -9,7 +9,11 @@ import {
   StatusPill,
 } from "@/components/mobile/MobilePrimitives";
 import { DaySwitcher } from "@/components/mobile/DaySwitcher";
-import { formatTimeDisplay, WEEKDAY_ORDER } from "@/lib/time-schedule";
+import {
+  formatTimeDisplay,
+  getDhakaWeekday,
+  WEEKDAY_ORDER,
+} from "@/lib/time-schedule";
 import { IClassRoutine, Weekday } from "@/types/routine";
 
 interface Props {
@@ -21,25 +25,12 @@ interface Props {
   semesterName: string;
 }
 
-function getTodayWeekday(): Weekday {
-  const map: Weekday[] = [
-    "SUNDAY",
-    "MONDAY",
-    "TUESDAY",
-    "WEDNESDAY",
-    "THURSDAY",
-    "FRIDAY",
-    "SATURDAY",
-  ];
-  return map[new Date().getDay()];
-}
-
 export default function StudentRoutineView({
   routines,
   departmentName,
   semesterName,
 }: Props) {
-  const todayWeekday = useMemo(() => getTodayWeekday(), []);
+  const todayWeekday = useMemo(() => getDhakaWeekday(), []);
   const [selectedDay, setSelectedDay] = useState<Weekday>(todayWeekday);
 
   const countsByDay = useMemo(() => {

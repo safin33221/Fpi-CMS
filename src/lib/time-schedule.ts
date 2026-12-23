@@ -127,3 +127,22 @@ export function getGreetingByHour(hour: number): string {
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 }
+
+const WEEKDAY_FROM_EN_LONG: Record<string, Weekday> = {
+  Saturday: "SATURDAY",
+  Sunday: "SUNDAY",
+  Monday: "MONDAY",
+  Tuesday: "TUESDAY",
+  Wednesday: "WEDNESDAY",
+  Thursday: "THURSDAY",
+  Friday: "FRIDAY",
+};
+
+export function getDhakaWeekday(date: Date = new Date()): Weekday {
+  const weekdayName = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Dhaka",
+    weekday: "long",
+  }).format(date);
+
+  return WEEKDAY_FROM_EN_LONG[weekdayName] ?? "SATURDAY";
+}
