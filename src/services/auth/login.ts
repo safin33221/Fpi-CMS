@@ -28,6 +28,7 @@ export const login = async (
 
     const identifier = formData.get('identifier') as string;
     const password = formData.get('password') as string;
+    const deviceHash = (formData.get('deviceHash') as string) || '';
 
     if (!identifier || !password) {
         return {
@@ -40,7 +41,11 @@ export const login = async (
 
         const res = await serverFetch.post('/auth/login', {
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ identifier, password }),
+            body: JSON.stringify({
+                identifier,
+                password,
+                ...(deviceHash ? { deviceHash } : {}),
+            }),
         });
 
         const result = await res.json();

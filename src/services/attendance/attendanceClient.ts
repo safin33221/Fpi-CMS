@@ -5,6 +5,7 @@ import {
   QrTokenPayload,
   ScanVerifyResponse,
   StartQrSessionResponse,
+  StudentActiveSessionItem,
 } from "@/types/attendance";
 import { AttendanceStatus } from "@/types/teacher-dashboard";
 
@@ -58,6 +59,9 @@ export const startQrSession = (payload: {
   subjectAssignmentId: string;
   date?: string;
   shift?: string;
+  latitude?: number;
+  longitude?: number;
+  accuracy?: number;
 }) =>
   requestJson<StartQrSessionResponse>("/api/attendance/sessions/start", {
     method: "POST",
@@ -66,7 +70,7 @@ export const startQrSession = (payload: {
 
 export const fetchQrToken = (sessionId: string) =>
   requestJson<{ status: AttendanceSessionStatus; qr: QrTokenPayload | null }>(
-    `/api/attendance/sessions/${sessionId}/token`
+    `/api/attendance/sessions/${sessionId}/live-code`
   );
 
 export const fetchLiveFeed = (sessionId: string) =>
@@ -100,6 +104,24 @@ export const verifyQrScan = (payload: {
   longitude?: number;
 }) =>
   requestJson<ScanVerifyResponse>("/api/attendance/scan", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const fetchStudentActiveSessions = () =>
+  requestJson<StudentActiveSessionItem[]>(
+    "/api/attendance/student/active-sessions"
+  );
+
+export const submitWirelessAttendance = (payload: {
+  sessionId: string;
+  code: string;
+  deviceHash: string;
+  latitude?: number;
+  longitude?: number;
+  accuracy?: number;
+}) =>
+  requestJson<ScanVerifyResponse>("/api/attendance/submit", {
     method: "POST",
     body: JSON.stringify(payload),
   });

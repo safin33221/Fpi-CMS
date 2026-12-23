@@ -6,13 +6,17 @@ import { toast } from "react-hot-toast";
 import {
   AlertTriangle,
   CheckCircle2,
+  Clock,
+  MapPin,
   Maximize2,
   Minimize2,
   Pause,
   Play,
   QrCode,
+  Radio,
   RefreshCw,
   Search,
+  ShieldAlert,
   ShieldCheck,
   Smartphone,
   Square,
@@ -51,6 +55,28 @@ interface Props {
   onSwitchToManual?: () => void;
 }
 
+function getTeacherGps(): Promise<{
+  latitude?: number;
+  longitude?: number;
+  accuracy?: number;
+}> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    return Promise.resolve({});
+  }
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        resolve({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+        }),
+      () => resolve({}),
+      { enableHighAccuracy: true, timeout: 4500, maximumAge: 15000 }
+    );
+  });
+}
+
 export default function TeacherLiveQrPanel({
   subjectAssignmentId,
   date,
@@ -63,12 +89,14 @@ export default function TeacherLiveQrPanel({
   const [session, setSession] = useState<QrAttendanceSession | null>(null);
   const [qrData, setQrData] = useState<QrTokenPayload | null>(null);
   const [qrSvg, setQrSvg] = useState<string>("");
+  const [showQrMode, setShowQrMode] = useState<boolean>(false);
   const [liveFeed, setLiveFeed] = useState<LiveFeedResponse | null>(null);
   const [starting, setStarting] = useState<boolean>(false);
   const [updatingStatus, setUpdatingStatus] = useState<boolean>(false);
   const [projectorMode, setProjectorMode] = useState<boolean>(false);
   const [progressPct, setProgressPct] = useState<number>(100);
-  const [secondsLeft, setSecondsLeft] = useState<number>(7);
+  const [secondsLeft, setSecondsLeft] = useState<number>(15);
+  const [elapsedText, setElapsedText] = useState<string>("00:00");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [overridingId, setOverridingId] = useState<string | null>(null);
   const [resettingId, setResettingId] = useState<string | null>(null);
@@ -87,9 +115,9 @@ export default function TeacherLiveQrPanel({
     };
   }, []);
 
-  // Render QR SVG silently in memory without unmounting the container
+  // Optional secondary QR rendering in memory
   useEffect(() => {
-    if (!qrData?.token) return;
+    if (!qrData?.token || (!showQrMode && !projectorMode)) return;
     let cancelled = false;
     QRCode.toString(qrData.token, {
       type: "svg",
@@ -105,13 +133,11 @@ export default function TeacherLiveQrPanel({
           setQrSvg(svg);
         }
       })
-      .catch(() => {
-        // Keep previous SVG on transient render error
-      });
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [qrData?.token]);
+  }, [qrData?.token, showQrMode, projectorMode]);
 
   const loadFeed = useCallback(async (sessionId: string) => {
     const res = await fetchLiveFeed(sessionId);
@@ -147,7 +173,6 @@ export default function TeacherLiveQrPanel({
           setQrData(res.data.qr);
           scheduleNextTokenFetch(sessionId, res.data.qr);
         } else {
-          // Silent retry after 1s on transient network hiccup
           rotationTimerRef.current = setTimeout(() => {
             if (mountedRef.current) {
               void fetchQrToken(sessionId).then((retry) => {
@@ -169,7 +194,7 @@ export default function TeacherLiveQrPanel({
     []
   );
 
-  // Smooth progress ring/bar animation synced to server UTC
+  // Smooth linear progress bar synced to server UTC
   useEffect(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     if (!qrData || session?.status !== "ACTIVE") {
@@ -194,7 +219,26 @@ export default function TeacherLiveQrPanel({
     };
   }, [qrData, session?.status]);
 
-  // Lightweight live feed polling while session is open
+  // Elapsed session live timer (MM:SS)
+  useEffect(() => {
+    if (!session?.startedAt) {
+      setElapsedText("00:00");
+      return;
+    }
+    const startMs = new Date(session.startedAt).getTime();
+    const updateElapsed = () => {
+      const diffSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      const mins = String(Math.floor(diffSec / 60)).padStart(2, "0");
+      const secs = String(diffSec % 60).padStart(2, "0");
+      setElapsedText(`${mins}:${secs}`);
+    };
+    updateElapsed();
+    if (session.status !== "ACTIVE") return;
+    const timer = setInterval(updateElapsed, 1000);
+    return () => clearInterval(timer);
+  }, [session?.startedAt, session?.status]);
+
+  // Lightweight live feed polling
   useEffect(() => {
     if (!session?.id) return;
     void loadFeed(session.id);
@@ -210,11 +254,16 @@ export default function TeacherLiveQrPanel({
   const handleStartOrResume = useCallback(async () => {
     if (!subjectAssignmentId) return;
     setStarting(true);
-    const res = await startQrSession({ subjectAssignmentId, date });
+    const gps = await getTeacherGps();
+    const res = await startQrSession({
+      subjectAssignmentId,
+      date,
+      ...gps,
+    });
     setStarting(false);
 
     if (!res.success || !res.data) {
-      toast.error(res.message || "Could not start QR session");
+      toast.error(res.message || "Could not start attendance session");
       return;
     }
 
@@ -224,7 +273,6 @@ export default function TeacherLiveQrPanel({
     void loadFeed(res.data.session.id);
   }, [subjectAssignmentId, date, scheduleNextTokenFetch, loadFeed]);
 
-  // Auto-launch session when class/date changes
   useEffect(() => {
     if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
     setSession(null);
@@ -253,7 +301,7 @@ export default function TeacherLiveQrPanel({
         setQrData(tokenRes.data.qr);
         scheduleNextTokenFetch(session.id, tokenRes.data.qr);
       }
-      toast.success("QR session resumed");
+      toast.success("Attendance resumed");
     } else {
       if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
       toast.success(
@@ -308,11 +356,11 @@ export default function TeacherLiveQrPanel({
 
   return (
     <div className="space-y-4">
-      {/* Main QR Card */}
+      {/* Pinned Live 4-Digit Code Card */}
       <MobileCard className="p-4 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <StatusPill
                 tone={
                   session?.status === "ACTIVE"
@@ -324,15 +372,24 @@ export default function TeacherLiveQrPanel({
                 pulse={session?.status === "ACTIVE"}
               >
                 {session?.status === "ACTIVE"
-                  ? "Live QR Active"
+                  ? "Live Open"
                   : session?.status === "PAUSED"
                     ? "Paused"
                     : session?.status === "ENDED"
-                      ? "Session Ended"
+                      ? "Ended"
                       : "Starting..."}
               </StatusPill>
               {session?.geofenceRequired && (
-                <StatusPill tone="indigo">GPS On</StatusPill>
+                <StatusPill tone="indigo">
+                  <MapPin className="h-3 w-3 mr-0.5 inline" />
+                  {session.teacherGpsActive ? "Teacher GPS" : "Campus GPS"}
+                </StatusPill>
+              )}
+              {session?.startedAt && (
+                <StatusPill tone="neutral" className="tabular-nums">
+                  <Clock className="h-3 w-3 mr-1 inline" />
+                  {elapsedText}
+                </StatusPill>
               )}
             </div>
             <p className="text-[12px] text-slate-500 mt-1 truncate">
@@ -340,58 +397,56 @@ export default function TeacherLiveQrPanel({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setProjectorMode(true)}
-            disabled={!qrSvg || session?.status !== "ACTIVE"}
-            aria-label="Open Projector Mode"
-            className="pressable touch-target inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-slate-50 px-3 text-[12px] font-semibold text-slate-700 disabled:opacity-40"
-          >
-            <Maximize2 className="h-4 w-4" />
-            Projector
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowQrMode((v) => !v)}
+              disabled={session?.status !== "ACTIVE"}
+              className={cn(
+                "pressable touch-target inline-flex items-center gap-1 rounded-xl border px-2.5 text-[12px] font-semibold disabled:opacity-40",
+                showQrMode
+                  ? "border-[#3730A3] bg-indigo-50 text-[#3730A3]"
+                  : "border-[#E5E7EB] bg-slate-50 text-slate-700"
+              )}
+              title="Toggle optional QR display"
+            >
+              <QrCode className="h-4 w-4" />
+              QR
+            </button>
+            <button
+              type="button"
+              onClick={() => setProjectorMode(true)}
+              disabled={!qrData?.code || session?.status !== "ACTIVE"}
+              className="pressable touch-target inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-slate-50 px-2.5 text-[12px] font-semibold text-slate-700 disabled:opacity-40"
+            >
+              <Maximize2 className="h-4 w-4" />
+              Projector
+            </button>
+          </div>
         </div>
 
-        {/* Zero-Flicker QR Display Container */}
-        <div className="flex flex-col items-center justify-center rounded-2xl bg-slate-900 px-4 py-5 text-white">
-          <div className="relative w-full max-w-[260px] aspect-square rounded-2xl bg-white p-4 shadow-lg flex items-center justify-center">
-            {qrSvg ? (
-              <div
-                className="w-full h-full [&>svg]:w-full [&>svg]:h-full transition-opacity duration-150"
-                dangerouslySetInnerHTML={{ __html: qrSvg }}
-              />
-            ) : (
-              <div className="flex flex-col items-center gap-2 text-slate-400">
-                <QrCode className="h-12 w-12 animate-pulse" />
-                <span className="text-[12px] font-medium">
-                  {starting ? "Generating secure QR..." : "Ready"}
-                </span>
-              </div>
-            )}
-
-            {session?.status === "PAUSED" && (
-              <div className="absolute inset-0 rounded-2xl bg-slate-900/80 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
-                <Pause className="h-8 w-8 text-amber-400 mb-1.5" />
-                <p className="text-[14px] font-semibold">Session Paused</p>
-                <p className="text-[11px] text-slate-300 mt-0.5">
-                  Tap Resume to accept scans again
-                </p>
-              </div>
-            )}
-
-            {session?.status === "ENDED" && (
-              <div className="absolute inset-0 rounded-2xl bg-slate-900/85 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
-                <CheckCircle2 className="h-8 w-8 text-emerald-400 mb-1.5" />
-                <p className="text-[14px] font-semibold">Session Ended</p>
-                <p className="text-[11px] text-slate-300 mt-0.5">
-                  You can still adjust students manually below
-                </p>
-              </div>
-            )}
+        {/* High-Contrast 4-Digit Rotating Code Box (Zero Flicker) */}
+        <div className="relative rounded-2xl bg-slate-900 px-4 py-6 text-white text-center overflow-hidden">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-emerald-400 mb-2">
+            <Radio className="h-3.5 w-3.5 animate-pulse" />
+            Live Class Code
           </div>
 
-          {/* Ultra-clean linear rotation rhythm bar */}
-          <div className="w-full max-w-[260px] mt-3.5 space-y-1.5">
+          <div className="text-[52px] sm:text-[60px] font-black tracking-[0.24em] pl-[0.24em] tabular-nums leading-none text-white select-all">
+            {qrData?.code ?? (starting ? "••••" : "----")}
+          </div>
+
+          {showQrMode && qrSvg && session?.status === "ACTIVE" && (
+            <div className="mx-auto mt-4 w-40 h-40 rounded-2xl bg-white p-2.5 shadow-lg">
+              <div
+                className="w-full h-full [&>svg]:w-full [&>svg]:h-full"
+                dangerouslySetInnerHTML={{ __html: qrSvg }}
+              />
+            </div>
+          )}
+
+          {/* Subtle thin linear progress bar */}
+          <div className="w-full max-w-[260px] mx-auto mt-5 space-y-1.5">
             <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
               <div
                 className="h-full rounded-full bg-emerald-400 transition-none"
@@ -401,13 +456,35 @@ export default function TeacherLiveQrPanel({
             <div className="flex items-center justify-between text-[11px] text-slate-300 tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-                Anti-proxy dynamic token
+                Device-locked · {qrData?.graceSeconds ?? 4}s grace
               </span>
               <span>
-                {session?.status === "ACTIVE" ? `Refreshes in ${secondsLeft}s` : session?.status ?? ""}
+                {session?.status === "ACTIVE"
+                  ? `Refreshes in ${secondsLeft}s`
+                  : session?.status ?? ""}
               </span>
             </div>
           </div>
+
+          {session?.status === "PAUSED" && (
+            <div className="absolute inset-0 bg-slate-900/85 backdrop-blur-[2px] flex flex-col items-center justify-center p-4">
+              <Pause className="h-8 w-8 text-amber-400 mb-1.5" />
+              <p className="text-[15px] font-semibold">Session Paused</p>
+              <p className="text-[12px] text-slate-300 mt-0.5">
+                Tap Resume to accept student check-ins
+              </p>
+            </div>
+          )}
+
+          {session?.status === "ENDED" && (
+            <div className="absolute inset-0 bg-slate-900/90 backdrop-blur-[2px] flex flex-col items-center justify-center p-4">
+              <CheckCircle2 className="h-8 w-8 text-emerald-400 mb-1.5" />
+              <p className="text-[15px] font-semibold">Session Ended</p>
+              <p className="text-[12px] text-slate-300 mt-0.5">
+                You can still mark or adjust students manually below
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Live Counter & Session Controls */}
@@ -419,12 +496,22 @@ export default function TeacherLiveQrPanel({
                 {presentTotal} / {stats?.totalStudents ?? "—"}
               </p>
             </div>
-            {stats && stats.auditWarningsCount > 0 && (
+            {stats && stats.flaggedCount > 0 && (
               <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2">
                 <p className="text-[11px] font-medium text-amber-700 flex items-center gap-1">
-                  <AlertTriangle className="h-3 w-3" /> Blocked
+                  <ShieldAlert className="h-3 w-3" /> Flagged
                 </p>
                 <p className="text-[18px] font-bold text-amber-800 tabular-nums leading-tight">
+                  {stats.flaggedCount}
+                </p>
+              </div>
+            )}
+            {stats && stats.auditWarningsCount > 0 && (
+              <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2">
+                <p className="text-[11px] font-medium text-rose-700 flex items-center gap-1">
+                  <AlertTriangle className="h-3 w-3" /> Blocked
+                </p>
+                <p className="text-[18px] font-bold text-rose-800 tabular-nums leading-tight">
                   {stats.auditWarningsCount}
                 </p>
               </div>
@@ -472,25 +559,30 @@ export default function TeacherLiveQrPanel({
                 className="pressable touch-target inline-flex items-center gap-1.5 rounded-xl bg-[#3730A3] px-3.5 text-[13px] font-semibold text-white"
               >
                 <RefreshCw className="h-4 w-4" />
-                New QR
+                Reopen
               </button>
             )}
           </div>
         </div>
 
-        {/* Recent Live Scans Strip */}
+        {/* Recent Check-Ins Strip */}
         {liveFeed && liveFeed.recentScans.length > 0 && (
           <div className="pt-1">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-              Recent Scans
+              Recent Check-Ins
             </p>
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
               {liveFeed.recentScans.map((scan) => (
                 <span
                   key={scan.id}
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-medium text-emerald-800"
+                  className={cn(
+                    "shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                    scan.isFlagged
+                      ? "bg-amber-50 border-amber-200 text-amber-800"
+                      : "bg-emerald-50 border-emerald-200 text-emerald-800"
+                  )}
                 >
-                  <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                  <CheckCircle2 className="h-3 w-3" />
                   {scan.roll ? `${scan.roll} · ` : ""}
                   {scan.name.split(" ")[0]}
                 </span>
@@ -500,7 +592,7 @@ export default function TeacherLiveQrPanel({
         )}
       </MobileCard>
 
-      {/* Live Roster + Manual Fallback */}
+      {/* Live Roster + Instant Manual Override */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[14px] font-semibold text-slate-900">
@@ -523,7 +615,7 @@ export default function TeacherLiveQrPanel({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search student or roll for manual fallback..."
+            placeholder="Search student or roll for manual override..."
             className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white pl-9 pr-3 text-[15px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#3730A3]"
           />
         </div>
@@ -540,13 +632,13 @@ export default function TeacherLiveQrPanel({
               <div
                 key={student.id}
                 className={cn(
-                  "flex items-center justify-between gap-2 rounded-2xl bg-white border p-3",
+                  "flex items-center justify-between gap-2 rounded-2xl bg-white border p-3 transition-colors",
                   student.status === "PRESENT"
-                    ? "border-emerald-200 bg-emerald-50/20"
+                    ? "border-emerald-200 bg-emerald-50/30"
                     : student.status === "LATE"
-                      ? "border-amber-200 bg-amber-50/20"
+                      ? "border-amber-200 bg-amber-50/30"
                       : student.status === "ABSENT"
-                        ? "border-rose-200 bg-rose-50/20"
+                        ? "border-rose-200 bg-rose-50/30"
                         : "border-[#E5E7EB]"
                 )}
               >
@@ -555,9 +647,22 @@ export default function TeacherLiveQrPanel({
                     <p className="text-[14px] font-semibold text-slate-900 truncate">
                       {student.name}
                     </p>
+                    {student.markedVia === "WIRELESS_CODE" && (
+                      <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                        LIVE
+                      </span>
+                    )}
                     {student.markedVia === "QR" && (
                       <span className="shrink-0 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-[#3730A3]">
                         QR
+                      </span>
+                    )}
+                    {student.isFlagged && (
+                      <span
+                        className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800"
+                        title={student.flagReason ?? "Soft anomaly flag"}
+                      >
+                        FLAG
                       </span>
                     )}
                   </div>
@@ -571,7 +676,7 @@ export default function TeacherLiveQrPanel({
                         disabled={resettingId === student.id}
                         onClick={() => handleResetDevice(student.id, student.name)}
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#3730A3]"
-                        title="Reset student's bound phone"
+                        title="Reset student's primary device"
                       >
                         <Smartphone className="h-3 w-3" />
                         {resettingId === student.id ? "Resetting..." : "Reset Device"}
@@ -653,16 +758,26 @@ export default function TeacherLiveQrPanel({
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col items-center justify-center">
-            <div className="w-72 h-72 sm:w-96 sm:h-96 rounded-3xl bg-white p-6 shadow-2xl flex items-center justify-center">
-              {qrSvg && (
+          <div className="flex-1 flex flex-col items-center justify-center gap-6">
+            <div className="text-center">
+              <p className="text-sm uppercase tracking-widest text-emerald-400 font-semibold mb-2">
+                Enter Attendance Code
+              </p>
+              <div className="text-[96px] sm:text-[140px] font-black tracking-[0.22em] pl-[0.22em] tabular-nums leading-none">
+                {qrData?.code ?? "----"}
+              </div>
+            </div>
+
+            {showQrMode && qrSvg && (
+              <div className="w-56 h-56 rounded-3xl bg-white p-4 shadow-2xl">
                 <div
                   className="w-full h-full [&>svg]:w-full [&>svg]:h-full"
                   dangerouslySetInnerHTML={{ __html: qrSvg }}
                 />
-              )}
-            </div>
-            <div className="w-72 sm:w-96 mt-5 space-y-2">
+              </div>
+            )}
+
+            <div className="w-72 sm:w-96 space-y-2">
               <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-emerald-400 transition-none"
@@ -670,8 +785,7 @@ export default function TeacherLiveQrPanel({
                 />
               </div>
               <p className="text-center text-sm text-slate-300 tabular-nums">
-                Scan with FPI Campus App · Auto-refreshes every{" "}
-                {qrData?.rotationSeconds ?? 7}s ({secondsLeft}s)
+                Refreshes every {qrData?.rotationSeconds ?? 15}s ({secondsLeft}s)
               </p>
             </div>
           </div>

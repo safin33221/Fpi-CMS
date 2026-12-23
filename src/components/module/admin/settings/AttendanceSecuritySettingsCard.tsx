@@ -145,17 +145,17 @@ export default function AttendanceSecuritySettingsCard() {
           </div>
           <div>
             <label className="text-xs font-medium text-muted-foreground">
-              Safe Radius (meters)
+              Safe Radius (meters, 50–200)
             </label>
             <Input
               type="number"
               min={50}
-              max={2000}
+              max={200}
               value={config.geofenceRadiusMeters}
               onChange={(e) =>
                 setConfig({
                   ...config,
-                  geofenceRadiusMeters: parseInt(e.target.value, 10) || 200,
+                  geofenceRadiusMeters: parseInt(e.target.value, 10) || 100,
                 })
               }
             />
@@ -165,34 +165,34 @@ export default function AttendanceSecuritySettingsCard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs font-medium text-muted-foreground">
-              QR Rotation Cycle (seconds, 5–15)
+              Live Code Rotation Cycle (seconds, 10–30)
             </label>
             <Input
               type="number"
-              min={5}
-              max={15}
+              min={10}
+              max={30}
               value={config.qrRotationSeconds}
               onChange={(e) =>
                 setConfig({
                   ...config,
-                  qrRotationSeconds: parseInt(e.target.value, 10) || 7,
+                  qrRotationSeconds: parseInt(e.target.value, 10) || 15,
                 })
               }
             />
           </div>
           <div>
             <label className="text-xs font-medium text-muted-foreground">
-              Grace Window (seconds, 1–5)
+              Grace Window (seconds, 2–8)
             </label>
             <Input
               type="number"
-              min={1}
-              max={5}
+              min={2}
+              max={8}
               value={config.graceWindowSeconds}
               onChange={(e) =>
                 setConfig({
                   ...config,
-                  graceWindowSeconds: parseInt(e.target.value, 10) || 3,
+                  graceWindowSeconds: parseInt(e.target.value, 10) || 4,
                 })
               }
             />

@@ -4,6 +4,7 @@ import { useState, useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { login } from "@/services/auth/login";
+import { getDeviceFingerprintHash } from "@/lib/device-fingerprint";
 import { Eye, EyeOff, Lock, User, Loader2, AlertCircle } from "lucide-react";
 
 const demoAccounts = [
@@ -46,10 +47,15 @@ export default function LoginForm() {
     identifier: "",
     password: "",
   });
+  const [deviceHash, setDeviceHash] = useState("");
   const [state, formAction, isPending] = useActionState(login, {
     success: false,
     message: "",
   });
+
+  useEffect(() => {
+    void getDeviceFingerprintHash().then((hash) => setDeviceHash(hash));
+  }, []);
 
   useEffect(() => {
     if (state.success && state.redirectTo) {
@@ -59,6 +65,7 @@ export default function LoginForm() {
 
   return (
     <form action={formAction} className="space-y-4 sm:space-y-5">
+      <input type="hidden" name="deviceHash" value={deviceHash} />
       {/* Identifier Input */}
       <div>
         <label

@@ -12,6 +12,7 @@ import {
   Clock,
   MapPin,
   QrCode,
+  Radio,
   RefreshCw,
   Sparkles,
   User,
@@ -35,6 +36,9 @@ import {
   StudentFeesData,
   StudentOverviewData,
 } from "@/types/student-dashboard";
+import { StudentActiveSessionItem } from "@/types/attendance";
+import { fetchStudentActiveSessions } from "@/services/attendance/attendanceClient";
+import StudentCheckInSheet from "./StudentCheckInSheet";
 import StudentQRScannerModal from "./StudentQRScannerModal";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +55,25 @@ export default function StudentOverview({ data, fees }: Props) {
   const [cachedData, setCachedData] = useState<StudentOverviewData | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [liveSessions, setLiveSessions] = useState<StudentActiveSessionItem[]>(
+    []
+  );
+  const [activeCheckInSession, setActiveCheckInSession] =
+    useState<StudentActiveSessionItem | null>(null);
+
+  useEffect(() => {
+    const loadActive = async () => {
+      const res = await fetchStudentActiveSessions();
+      if (res.success && res.data) {
+        setLiveSessions(res.data);
+      }
+    };
+    void loadActive();
+    const timer = setInterval(() => {
+      void loadActive();
+    }, 8000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -143,6 +166,62 @@ export default function StudentOverview({ data, fees }: Props) {
           <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
         </button>
       </div>
+
+      {/* Auto-Appearing Live Attendance Open Hero Card */}
+      {liveSessions.length > 0 && (
+        <div className="space-y-2.5">
+          {liveSessions.map((live) => (
+            <MobileCard
+              key={live.sessionId}
+              className={cn(
+                "relative overflow-hidden p-0 border-2",
+                live.alreadyMarked
+                  ? "border-emerald-300 bg-emerald-50/40"
+                  : "border-emerald-500 bg-white shadow-sm"
+              )}
+            >
+              <div className="h-1.5 w-full bg-emerald-500" />
+              <div className="p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <StatusPill tone="emerald" pulse={!live.alreadyMarked}>
+                    <Radio className="h-3 w-3 mr-1 inline" />
+                    {live.alreadyMarked
+                      ? "Attendance Recorded"
+                      : "Live Attendance Open"}
+                  </StatusPill>
+                  <span className="text-[12px] font-medium text-slate-500">
+                    {live.subjectCode}
+                  </span>
+                </div>
+                <div>
+                  <h2 className="text-[18px] font-bold text-slate-900 leading-snug">
+                    {live.subjectName}
+                  </h2>
+                  <p className="text-[12px] text-slate-500 mt-0.5">
+                    {live.teacherName}
+                  </p>
+                </div>
+
+                {live.alreadyMarked ? (
+                  <div className="flex items-center gap-2 rounded-xl bg-emerald-100/80 px-3.5 py-2.5 text-[13px] font-semibold text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    Marked {live.markedStatus ?? "PRESENT"}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setActiveCheckInSession(live)}
+                    className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-[15px] font-semibold text-white shadow-xs"
+                  >
+                    <CheckCircle2 className="h-4.5 w-4.5" />
+                    Mark Present
+                  </button>
+                )}
+              </div>
+            </MobileCard>
+          ))}
+        </div>
+      )}
 
       {/* Pinned Top Hero Card: Current / Next Class */}
       {heroSlot ? (
@@ -401,6 +480,16 @@ export default function StudentOverview({ data, fees }: Props) {
           </div>
         </section>
       )}
+
+      <StudentCheckInSheet
+        session={activeCheckInSession}
+        onClose={() => setActiveCheckInSession(null)}
+        onSubmitted={() => {
+          void fetchStudentActiveSessions().then((res) => {
+            if (res.success && res.data) setLiveSessions(res.data);
+          });
+        }}
+      />
 
       <StudentQRScannerModal
         open={scannerOpen}

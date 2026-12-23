@@ -221,7 +221,7 @@ export default function TeacherAttendanceView({
             )}
           >
             <QrCode className="h-4 w-4" />
-            Live QR Session
+            Live Code Session
           </button>
           <button
             type="button"

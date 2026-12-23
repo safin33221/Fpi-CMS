@@ -1,9 +1,10 @@
 import { AttendanceStatus } from "./teacher-dashboard";
 
 export type AttendanceSessionStatus = "ACTIVE" | "PAUSED" | "ENDED";
-export type AttendanceMethod = "MANUAL" | "QR";
+export type AttendanceMethod = "MANUAL" | "QR" | "WIRELESS_CODE";
 
 export interface QrTokenPayload {
+  code: string;
   token: string;
   bucket: number;
   serverUtcMs: number;
@@ -20,6 +21,7 @@ export interface QrAttendanceSession {
   rotationSeconds: number;
   graceSeconds: number;
   geofenceRequired: boolean;
+  teacherGpsActive: boolean;
   startedAt: string;
   subject: { id: string; code: string; name: string };
   department: { id: string; code: string; name: string };
@@ -40,6 +42,9 @@ export interface RosterStudent {
   markedVia: AttendanceMethod | null;
   scannedAt: string | null;
   hasBoundDevice: boolean;
+  isFlagged: boolean;
+  flagReason: string | null;
+  gpsAccuracy: number | null;
 }
 
 export interface LiveFeedResponse {
@@ -49,6 +54,7 @@ export interface LiveFeedResponse {
     date: string;
     startedAt: string;
     endedAt: string | null;
+    teacherGpsActive: boolean;
     subject: { id: string; code: string; name: string };
     department: { id: string; code: string; name: string };
     semester: { id: string; name: string; number: number };
@@ -60,9 +66,23 @@ export interface LiveFeedResponse {
     absentCount: number;
     unmarkedCount: number;
     auditWarningsCount: number;
+    flaggedCount: number;
   };
   recentScans: RosterStudent[];
   roster: RosterStudent[];
+}
+
+export interface StudentActiveSessionItem {
+  sessionId: string;
+  subjectAssignmentId: string;
+  subjectName: string;
+  subjectCode: string;
+  teacherName: string;
+  startedAt: string;
+  geofenceRequired: boolean;
+  alreadyMarked: boolean;
+  markedStatus: AttendanceStatus | null;
+  markedAt: string | null;
 }
 
 export interface ScanVerifyResponse {

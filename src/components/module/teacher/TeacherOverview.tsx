@@ -206,7 +206,7 @@ export default function TeacherOverview({ data }: Props) {
                 className="pressable flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs"
               >
                 <QrCode className="h-4.5 w-4.5" />
-                {heroAlreadySubmitted ? "QR Attendance (Live)" : "QR Attendance"}
+                {heroAlreadySubmitted ? "Live Attendance" : "Start Attendance"}
               </Link>
               <Link
                 href={`/teacher/dashboard/attendance?classId=${heroSlot.item.subjectAssignmentId}&mode=manual`}
