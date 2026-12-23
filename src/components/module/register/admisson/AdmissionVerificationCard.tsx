@@ -38,6 +38,9 @@ export default function AdmissionVerificationCard({
 
   const [feeVerified, setFeeVerified] = useState(false);
   const [documentVerified, setDocumentVerified] = useState(false);
+  const [shift, setShift] = useState<"MORNING" | "DAY">(student.shift ?? "MORNING");
+  const [isTransferredIn, setIsTransferredIn] = useState(Boolean(student.isTransferredIn));
+  const [joinedSemester, setJoinedSemester] = useState<number>(student.joinedSemester ?? 1);
   const [remarks, setRemarks] = useState("");
 
   const [isPending, startTransition] = useTransition();
@@ -189,6 +192,9 @@ window.onload = function () {
           feeVerified,
           documentVerified,
           remarks,
+          shift,
+          isTransferredIn,
+          joinedSemester: isTransferredIn ? joinedSemester : 1,
         });
 
         setCredential(result);
@@ -227,6 +233,44 @@ window.onload = function () {
               onCheckedChange={(v) => setDocumentVerified(Boolean(v))}
             />
             <Label>Documents Verified</Label>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Shift</Label>
+            <select
+              value={shift}
+              onChange={(e) => setShift(e.target.value as "MORNING" | "DAY")}
+              className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+            >
+              <option value="MORNING">Morning</option>
+              <option value="DAY">Day</option>
+            </select>
+          </div>
+
+          <div className="space-y-3 rounded-xl border p-4">
+            <div className="flex items-center gap-3">
+              <Checkbox
+                checked={isTransferredIn}
+                onCheckedChange={(v) => setIsTransferredIn(Boolean(v))}
+              />
+              <Label>Transferred In (TC Admission)</Label>
+            </div>
+            {isTransferredIn && (
+              <div className="space-y-1.5 pt-1">
+                <Label className="text-xs text-muted-foreground">Joined Semester</Label>
+                <select
+                  value={joinedSemester}
+                  onChange={(e) => setJoinedSemester(Number(e.target.value))}
+                  className="w-full rounded-md border bg-background px-3 py-1.5 text-sm"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    <option key={n} value={n}>
+                      Semester {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">

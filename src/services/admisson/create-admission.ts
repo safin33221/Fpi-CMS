@@ -6,6 +6,9 @@ interface AdmissionPayload {
     feeVerified: boolean;
     documentVerified: boolean;
     remarks?: string;
+    shift?: "MORNING" | "DAY";
+    isTransferredIn?: boolean;
+    joinedSemester?: number;
 }
 
 export const createAdmission = async (

@@ -9,8 +9,14 @@ export interface IStudent {
   user?: IUser
 
   name: string;
-  roll: string;
-  registrationNo: string;
+  roll: string | null;
+  registrationNo: string | null;
+
+  shift?: "MORNING" | "DAY";
+  isTransferredIn?: boolean;
+  joinedSemester?: number;
+  transferDate?: string | null;
+  tcNumber?: string | null;
 
   session?: string | null;
   batch?: string | null;

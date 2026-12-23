@@ -61,7 +61,22 @@ export default function StudentOverview({ data, fees }: Props) {
   const [activeCheckInSession, setActiveCheckInSession] =
     useState<StudentActiveSessionItem | null>(null);
 
+  const activeData = data ?? cachedData;
+  const isReadOnlyPortal = Boolean(
+    activeData?.student.isReadOnly ||
+      (activeData?.student.status &&
+        [
+          "TRANSFERRED_OUT",
+          "DROPPED_OUT",
+          "GRADUATED",
+          "TRANSFERRED",
+          "DROPPED",
+          "SUSPENDED",
+        ].includes(activeData.student.status))
+  );
+
   useEffect(() => {
+    if (isReadOnlyPortal) return;
     const loadActive = async () => {
       const res = await fetchStudentActiveSessions();
       if (res.success && res.data) {
@@ -73,7 +88,7 @@ export default function StudentOverview({ data, fees }: Props) {
       void loadActive();
     }, 8000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isReadOnlyPortal]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -99,11 +114,11 @@ export default function StudentOverview({ data, fees }: Props) {
     }
   }, [data]);
 
-  const activeData = data ?? cachedData;
+  const activeDataForSchedule = data ?? cachedData;
 
   const schedule = useMemo(
-    () => resolveDaySchedule(activeData?.todaysClasses ?? [], now),
-    [activeData?.todaysClasses, now]
+    () => resolveDaySchedule(activeDataForSchedule?.todaysClasses ?? [], now),
+    [activeDataForSchedule?.todaysClasses, now]
   );
 
   const handleRefresh = () => {
@@ -153,6 +168,7 @@ export default function StudentOverview({ data, fees }: Props) {
           </p>
           <p className="text-[13px] font-semibold text-slate-800 truncate mt-0.5 tabular-nums">
             {student.department.code} · {student.semester.name}
+            {student.shift ? ` · ${student.shift === "DAY" ? "Day" : "Morning"} Shift` : ""}
             {student.roll ? ` · Roll ${student.roll}` : ""}
           </p>
         </div>
@@ -167,8 +183,31 @@ export default function StudentOverview({ data, fees }: Props) {
         </button>
       </div>
 
+      {/* Read-Only Portal Banner for Inactive / Transferred / Graduated Students */}
+      {isReadOnlyPortal && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-amber-950 space-y-1">
+          <div className="flex items-center gap-2 text-[13px] font-bold">
+            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+            <span>Read-Only Portal ({student.status.replace(/_/g, " ")})</span>
+          </div>
+          <p className="text-[12px] text-amber-800 leading-relaxed">
+            Your account is in read-only mode. You can still view your past results,
+            attendance history, and fee receipts, but attendance submission and new
+            requests are disabled.
+            {student.tcNumber ? ` (TC No: ${student.tcNumber})` : ""}
+          </p>
+        </div>
+      )}
+
+      {/* 8th Semester Industrial Attachment Notice */}
+      {student.isIndustrialAttachment && !isReadOnlyPortal && (
+        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-[12px] font-medium text-indigo-900">
+          8th Semester · Industrial Attachment — Classroom routine and mandatory attendance are exempt.
+        </div>
+      )}
+
       {/* Auto-Appearing Live Attendance Open Hero Card */}
-      {liveSessions.length > 0 && (
+      {!isReadOnlyPortal && liveSessions.length > 0 && (
         <div className="space-y-2.5">
           {liveSessions.map((live) => (
             <MobileCard
@@ -270,11 +309,12 @@ export default function StudentOverview({ data, fees }: Props) {
 
             <button
               type="button"
-              onClick={() => setScannerOpen(true)}
-              className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs"
+              disabled={isReadOnlyPortal}
+              onClick={() => !isReadOnlyPortal && setScannerOpen(true)}
+              className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <QrCode className="h-4.5 w-4.5" />
-              Scan Attendance
+              {isReadOnlyPortal ? "Attendance Disabled (Read-Only)" : "Scan Attendance"}
             </button>
           </div>
         </MobileCard>
@@ -295,11 +335,12 @@ export default function StudentOverview({ data, fees }: Props) {
           </div>
           <button
             type="button"
-            onClick={() => setScannerOpen(true)}
-            className="pressable flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[14px] font-semibold text-white"
+            disabled={isReadOnlyPortal}
+            onClick={() => !isReadOnlyPortal && setScannerOpen(true)}
+            className="pressable flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[14px] font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <QrCode className="h-4 w-4" />
-            Scan Attendance
+            {isReadOnlyPortal ? "Attendance Disabled (Read-Only)" : "Scan Attendance"}
           </button>
         </MobileCard>
       )}

@@ -10,6 +10,13 @@ export interface StudentOverviewData {
         session: string | null;
         batch: string | null;
         status: string;
+        shift?: "MORNING" | "DAY";
+        isTransferredIn?: boolean;
+        joinedSemester?: number;
+        transferDate?: string | null;
+        tcNumber?: string | null;
+        isReadOnly?: boolean;
+        isIndustrialAttachment?: boolean;
         email: string | null;
         profileImage: string | null;
         department: {
@@ -37,6 +44,7 @@ export interface StudentOverviewData {
         weeklyClasses: number;
         todaysClasses: number;
         attendanceRate: number;
+        mandatoryAttendanceEnforced?: boolean;
         totalAttendanceSessions: number;
         assessmentsRecorded: number;
         averagePercentage: number;

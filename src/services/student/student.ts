@@ -5,6 +5,7 @@ interface GetStudentsParams {
     departmentId?: string;
     semesterId?: string;
     batchId?: string;
+    shift?: string;
     status?: string;
     page?: number;
     limit?: number;

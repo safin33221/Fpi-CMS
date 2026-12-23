@@ -25,6 +25,7 @@ import {
   getTeacherAttendanceSheet,
   saveTeacherAttendance,
 } from "@/services/teacher/teacherDashboard";
+import { IRoom } from "@/types/routine";
 import {
   AttendanceSheetStudent,
   AttendanceStatus,
@@ -35,12 +36,14 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   classes: TeacherClassItem[];
+  rooms?: IRoom[];
   initialClassId?: string;
   initialMode?: "qr" | "manual";
 }
 
 export default function TeacherAttendanceView({
   classes,
+  rooms = [],
   initialClassId,
   initialMode = "qr",
 }: Props) {
@@ -247,6 +250,7 @@ export default function TeacherAttendanceView({
           subjectCode={selectedClass.subject.code}
           departmentCode={selectedClass.department.code}
           semesterName={selectedClass.semester.name}
+          rooms={rooms}
           onSwitchToManual={() => {
             setMode("manual");
             void loadSheet(selectedClassId, date);

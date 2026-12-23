@@ -59,6 +59,11 @@ export const startQrSession = (payload: {
   subjectAssignmentId: string;
   date?: string;
   shift?: string;
+  isProxy?: boolean;
+  scheduledTeacherId?: string;
+  overrideRoomId?: string;
+  isExtraClass?: boolean;
+  periodCount?: number;
   latitude?: number;
   longitude?: number;
   accuracy?: number;

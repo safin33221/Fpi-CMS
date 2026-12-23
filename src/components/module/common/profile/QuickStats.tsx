@@ -36,7 +36,7 @@ export default function QuickStats({ user }: Props) {
 
         <StatCard
           title="Roll"
-          value={user.student.roll}
+          value={user.student.roll ?? "Pending"}
           icon={<GraduationCap size={28} />}
           color="bg-emerald-50 text-emerald-600"
         />

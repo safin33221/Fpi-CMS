@@ -44,11 +44,11 @@ export const StudentColumns: columns<IStudent>[] = [
         accessor: (student) => (
             <div className="space-y-0.5 tabular-nums">
                 <p className="font-medium text-foreground">
-                    Roll: {student.roll}
+                    Roll: {student.roll ?? "Pending"}
                 </p>
 
                 <p className="text-xs text-muted-foreground">
-                    Reg: {student.registrationNo}
+                    Reg: {student.registrationNo ?? "Pending"}
                 </p>
             </div>
         ),
@@ -138,18 +138,62 @@ export const StudentColumns: columns<IStudent>[] = [
     },
 
     {
+        header: "Shift",
+        accessor: (student) => {
+            const isDay = student.shift === "DAY";
+            return (
+                <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${
+                        isDay
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-sky-100 text-sky-800"
+                    }`}
+                >
+                    {isDay ? "Day" : "Morning"}
+                </span>
+            );
+        },
+    },
+
+    {
         header: "Status",
-        accessor: (student) =>
-            student.user?.isActive ? (
-                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
-                    <BadgeCheck size={13} />
-                    Active
+        accessor: (student) => {
+            const status = student.status;
+            if (status === "TRANSFERRED_OUT" || status === "TRANSFERRED") {
+                return (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">
+                        Transferred Out
+                    </div>
+                );
+            }
+            if (status === "DROPPED_OUT" || status === "DROPPED") {
+                return (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
+                        Dropped Out
+                    </div>
+                );
+            }
+            if (status === "GRADUATED") {
+                return (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700">
+                        Graduated
+                    </div>
+                );
+            }
+            if (status === "ACTIVE" || student.user?.isActive) {
+                return (
+                    <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                        <BadgeCheck size={13} />
+                        Active
+                    </div>
+                );
+            }
+            return (
+                <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                    {status === "PENDING_ACTIVATION" ? "Pending" : status}
                 </div>
-            ) : (
-                <div className="inline-flex items-center gap-2 rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
-                    Inactive
-                </div>
-            ),
+            );
+        },
     },
     {
         header: "Admission",

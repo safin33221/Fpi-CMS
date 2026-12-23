@@ -42,6 +42,7 @@ import {
   QrAttendanceSession,
   QrTokenPayload,
 } from "@/types/attendance";
+import { IRoom } from "@/types/routine";
 import { AttendanceStatus } from "@/types/teacher-dashboard";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +53,7 @@ interface Props {
   subjectCode: string;
   departmentCode: string;
   semesterName: string;
+  rooms?: IRoom[];
   onSwitchToManual?: () => void;
 }
 
@@ -84,9 +86,15 @@ export default function TeacherLiveQrPanel({
   subjectCode,
   departmentCode,
   semesterName,
+  rooms = [],
   onSwitchToManual,
 }: Props) {
   const [session, setSession] = useState<QrAttendanceSession | null>(null);
+  const [isProxy, setIsProxy] = useState<boolean>(false);
+  const [isExtraClass, setIsExtraClass] = useState<boolean>(false);
+  const [overrideRoomId, setOverrideRoomId] = useState<string>("");
+  const [periodCount, setPeriodCount] = useState<1 | 2 | 3>(1);
+  const [sessionShift, setSessionShift] = useState<"" | "MORNING" | "DAY">("");
   const [qrData, setQrData] = useState<QrTokenPayload | null>(null);
   const [qrSvg, setQrSvg] = useState<string>("");
   const [showQrMode, setShowQrMode] = useState<boolean>(false);
@@ -242,7 +250,7 @@ export default function TeacherLiveQrPanel({
   useEffect(() => {
     if (!session?.id) return;
     void loadFeed(session.id);
-    if (session.status === "ENDED") return;
+    if (session.status === "ENDED" || session.status === "CANCELLED") return;
 
     const interval = setInterval(() => {
       void loadFeed(session.id);
@@ -258,6 +266,11 @@ export default function TeacherLiveQrPanel({
     const res = await startQrSession({
       subjectAssignmentId,
       date,
+      isProxy,
+      isExtraClass,
+      periodCount,
+      ...(overrideRoomId ? { overrideRoomId } : {}),
+      ...(sessionShift ? { shift: sessionShift } : {}),
       ...gps,
     });
     setStarting(false);
@@ -271,7 +284,17 @@ export default function TeacherLiveQrPanel({
     setQrData(res.data.qr);
     scheduleNextTokenFetch(res.data.session.id, res.data.qr);
     void loadFeed(res.data.session.id);
-  }, [subjectAssignmentId, date, scheduleNextTokenFetch, loadFeed]);
+  }, [
+    subjectAssignmentId,
+    date,
+    isProxy,
+    isExtraClass,
+    periodCount,
+    overrideRoomId,
+    sessionShift,
+    scheduleNextTokenFetch,
+    loadFeed,
+  ]);
 
   useEffect(() => {
     if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
@@ -305,7 +328,11 @@ export default function TeacherLiveQrPanel({
     } else {
       if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
       toast.success(
-        nextStatus === "PAUSED" ? "Session paused" : "Session ended"
+        nextStatus === "PAUSED"
+          ? "Session paused"
+          : nextStatus === "CANCELLED"
+            ? "Class marked as cancelled"
+            : "Session ended"
       );
     }
     void loadFeed(session.id);
@@ -476,15 +503,89 @@ export default function TeacherLiveQrPanel({
             </div>
           )}
 
-          {session?.status === "ENDED" && (
+          {(session?.status === "ENDED" || session?.status === "CANCELLED") && (
             <div className="absolute inset-0 bg-slate-900/90 backdrop-blur-[2px] flex flex-col items-center justify-center p-4">
               <CheckCircle2 className="h-8 w-8 text-emerald-400 mb-1.5" />
-              <p className="text-[15px] font-semibold">Session Ended</p>
+              <p className="text-[15px] font-semibold">
+                {session.status === "CANCELLED" ? "Class Cancelled" : "Session Ended"}
+              </p>
               <p className="text-[12px] text-slate-300 mt-0.5">
-                You can still mark or adjust students manually below
+                {session.status === "CANCELLED"
+                  ? "Excluded from student attendance % calculations"
+                  : "You can still mark or adjust students manually below"}
               </p>
             </div>
           )}
+        </div>
+
+        {/* Flexible Session Options */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Session Options
+            </p>
+            <button
+              type="button"
+              disabled={starting}
+              onClick={handleStartOrResume}
+              className="text-[12px] font-semibold text-[#3730A3] hover:underline disabled:opacity-50"
+            >
+              {starting ? "Applying..." : "Apply & Restart Session"}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[12px]">
+            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isProxy}
+                onChange={(e) => setIsProxy(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              <span className="font-medium text-slate-700">Take as Proxy Teacher</span>
+            </label>
+            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isExtraClass}
+                onChange={(e) => setIsExtraClass(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              <span className="font-medium text-slate-700">Extra Class</span>
+            </label>
+            <select
+              value={periodCount}
+              onChange={(e) => setPeriodCount(Number(e.target.value) as 1 | 2 | 3)}
+              aria-label="Period Weight"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 font-medium text-slate-700"
+            >
+              <option value={1}>Period Weight: 1 (Theory)</option>
+              <option value={2}>Period Weight: 2 (2-hr Lab)</option>
+              <option value={3}>Period Weight: 3 (3-hr Lab)</option>
+            </select>
+            <select
+              value={sessionShift}
+              onChange={(e) => setSessionShift(e.target.value as "" | "MORNING" | "DAY")}
+              aria-label="Session Shift"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 font-medium text-slate-700"
+            >
+              <option value="">Shift: All / Default</option>
+              <option value="MORNING">Shift: Morning Only</option>
+              <option value="DAY">Shift: Day Only</option>
+            </select>
+            <select
+              value={overrideRoomId}
+              onChange={(e) => setOverrideRoomId(e.target.value)}
+              aria-label="Change Room (Today Only)"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 font-medium text-slate-700 sm:col-span-2 lg:col-span-2"
+            >
+              <option value="">Change Room (Today Only): Default Routine Room</option>
+              {rooms.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.roomCode} ({r.buildingName})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Live Counter & Session Controls */}
@@ -541,18 +642,28 @@ export default function TeacherLiveQrPanel({
                 Resume
               </button>
             )}
-            {session && session.status !== "ENDED" && (
-              <button
-                type="button"
-                disabled={updatingStatus}
-                onClick={() => handleStatusChange("ENDED")}
-                className="pressable touch-target inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 text-[13px] font-semibold text-white"
-              >
-                <Square className="h-3.5 w-3.5 fill-current" />
-                End
-              </button>
+            {session && session.status !== "ENDED" && session.status !== "CANCELLED" && (
+              <>
+                <button
+                  type="button"
+                  disabled={updatingStatus}
+                  onClick={() => handleStatusChange("CANCELLED")}
+                  className="pressable touch-target inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Mark Class Cancelled
+                </button>
+                <button
+                  type="button"
+                  disabled={updatingStatus}
+                  onClick={() => handleStatusChange("ENDED")}
+                  className="pressable touch-target inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 text-[13px] font-semibold text-white"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  End
+                </button>
+              </>
             )}
-            {session?.status === "ENDED" && (
+            {(session?.status === "ENDED" || session?.status === "CANCELLED") && (
               <button
                 type="button"
                 onClick={handleStartOrResume}

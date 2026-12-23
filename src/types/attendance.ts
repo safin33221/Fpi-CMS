@@ -1,6 +1,6 @@
 import { AttendanceStatus } from "./teacher-dashboard";
 
-export type AttendanceSessionStatus = "ACTIVE" | "PAUSED" | "ENDED";
+export type AttendanceSessionStatus = "ACTIVE" | "PAUSED" | "ENDED" | "CANCELLED";
 export type AttendanceMethod = "MANUAL" | "QR" | "WIRELESS_CODE";
 
 export interface QrTokenPayload {
@@ -18,6 +18,10 @@ export interface QrAttendanceSession {
   status: AttendanceSessionStatus;
   date: string;
   shift: string | null;
+  isExtraClass?: boolean;
+  periodCount?: number;
+  isProxy?: boolean;
+  overrideRoom?: { id: string; roomCode: string; buildingName: string } | null;
   rotationSeconds: number;
   graceSeconds: number;
   geofenceRequired: boolean;
@@ -52,6 +56,12 @@ export interface LiveFeedResponse {
     id: string;
     status: AttendanceSessionStatus;
     date: string;
+    shift?: string | null;
+    isExtraClass?: boolean;
+    periodCount?: number;
+    isProxy?: boolean;
+    conductedByTeacherName?: string | null;
+    overrideRoom?: { id: string; roomCode: string; buildingName: string } | null;
     startedAt: string;
     endedAt: string | null;
     teacherGpsActive: boolean;

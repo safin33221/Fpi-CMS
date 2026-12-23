@@ -17,9 +17,15 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   data: StudentAttendanceData | null;
+  isReadOnly?: boolean;
+  statusLabel?: string;
 }
 
-export default function StudentAttendanceView({ data }: Props) {
+export default function StudentAttendanceView({
+  data,
+  isReadOnly = false,
+  statusLabel,
+}: Props) {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [scannerOpen, setScannerOpen] = useState<boolean>(false);
@@ -57,13 +63,26 @@ export default function StudentAttendanceView({ data }: Props) {
     <div className="space-y-4">
       <StudentAcademicsNav />
 
+      {isReadOnly && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-amber-950 space-y-1">
+          <div className="flex items-center gap-2 text-[13px] font-bold">
+            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+            <span>Read-Only Mode ({(statusLabel ?? "INACTIVE").replace(/_/g, " ")})</span>
+          </div>
+          <p className="text-[12px] text-amber-800">
+            Attendance submission is disabled for your current status.
+          </p>
+        </div>
+      )}
+
       <button
         type="button"
-        onClick={() => setScannerOpen(true)}
-        className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs"
+        disabled={isReadOnly}
+        onClick={() => !isReadOnly && setScannerOpen(true)}
+        className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <QrCode className="h-4.5 w-4.5" />
-        Scan Attendance QR
+        {isReadOnly ? "Attendance Disabled (Read-Only)" : "Scan Attendance QR"}
       </button>
 
       {/* Overall Attendance Hero Strip */}
