@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, ClipboardCheck, Search } from "lucide-react";
+import { AlertTriangle, ClipboardCheck, QrCode, Search } from "lucide-react";
 
 import {
   EmptyMobileState,
@@ -11,6 +11,7 @@ import {
   StatusPill,
 } from "@/components/mobile/MobilePrimitives";
 import { StudentAcademicsNav } from "./StudentAcademicsNav";
+import StudentQRScannerModal from "./StudentQRScannerModal";
 import { StudentAttendanceData } from "@/types/student-dashboard";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ interface Props {
 export default function StudentAttendanceView({ data }: Props) {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [scannerOpen, setScannerOpen] = useState<boolean>(false);
 
   const filteredRecords = useMemo(() => {
     if (!data) return [];
@@ -54,6 +56,15 @@ export default function StudentAttendanceView({ data }: Props) {
   return (
     <div className="space-y-4">
       <StudentAcademicsNav />
+
+      <button
+        type="button"
+        onClick={() => setScannerOpen(true)}
+        className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs"
+      >
+        <QrCode className="h-4.5 w-4.5" />
+        Scan Attendance QR
+      </button>
 
       {/* Overall Attendance Hero Strip */}
       <MobileCard className="p-4 flex items-center justify-between gap-4">
@@ -172,6 +183,11 @@ export default function StudentAttendanceView({ data }: Props) {
           </div>
         )}
       </section>
+
+      <StudentQRScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+      />
     </div>
   );
 }

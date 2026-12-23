@@ -35,6 +35,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import RefreshButton from "@/components/shared/RefreshButton";
+import AttendanceSecuritySettingsCard from "./AttendanceSecuritySettingsCard";
 import { setCurrentAcademicSession } from "@/services/academicSession/setCurrentAcademicSession";
 import { IAcademicSession } from "@/types/academicSession";
 import { SystemHealthData } from "@/types/admin-dashboard";
@@ -320,6 +321,8 @@ export default function AdminSystemSettings({ health, sessions }: Props) {
                     </div>
                 </CardContent>
             </Card>
+
+            <AttendanceSecuritySettingsCard />
         </div>
     );
 }

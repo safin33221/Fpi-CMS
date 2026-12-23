@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   Clock,
   MapPin,
+  QrCode,
   RefreshCw,
   Sparkles,
   User,
@@ -34,6 +35,7 @@ import {
   StudentFeesData,
   StudentOverviewData,
 } from "@/types/student-dashboard";
+import StudentQRScannerModal from "./StudentQRScannerModal";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -48,6 +50,7 @@ export default function StudentOverview({ data, fees }: Props) {
   const [now, setNow] = useState<Date>(() => new Date());
   const [cachedData, setCachedData] = useState<StudentOverviewData | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -185,10 +188,19 @@ export default function StudentOverview({ data, fees }: Props) {
                   : ""}
               </span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs"
+            >
+              <QrCode className="h-4.5 w-4.5" />
+              Scan Attendance
+            </button>
           </div>
         </MobileCard>
       ) : (
-        <MobileCard className="border-slate-200 bg-white">
+        <MobileCard className="border-slate-200 bg-white space-y-3">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
               <Sparkles className="h-5 w-5" />
@@ -204,6 +216,14 @@ export default function StudentOverview({ data, fees }: Props) {
               </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setScannerOpen(true)}
+            className="pressable flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[14px] font-semibold text-white"
+          >
+            <QrCode className="h-4 w-4" />
+            Scan Attendance
+          </button>
         </MobileCard>
       )}
 
@@ -381,6 +401,11 @@ export default function StudentOverview({ data, fees }: Props) {
           </div>
         </section>
       )}
+
+      <StudentQRScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+      />
     </div>
   );
 }

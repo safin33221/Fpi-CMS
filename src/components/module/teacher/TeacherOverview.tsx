@@ -11,6 +11,7 @@ import {
   Clock,
   MapPin,
   PenSquare,
+  QrCode,
   RefreshCw,
   Sparkles,
 } from "lucide-react";
@@ -199,15 +200,22 @@ export default function TeacherOverview({ data }: Props) {
               </span>
             </div>
 
-            <Link
-              href={`/teacher/dashboard/attendance?classId=${heroSlot.item.subjectAssignmentId}`}
-              className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs"
-            >
-              <ClipboardCheck className="h-4.5 w-4.5" />
-              {heroAlreadySubmitted
-                ? "View Attendance (Submitted)"
-                : "Take Attendance"}
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/teacher/dashboard/attendance?classId=${heroSlot.item.subjectAssignmentId}&mode=qr`}
+                className="pressable flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-[15px] font-semibold text-white shadow-xs"
+              >
+                <QrCode className="h-4.5 w-4.5" />
+                {heroAlreadySubmitted ? "QR Attendance (Live)" : "QR Attendance"}
+              </Link>
+              <Link
+                href={`/teacher/dashboard/attendance?classId=${heroSlot.item.subjectAssignmentId}&mode=manual`}
+                className="pressable flex h-12 items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-slate-50 px-3.5 text-[13px] font-semibold text-slate-700"
+              >
+                <ClipboardCheck className="h-4 w-4" />
+                Manual
+              </Link>
+            </div>
           </div>
         </MobileCard>
       ) : (

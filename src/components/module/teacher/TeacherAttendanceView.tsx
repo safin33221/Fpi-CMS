@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   Loader2,
+  QrCode,
   Search,
   Users,
 } from "lucide-react";
@@ -29,14 +30,20 @@ import {
   AttendanceStatus,
   TeacherClassItem,
 } from "@/types/teacher-dashboard";
+import TeacherLiveQrPanel from "./TeacherLiveQrPanel";
 import { cn } from "@/lib/utils";
 
 interface Props {
   classes: TeacherClassItem[];
   initialClassId?: string;
+  initialMode?: "qr" | "manual";
 }
 
-export default function TeacherAttendanceView({ classes, initialClassId }: Props) {
+export default function TeacherAttendanceView({
+  classes,
+  initialClassId,
+  initialMode = "qr",
+}: Props) {
   const defaultClassId =
     (initialClassId &&
     classes.some((c) => c.subjectAssignmentId === initialClassId)
@@ -44,6 +51,7 @@ export default function TeacherAttendanceView({ classes, initialClassId }: Props
       : classes[0]?.subjectAssignmentId) ?? "";
 
   const [selectedClassId, setSelectedClassId] = useState<string>(defaultClassId);
+  const [mode, setMode] = useState<"qr" | "manual">(initialMode);
   const [date, setDate] = useState<string>(
     () => new Date().toISOString().split("T")[0]
   );
@@ -199,7 +207,53 @@ export default function TeacherAttendanceView({ classes, initialClassId }: Props
             )}
           </div>
         </div>
+
+        {/* Mode Toggle: Dynamic QR vs Manual Sheet */}
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+          <button
+            type="button"
+            onClick={() => setMode("qr")}
+            className={cn(
+              "pressable flex h-10 items-center justify-center gap-1.5 rounded-lg text-[13px] font-semibold transition-colors",
+              mode === "qr"
+                ? "bg-white text-[#3730A3] shadow-xs"
+                : "text-slate-600"
+            )}
+          >
+            <QrCode className="h-4 w-4" />
+            Live QR Session
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("manual")}
+            className={cn(
+              "pressable flex h-10 items-center justify-center gap-1.5 rounded-lg text-[13px] font-semibold transition-colors",
+              mode === "manual"
+                ? "bg-white text-[#3730A3] shadow-xs"
+                : "text-slate-600"
+            )}
+          >
+            <ClipboardCheck className="h-4 w-4" />
+            Manual Sheet
+          </button>
+        </div>
       </MobileCard>
+
+      {mode === "qr" && selectedClass ? (
+        <TeacherLiveQrPanel
+          subjectAssignmentId={selectedClass.subjectAssignmentId}
+          date={date}
+          subjectName={selectedClass.subject.name}
+          subjectCode={selectedClass.subject.code}
+          departmentCode={selectedClass.department.code}
+          semesterName={selectedClass.semester.name}
+          onSwitchToManual={() => {
+            setMode("manual");
+            void loadSheet(selectedClassId, date);
+          }}
+        />
+      ) : (
+        <>
 
       {/* Compact Stat Strip (Zero bloated cards) */}
       <div className="grid grid-cols-4 gap-2">
@@ -353,6 +407,8 @@ export default function TeacherAttendanceView({ classes, initialClassId }: Props
           </button>
         }
       />
+        </>
+      )}
 
       {/* BottomSheet Class Picker */}
       <BottomSheet

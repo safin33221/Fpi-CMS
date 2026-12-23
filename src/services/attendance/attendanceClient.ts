@@ -1,0 +1,121 @@
+import {
+  AttendanceConfigData,
+  AttendanceSessionStatus,
+  LiveFeedResponse,
+  QrTokenPayload,
+  ScanVerifyResponse,
+  StartQrSessionResponse,
+} from "@/types/attendance";
+import { AttendanceStatus } from "@/types/teacher-dashboard";
+
+interface ApiResult<T> {
+  success: boolean;
+  message: string;
+  data?: T;
+}
+
+async function requestJson<T>(
+  url: string,
+  options?: RequestInit
+): Promise<ApiResult<T>> {
+  try {
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options?.headers ?? {}),
+      },
+      cache: "no-store",
+    });
+
+    const json = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      message?: string;
+      data?: T;
+    };
+
+    if (!res.ok || json.success === false) {
+      return {
+        success: false,
+        message: json.message || "Request failed",
+      };
+    }
+
+    return {
+      success: true,
+      message: json.message || "OK",
+      data: json.data,
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Network error — please check your connection",
+    };
+  }
+}
+
+export const startQrSession = (payload: {
+  subjectAssignmentId: string;
+  date?: string;
+  shift?: string;
+}) =>
+  requestJson<StartQrSessionResponse>("/api/attendance/sessions/start", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const fetchQrToken = (sessionId: string) =>
+  requestJson<{ status: AttendanceSessionStatus; qr: QrTokenPayload | null }>(
+    `/api/attendance/sessions/${sessionId}/token`
+  );
+
+export const fetchLiveFeed = (sessionId: string) =>
+  requestJson<LiveFeedResponse>(`/api/attendance/sessions/${sessionId}/live`);
+
+export const updateQrSessionStatus = (
+  sessionId: string,
+  status: AttendanceSessionStatus
+) =>
+  requestJson<{ id: string; status: AttendanceSessionStatus }>(
+    `/api/attendance/sessions/${sessionId}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }
+  );
+
+export const manualOverrideStudent = (
+  sessionId: string,
+  payload: { studentId: string; status: AttendanceStatus; remarks?: string }
+) =>
+  requestJson(`/api/attendance/sessions/${sessionId}/manual`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+
+export const verifyQrScan = (payload: {
+  token: string;
+  deviceHash: string;
+  latitude?: number;
+  longitude?: number;
+}) =>
+  requestJson<ScanVerifyResponse>("/api/attendance/scan", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const resetStudentDevice = (studentId: string) =>
+  requestJson(`/api/attendance/students/${studentId}/reset-device`, {
+    method: "POST",
+  });
+
+export const fetchAttendanceConfig = () =>
+  requestJson<AttendanceConfigData>("/api/attendance/config");
+
+export const updateAttendanceConfig = (
+  payload: Partial<Omit<AttendanceConfigData, "id">>
+) =>
+  requestJson<AttendanceConfigData>("/api/attendance/config", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });

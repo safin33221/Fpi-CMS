@@ -1,4 +1,4 @@
-const CACHE_NAME = "fpi-campus-pwa-v1";
+const CACHE_NAME = "fpi-campus-pwa-v2";
 const STATIC_ASSETS = [
   "/manifest.webmanifest",
   "/icons/icon-192x192.png",
@@ -33,6 +33,14 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Never intercept Next.js dev server chunks on localhost
+  if (
+    (url.hostname === "localhost" || url.hostname === "127.0.0.1") &&
+    url.pathname.startsWith("/_next/")
+  ) {
+    return;
+  }
 
   // Never cache API mutations or auth endpoints
   if (url.pathname.startsWith("/api/")) return;
