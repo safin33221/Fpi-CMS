@@ -33,6 +33,7 @@ import {
 } from "@/types/teacher-dashboard";
 import TeacherLiveQrPanel from "./TeacherLiveQrPanel";
 import { cn } from "@/lib/utils";
+import { getDhakaDateString } from "@/lib/time-schedule";
 import { ShiftBadge } from "@/components/shared/ShiftBadge";
 
 interface Props {
@@ -70,9 +71,7 @@ export default function TeacherAttendanceView({
     defaultClass?.shift
   );
   const [mode, setMode] = useState<"qr" | "manual">(initialMode);
-  const [date, setDate] = useState<string>(
-    () => new Date().toISOString().split("T")[0]
-  );
+  const [date, setDate] = useState<string>(() => getDhakaDateString());
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
@@ -269,6 +268,7 @@ export default function TeacherAttendanceView({
         <TeacherLiveQrPanel
           subjectAssignmentId={selectedClass.subjectAssignmentId}
           date={date}
+          defaultShift={selectedClass.shift}
           subjectName={selectedClass.subject.name}
           subjectCode={selectedClass.subject.code}
           departmentCode={selectedClass.department.code}
@@ -276,7 +276,7 @@ export default function TeacherAttendanceView({
           rooms={rooms}
           onSwitchToManual={() => {
             setMode("manual");
-            void loadSheet(selectedClassId, date);
+            void loadSheet(selectedClassId, date, selectedClass.shift);
           }}
         />
       ) : (

@@ -49,6 +49,7 @@ import { cn } from "@/lib/utils";
 interface Props {
   subjectAssignmentId: string;
   date: string;
+  defaultShift?: "MORNING" | "DAY";
   subjectName: string;
   subjectCode: string;
   departmentCode: string;
@@ -82,6 +83,7 @@ function getTeacherGps(): Promise<{
 export default function TeacherLiveQrPanel({
   subjectAssignmentId,
   date,
+  defaultShift,
   subjectName,
   subjectCode,
   departmentCode,
@@ -94,7 +96,13 @@ export default function TeacherLiveQrPanel({
   const [isExtraClass, setIsExtraClass] = useState<boolean>(false);
   const [overrideRoomId, setOverrideRoomId] = useState<string>("");
   const [periodCount, setPeriodCount] = useState<1 | 2 | 3>(1);
-  const [sessionShift, setSessionShift] = useState<"" | "MORNING" | "DAY">("");
+  const [sessionShift, setSessionShift] = useState<"" | "MORNING" | "DAY">(
+    defaultShift ?? ""
+  );
+
+  useEffect(() => {
+    setSessionShift(defaultShift ?? "");
+  }, [defaultShift, subjectAssignmentId]);
   const [qrData, setQrData] = useState<QrTokenPayload | null>(null);
   const [qrSvg, setQrSvg] = useState<string>("");
   const [showQrMode, setShowQrMode] = useState<boolean>(false);

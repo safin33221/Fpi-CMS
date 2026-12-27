@@ -70,6 +70,23 @@ export function formatCountdown(totalMinutes: number): string {
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
 
+/**
+ * Returns YYYY-MM-DD in Asia/Dhaka (UTC+6) so late-night/early-morning sessions
+ * (00:00–05:59 BST) never fall back to yesterday's UTC date.
+ */
+export function getDhakaDateString(date: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const year = parts.find((p) => p.type === "year")?.value ?? "2026";
+  const month = parts.find((p) => p.type === "month")?.value ?? "01";
+  const day = parts.find((p) => p.type === "day")?.value ?? "01";
+  return `${year}-${month}-${day}`;
+}
+
 export function resolveDaySchedule<T extends TimeSlotLike>(
   classes: T[],
   now: Date = new Date()
