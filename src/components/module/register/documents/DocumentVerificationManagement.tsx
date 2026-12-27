@@ -104,7 +104,7 @@ export default function DocumentVerificationManagement({
                             Clearance & Verification
                         </Badge>
                     </div>
-                    <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+                    <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground">
                         Document & Fee Verification Center
                     </h1>
                     <p className="text-sm text-muted-foreground mt-0.5">

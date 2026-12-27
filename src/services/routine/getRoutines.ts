@@ -5,6 +5,7 @@ export type RoutineQueryFilter = {
     semesterId?: string;
     departmentId?: string;
     day?: Weekday;
+    shift?: "MORNING" | "DAY";
 };
 
 export const getRoutines = async (
@@ -14,6 +15,7 @@ export const getRoutines = async (
     if (filter?.semesterId) params.append("semesterId", filter.semesterId);
     if (filter?.departmentId) params.append("departmentId", filter.departmentId);
     if (filter?.day) params.append("day", filter.day);
+    if (filter?.shift) params.append("shift", filter.shift);
 
     const queryString = params.toString() ? `?${params.toString()}` : "";
     const response = await serverFetch.get(`/routines${queryString}`);

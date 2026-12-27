@@ -129,7 +129,7 @@ export default function TeacherRoutineView({
                 </span>
 
                 <Link
-                  href={`/teacher/dashboard/attendance?classId=${slot.subjectAssignment?.id ?? ""}`}
+                  href={`/teacher/dashboard/attendance?classId=${slot.subjectAssignment?.id ?? ""}${slot.shift ? `&shift=${slot.shift}` : ""}`}
                   className="pressable text-[12px] font-semibold text-[#3730A3]"
                 >
                   Attendance →

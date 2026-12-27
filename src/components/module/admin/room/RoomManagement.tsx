@@ -117,7 +117,7 @@ export default function RoomManagement({ rooms }: Props) {
                         </Badge>
                         <span className="text-xs text-muted-foreground">• রুম ও ল্যাব তালিকা</span>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+                    <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground mt-1">
                         ক্লাসরুম ও ল্যাব ব্যবস্থাপনা (Rooms & Labs)
                     </h1>
                     <p className="text-sm text-muted-foreground mt-0.5">
@@ -141,7 +141,7 @@ export default function RoomManagement({ rooms }: Props) {
                         <DoorOpen className="h-4 w-4 text-primary" />
                         মোট ক্লাসরুম ও ল্যাব
                     </div>
-                    <div className="text-2xl font-black mt-2 text-slate-900 dark:text-slate-100">
+                    <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
                         {stats.totalRooms} <span className="text-xs font-normal text-muted-foreground">টি</span>
                     </div>
                 </div>
@@ -151,7 +151,7 @@ export default function RoomManagement({ rooms }: Props) {
                         <Users className="h-4 w-4 text-emerald-600" />
                         মোট আসন সংখ্যা
                     </div>
-                    <div className="text-2xl font-black mt-2 text-slate-900 dark:text-slate-100">
+                    <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
                         {stats.totalCapacity.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">সিট</span>
                     </div>
                 </div>
@@ -161,7 +161,7 @@ export default function RoomManagement({ rooms }: Props) {
                         <Building2 className="h-4 w-4 text-blue-600" />
                         ক্যাম্পাস ভবন সংখ্যা
                     </div>
-                    <div className="text-2xl font-black mt-2 text-slate-900 dark:text-slate-100">
+                    <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
                         {stats.totalBuildings} <span className="text-xs font-normal text-muted-foreground">টি ভবন</span>
                     </div>
                 </div>
@@ -171,7 +171,7 @@ export default function RoomManagement({ rooms }: Props) {
                         <CheckCircle2 className="h-4 w-4 text-violet-600" />
                         সক্রিয় ক্লাসরুম
                     </div>
-                    <div className="text-2xl font-black mt-2 text-slate-900 dark:text-slate-100">
+                    <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
                         {stats.activeRooms} <span className="text-xs font-normal text-muted-foreground">টি সক্রিয়</span>
                     </div>
                 </div>

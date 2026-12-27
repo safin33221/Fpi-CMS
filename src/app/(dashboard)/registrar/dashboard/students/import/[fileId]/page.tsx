@@ -33,7 +33,7 @@ export default async function ImportPreviewPage({
 
                 <div>
 
-                    <h1 className="text-3xl font-bold">
+                    <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground">
                         Import Preview
                     </h1>
 

@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { deleteRoutine } from "@/services/routine/deleteRoutine";
 import { IClassRoutine, Weekday } from "@/types/routine";
+import { ShiftBadge } from "@/components/shared/ShiftBadge";
 
 interface Props {
     routines: IClassRoutine[];
@@ -35,13 +36,13 @@ interface Props {
 }
 
 const WEEKDAYS: { key: Weekday; label: string; short: string }[] = [
-    { key: "SATURDAY", label: "শনিবার (Saturday)", short: "শনি" },
-    { key: "SUNDAY", label: "রবিবার (Sunday)", short: "রবি" },
-    { key: "MONDAY", label: "সোমবার (Monday)", short: "সোম" },
-    { key: "TUESDAY", label: "মঙ্গলবার (Tuesday)", short: "মঙ্গল" },
-    { key: "WEDNESDAY", label: "বুধবার (Wednesday)", short: "বুধ" },
-    { key: "THURSDAY", label: "বৃহস্পতিবার (Thursday)", short: "বৃহস্পতি" },
-    { key: "FRIDAY", label: "শুক্রবার (Friday)", short: "শুক্র" },
+    { key: "SATURDAY", label: "Saturday", short: "Sat" },
+    { key: "SUNDAY", label: "Sunday", short: "Sun" },
+    { key: "MONDAY", label: "Monday", short: "Mon" },
+    { key: "TUESDAY", label: "Tuesday", short: "Tue" },
+    { key: "WEDNESDAY", label: "Wednesday", short: "Wed" },
+    { key: "THURSDAY", label: "Thursday", short: "Thu" },
+    { key: "FRIDAY", label: "Friday", short: "Fri" },
 ];
 
 export default function RoutineWeeklyGrid({
@@ -89,7 +90,7 @@ export default function RoutineWeeklyGrid({
         startTransition(async () => {
             const res = await deleteRoutine(routineToDelete.id);
             if (res.success) {
-                toast.success("ক্লাস শিডিউল সফলভাবে মুছে ফেলা হয়েছে");
+                toast.success("Class schedule removed successfully");
                 setRoutineToDelete(null);
             } else {
                 toast.error(res.message);
@@ -108,7 +109,7 @@ export default function RoutineWeeklyGrid({
                     onClick={() => setActiveDay("ALL")}
                     className="font-medium"
                 >
-                    পুরো সপ্তাহ (Full Week)
+                    Full Week
                 </Button>
                 {WEEKDAYS.map((day) => {
                     const count = routines.filter(
@@ -153,7 +154,7 @@ export default function RoutineWeeklyGrid({
                                     <CalendarDays className="h-4 w-4 text-primary" />
                                     <span>{day.label}</span>
                                     <Badge variant="outline" className="text-xs ml-1">
-                                        {dayRoutines.length} টি ক্লাস
+                                        {dayRoutines.length} {dayRoutines.length === 1 ? "class" : "classes"}
                                     </Badge>
                                 </div>
 
@@ -199,24 +200,24 @@ export default function RoutineWeeklyGrid({
             >
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>আপনি কি নিশ্চিত?</AlertDialogTitle>
+                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            আপনি{" "}
+                            You are about to remove{" "}
                             <span className="font-semibold text-slate-900 dark:text-slate-100">
                                 {routineToDelete?.subjectAssignment.subject.name}
                             </span>{" "}
-                            ক্লাস শিডিউলটি রুটিন থেকে মুছে ফেলতে চাচ্ছেন। এই ক্লাসটি আর তালিকায় থাকবে না।
+                            from the routine. This class slot will no longer appear in the schedule.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel disabled={isPending}>বাতিল</AlertDialogCancel>
+                        <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleDelete}
                             disabled={isPending}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
                             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            মুছে ফেলুন
+                            Delete
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -237,9 +238,12 @@ function ClassRoutineCard({
             <CardContent className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                     <div>
-                        <Badge variant="outline" className="text-xs font-mono mb-1">
-                            {routine.subjectAssignment.subject.code}
-                        </Badge>
+                        <div className="flex items-center gap-1.5 mb-1">
+                            <Badge variant="outline" className="text-xs font-mono">
+                                {routine.subjectAssignment.subject.code}
+                            </Badge>
+                            {routine.shift && <ShiftBadge shift={routine.shift} />}
+                        </div>
                         <h4 className="font-bold text-base text-slate-900 dark:text-slate-100 leading-snug">
                             {routine.subjectAssignment.subject.name}
                         </h4>
@@ -249,7 +253,7 @@ function ClassRoutineCard({
                         size="icon"
                         className="text-muted-foreground hover:text-destructive shrink-0 h-8 w-8"
                         onClick={onDelete}
-                        title="রুটিন থেকে সরান"
+                        title="Remove from routine"
                     >
                         <Trash2 className="h-4 w-4" />
                     </Button>
@@ -265,13 +269,13 @@ function ClassRoutineCard({
 
                     <div className="flex items-center gap-2">
                         <User className="h-3.5 w-3.5 text-slate-500 shrink-0" />
-                        <span>শিক্ষক: {routine.teacher.user.name}</span>
+                        <span>Teacher: {routine.teacher.user.name}</span>
                     </div>
 
                     <div className="flex items-center gap-2">
                         <MapPin className="h-3.5 w-3.5 text-blue-600 shrink-0" />
                         <span className="font-medium text-blue-700 dark:text-blue-400">
-                            রুম {routine.room.roomCode || routine.room.code}{" "}
+                            Room {routine.room.roomCode || routine.room.code}{" "}
                             {routine.room.buildingName ? `(${routine.room.buildingName})` : ""}
                         </span>
                     </div>
@@ -279,7 +283,7 @@ function ClassRoutineCard({
 
                 <div className="flex items-center justify-between pt-1">
                     <Badge variant="secondary" className="text-[11px]">
-                        সেমিস্টার {routine.subjectAssignment.semester.number}
+                        Semester {routine.subjectAssignment.semester.number}
                     </Badge>
                     <span className="text-[11px] text-muted-foreground font-mono">
                         {routine.day}
@@ -298,9 +302,9 @@ function EmptyRoutineState({
     return (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center bg-slate-50/50 dark:bg-slate-900/50">
             <BookOpen className="h-10 w-10 text-muted-foreground/60" />
-            <h3 className="mt-3 text-base font-semibold">কোনো ক্লাস শিডিউল নেই</h3>
+            <h3 className="mt-3 text-base font-semibold">No Class Schedules Found</h3>
             <p className="mt-1 text-sm text-muted-foreground max-w-sm">
-                এই সেমিস্টার বা দিনে এখনো কোনো ক্লাস নির্ধারণ করা হয়নি। উপরে &ldquo;নতুন ক্লাস শিডিউল যুক্ত করুন&rdquo; বাটনে ক্লিক করে ক্লাস যোগ করুন।
+                No classes have been scheduled for this semester or day yet. Click &ldquo;Add Class Schedule&rdquo; above to create one.
             </p>
         </div>
     );

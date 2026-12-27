@@ -127,7 +127,7 @@ export default function AcademicSessionManagement({ sessions }: Props) {
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+                    <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground flex items-center gap-2.5">
                         <CalendarRange className="h-6 w-6 text-primary" />
                         শিক্ষাবর্ষ ও রানিং ব্যাচসমূহ (Academic Sessions)
                     </h1>

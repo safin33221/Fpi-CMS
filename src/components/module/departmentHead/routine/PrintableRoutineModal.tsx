@@ -13,6 +13,8 @@ interface Props {
     routines: IClassRoutine[];
     departmentName: string;
     semester: ISemester | null;
+    shiftLabel?: string;
+    sessionName?: string;
 }
 
 const DAYS_ORDER: Weekday[] = [
@@ -25,13 +27,13 @@ const DAYS_ORDER: Weekday[] = [
 ];
 
 const DAY_LABELS: Record<Weekday, string> = {
-    SATURDAY: "শনিবার (Saturday)",
-    SUNDAY: "রবিবার (Sunday)",
-    MONDAY: "সোমবার (Monday)",
-    TUESDAY: "মঙ্গলবার (Tuesday)",
-    WEDNESDAY: "বুধবার (Wednesday)",
-    THURSDAY: "বৃহস্পতিবার (Thursday)",
-    FRIDAY: "শুক্রবার (Friday)",
+    SATURDAY: "Saturday",
+    SUNDAY: "Sunday",
+    MONDAY: "Monday",
+    TUESDAY: "Tuesday",
+    WEDNESDAY: "Wednesday",
+    THURSDAY: "Thursday",
+    FRIDAY: "Friday",
 };
 
 export default function PrintableRoutineModal({
@@ -40,6 +42,8 @@ export default function PrintableRoutineModal({
     routines,
     departmentName,
     semester,
+    shiftLabel = "All Shifts",
+    sessionName,
 }: Props) {
     const printAreaRef = useRef<HTMLDivElement>(null);
 
@@ -186,12 +190,12 @@ export default function PrintableRoutineModal({
             <DialogContent className="w-full sm:max-w-4xl md:max-w-5xl lg:max-w-6xl max-h-[92vh] overflow-y-auto p-6 sm:p-8">
                 <DialogHeader className="flex flex-row items-center justify-between">
                     <DialogTitle className="text-lg font-bold">
-                        অফিসিয়াল ক্লাস রুটিন প্রিভিউ ও প্রিন্ট (A4 Format)
+                        Official Class Routine Preview &amp; Print (A4 Format)
                     </DialogTitle>
                     <div className="flex items-center gap-2 pr-6">
                         <Button size="sm" onClick={handlePrint} className="gap-1.5">
                             <Printer className="h-4 w-4" />
-                            প্রিন্ট / PDF সংরক্ষণ
+                            Print / Save PDF
                         </Button>
                     </div>
                 </DialogHeader>
@@ -203,18 +207,19 @@ export default function PrintableRoutineModal({
                 >
                     <div className="header text-center border-b-2 border-black pb-2 mb-3">
                         <p className="gov-title text-xs font-semibold uppercase tracking-wider text-slate-700">
-                            গণপ্রজাতন্ত্রী বাংলাদেশ সরকার / কারিগরি শিক্ষা অধিদপ্তর
+                            Government of the People&apos;s Republic of Bangladesh · Directorate of Technical Education
                         </p>
                         <h2 className="inst-title text-xl font-black text-slate-900 mt-0.5">
-                            ফেনী পলিটেকনিক ইনস্টিটিউট, ফেনী
+                            Feni Polytechnic Institute, Feni
                         </h2>
                         <p className="sub-title text-sm font-bold text-slate-800">
-                            ডিপার্টমেন্ট অব {departmentName || "ইঞ্জিনিয়ারিং"}
+                            Department of {departmentName || "Engineering"}
                         </p>
-                        <div className="meta-bar flex justify-between font-bold text-xs mt-2 text-slate-600 px-1">
-                            <span>সেমিস্টার: {semester ? `${semester.name} (${semester.number}th)` : "সকল সেমিস্টার"}</span>
-                            <span>কার্যকরী অ্যাকাডেমিক সেশন: ২০২৫-২০২৬</span>
-                            <span>প্রিন্টের তারিখ: {new Date().toLocaleDateString("bn-BD")}</span>
+                        <div className="meta-bar flex flex-wrap justify-between gap-2 font-bold text-xs mt-2 text-slate-600 px-1">
+                            <span>Semester: {semester ? `${semester.name} (${semester.number}th)` : "All Semesters"}</span>
+                            <span>Shift: {shiftLabel}</span>
+                            <span>Academic Session: {sessionName ?? `${new Date().getFullYear()}–${new Date().getFullYear() + 1}`}</span>
+                            <span>Printed On: {new Date().toLocaleDateString("en-GB")}</span>
                         </div>
                     </div>
 
@@ -224,10 +229,10 @@ export default function PrintableRoutineModal({
                             <thead>
                                 <tr className="bg-slate-100 text-slate-800">
                                     <th className="border border-slate-300 p-2 w-28 text-left">
-                                        দিন (Day)
+                                        Day
                                     </th>
                                     <th className="border border-slate-300 p-2 text-left">
-                                        নির্ধারিত ক্লাস ও ল্যাব শিডিউল (Classes & Labs)
+                                        Scheduled Classes &amp; Labs
                                     </th>
                                 </tr>
                             </thead>
@@ -242,7 +247,7 @@ export default function PrintableRoutineModal({
                                             <td className="border border-slate-300 p-2">
                                                 {dayClasses.length === 0 ? (
                                                     <span className="text-slate-400 italic text-xs">
-                                                        কোনো ক্লাস নির্ধারিত নেই
+                                                        No classes scheduled
                                                     </span>
                                                 ) : (
                                                     <div className="flex flex-wrap gap-2">
@@ -255,13 +260,14 @@ export default function PrintableRoutineModal({
                                                                     {item.subjectAssignment.subject.name}
                                                                 </span>
                                                                 <span className="text-[10px] text-slate-600 block">
-                                                                    কোড: {item.subjectAssignment.subject.code}
+                                                                    Code: {item.subjectAssignment.subject.code}
+                                                                    {item.shift ? ` · ${item.shift} Shift` : ""}
                                                                 </span>
                                                                 <span className="teacher-name text-[10.5px] text-slate-700 block mt-0.5">
-                                                                    শিক্ষক: {item.teacher.user.name}
+                                                                    Teacher: {item.teacher.user.name}
                                                                 </span>
                                                                 <div className="flex justify-between items-center text-[10px] text-blue-800 font-semibold mt-1 pt-1 border-t border-slate-200">
-                                                                    <span>রুম {item.room.roomCode || item.room.code}</span>
+                                                                    <span>Room {item.room.roomCode || item.room.code}</span>
                                                                     <span>{item.startTime} - {item.endTime}</span>
                                                                 </div>
                                                             </div>
@@ -279,13 +285,13 @@ export default function PrintableRoutineModal({
                     {/* Official Signatures */}
                     <div className="footer-signs flex justify-between mt-12 px-6 text-xs font-bold text-slate-700">
                         <div className="signature-line text-center border-t border-dashed border-black pt-1 w-40">
-                            প্রস্তুতকারক (রুটিন কমিটি)
+                            Prepared By (Routine Committee)
                         </div>
                         <div className="signature-line text-center border-t border-dashed border-black pt-1 w-40">
-                            বিভাগীয় প্রধান (Head of Dept)
+                            Head of Department
                         </div>
                         <div className="signature-line text-center border-t border-dashed border-black pt-1 w-40">
-                            অধ্যক্ষ (Principal)
+                            Principal
                         </div>
                     </div>
                 </div>

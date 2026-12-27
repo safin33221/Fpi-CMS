@@ -23,6 +23,10 @@ import {
 import AddRoutineDialog from "./AddRoutineDialog";
 import PrintableRoutineModal from "./PrintableRoutineModal";
 import RoutineWeeklyGrid from "./RoutineWeeklyGrid";
+import {
+    ShiftFilterToggle,
+    ShiftFilterValue,
+} from "@/components/shared/ShiftBadge";
 
 import { ISemester } from "@/types/semester";
 import { ISubjectAssignment } from "@/types/assignment";
@@ -52,6 +56,7 @@ export default function RoutineManagement({
     const [selectedSemesterId, setSelectedSemesterId] = useState<string>(
         semesters[0]?.id ?? ""
     );
+    const [shiftFilter, setShiftFilter] = useState<ShiftFilterValue>("ALL");
     const [addDialogOpen, setAddDialogOpen] = useState(false);
     const [printModalOpen, setPrintModalOpen] = useState(false);
 
@@ -60,9 +65,19 @@ export default function RoutineManagement({
         [semesters, selectedSemesterId]
     );
 
+    const currentSessionName = useMemo(() => {
+        const current = sessions.find((s) => s.isCurrent) ?? sessions[0];
+        return current?.name;
+    }, [sessions]);
+
+    const shiftFilteredRoutines = useMemo(() => {
+        if (shiftFilter === "ALL") return routines;
+        return routines.filter((r) => r.shift === shiftFilter);
+    }, [routines, shiftFilter]);
+
     // Quick Stats Calculation
     const stats = useMemo(() => {
-        const semesterRoutines = routines.filter(
+        const semesterRoutines = shiftFilteredRoutines.filter(
             (r) => !selectedSemesterId || r.subjectAssignment.semesterId === selectedSemesterId
         );
         const uniqueRooms = new Set(semesterRoutines.map((r) => r.room.id)).size;
@@ -77,7 +92,7 @@ export default function RoutineManagement({
             uniqueTeachers,
             uniqueSubjects,
         };
-    }, [routines, selectedSemesterId]);
+    }, [shiftFilteredRoutines, selectedSemesterId]);
 
     return (
         <div className="space-y-6">
@@ -88,13 +103,13 @@ export default function RoutineManagement({
                         <Badge variant="outline" className="text-primary font-semibold">
                             {departmentName || "Department"}
                         </Badge>
-                        <span className="text-xs text-muted-foreground">• স্মার্ট ক্যাম্পাস ইআরপি</span>
+                        <span className="text-xs text-muted-foreground">• Smart Campus ERP</span>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight mt-1">
-                        ক্লাস রুটিন ম্যানেজমেন্ট (Routine Schedule)
+                    <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground mt-1">
+                        Class Routine Management
                     </h1>
                     <p className="text-sm text-muted-foreground mt-0.5">
-                        সাপ্তাহিক ক্লাস শিডিউল পরিচালনা, কনফ্লিক্ট মুক্ত টাইম-টেবিল ও অফিসিয়াল প্রিন্ট
+                        Manage weekly class schedules, conflict-free timetables, and official printouts
                     </p>
                 </div>
 
@@ -105,7 +120,7 @@ export default function RoutineManagement({
                         className="gap-2 font-medium"
                     >
                         <Printer className="h-4 w-4" />
-                        অফিসিয়াল রুটিন প্রিন্ট
+                        Print Official Routine
                     </Button>
 
                     <Button
@@ -113,7 +128,7 @@ export default function RoutineManagement({
                         className="gap-2 font-medium"
                     >
                         <Plus className="h-4 w-4" />
-                        নতুন ক্লাস শিডিউল
+                        Add Class Schedule
                     </Button>
                 </div>
             </div>
@@ -123,86 +138,90 @@ export default function RoutineManagement({
                 <div className="rounded-xl border bg-card p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
                         <CalendarCheck className="h-4 w-4 text-primary" />
-                        মোট নির্ধারিত ক্লাস
+                        Total Scheduled Classes
                     </div>
-                    <div className="text-2xl font-black mt-2 text-slate-900 dark:text-slate-100">
-                        {stats.totalClasses} <span className="text-xs font-normal text-muted-foreground">টি</span>
+                    <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
+                        {stats.totalClasses} <span className="text-xs font-normal text-muted-foreground">classes</span>
                     </div>
                 </div>
 
                 <div className="rounded-xl border bg-card p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
                         <Building2 className="h-4 w-4 text-blue-600" />
-                        ব্যবহৃত ক্লাসরুম/ল্যাব
+                        Classrooms &amp; Labs Used
                     </div>
-                    <div className="text-2xl font-black mt-2 text-slate-900 dark:text-slate-100">
-                        {stats.uniqueRooms} <span className="text-xs font-normal text-muted-foreground">টি রুম</span>
+                    <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
+                        {stats.uniqueRooms} <span className="text-xs font-normal text-muted-foreground">rooms</span>
                     </div>
                 </div>
 
                 <div className="rounded-xl border bg-card p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
                         <Users className="h-4 w-4 text-emerald-600" />
-                        অ্যাসাইনকৃত শিক্ষক
+                        Assigned Teachers
                     </div>
-                    <div className="text-2xl font-black mt-2 text-slate-900 dark:text-slate-100">
-                        {stats.uniqueTeachers} <span className="text-xs font-normal text-muted-foreground">জন</span>
+                    <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
+                        {stats.uniqueTeachers} <span className="text-xs font-normal text-muted-foreground">teachers</span>
                     </div>
                 </div>
 
                 <div className="rounded-xl border bg-card p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
                         <BookOpen className="h-4 w-4 text-violet-600" />
-                        রুটিনভুক্ত বিষয়
+                        Scheduled Subjects
                     </div>
-                    <div className="text-2xl font-black mt-2 text-slate-900 dark:text-slate-100">
-                        {stats.uniqueSubjects} <span className="text-xs font-normal text-muted-foreground">টি বিষয়</span>
+                    <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
+                        {stats.uniqueSubjects} <span className="text-xs font-normal text-muted-foreground">subjects</span>
                     </div>
                 </div>
             </div>
 
-            {/* Semester Tabs Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-muted/40 p-2.5 rounded-xl border">
-                <div className="flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        সেমিস্টার নির্বাচন:
-                    </span>
+            {/* Semester & Shift Filter Bar */}
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-muted/40 p-2.5 rounded-xl border">
+                <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-2 mr-1">
+                        <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                            Semester:
+                        </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                        {semesters.map((s) => {
+                            const isSelected = selectedSemesterId === s.id;
+                            const semesterCount = shiftFilteredRoutines.filter(
+                                (r) => r.subjectAssignment.semesterId === s.id
+                            ).length;
+
+                            return (
+                                <Button
+                                    key={s.id}
+                                    variant={isSelected ? "default" : "ghost"}
+                                    size="sm"
+                                    onClick={() => setSelectedSemesterId(s.id)}
+                                    className="h-8 text-xs font-semibold gap-1.5"
+                                >
+                                    <span>{s.name}</span>
+                                    {semesterCount > 0 && (
+                                        <Badge
+                                            variant={isSelected ? "secondary" : "outline"}
+                                            className="h-4 px-1 text-[10px]"
+                                        >
+                                            {semesterCount}
+                                        </Badge>
+                                    )}
+                                </Button>
+                            );
+                        })}
+                    </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                    {semesters.map((s) => {
-                        const isSelected = selectedSemesterId === s.id;
-                        const semesterCount = routines.filter(
-                            (r) => r.subjectAssignment.semesterId === s.id
-                        ).length;
-
-                        return (
-                            <Button
-                                key={s.id}
-                                variant={isSelected ? "default" : "ghost"}
-                                size="sm"
-                                onClick={() => setSelectedSemesterId(s.id)}
-                                className="h-8 text-xs font-semibold gap-1.5"
-                            >
-                                <span>{s.name}</span>
-                                {semesterCount > 0 && (
-                                    <Badge
-                                        variant={isSelected ? "secondary" : "outline"}
-                                        className="h-4 px-1 text-[10px]"
-                                    >
-                                        {semesterCount}
-                                    </Badge>
-                                )}
-                            </Button>
-                        );
-                    })}
-                </div>
+                <ShiftFilterToggle value={shiftFilter} onChange={setShiftFilter} />
             </div>
 
             {/* Weekly Routine Grid */}
             <RoutineWeeklyGrid
-                routines={routines}
+                routines={shiftFilteredRoutines}
                 selectedSemesterId={selectedSemesterId}
             />
 
@@ -215,6 +234,7 @@ export default function RoutineManagement({
                 teachers={teachers}
                 rooms={rooms}
                 defaultSemesterId={selectedSemesterId}
+                defaultShift={shiftFilter === "DAY" ? "DAY" : "MORNING"}
                 sessions={sessions}
             />
 
@@ -222,11 +242,19 @@ export default function RoutineManagement({
             <PrintableRoutineModal
                 open={printModalOpen}
                 onOpenChange={setPrintModalOpen}
-                routines={routines.filter(
+                routines={shiftFilteredRoutines.filter(
                     (r) => !selectedSemesterId || r.subjectAssignment.semesterId === selectedSemesterId
                 )}
                 departmentName={departmentName}
                 semester={selectedSemester}
+                shiftLabel={
+                    shiftFilter === "MORNING"
+                        ? "1st Shift (Morning)"
+                        : shiftFilter === "DAY"
+                          ? "2nd Shift (Day)"
+                          : "All Shifts (Morning & Day)"
+                }
+                sessionName={currentSessionName}
             />
         </div>
     );

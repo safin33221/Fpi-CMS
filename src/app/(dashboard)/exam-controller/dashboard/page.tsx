@@ -28,7 +28,7 @@ export default async function ExamControllerDashboardPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground">
             Exam Controller Workspace
           </h1>
           <p className="text-sm text-slate-500">

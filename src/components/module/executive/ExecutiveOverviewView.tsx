@@ -98,7 +98,7 @@ export default function ExecutiveOverviewView({
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
+            <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground">
               Principal Campus Command Center
             </h1>
             {currentSession && (

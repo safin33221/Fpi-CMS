@@ -29,10 +29,12 @@ import {
   TeacherClassItem,
 } from "@/types/teacher-dashboard";
 import { cn } from "@/lib/utils";
+import { ShiftBadge } from "@/components/shared/ShiftBadge";
 
 interface Props {
   classes: TeacherClassItem[];
   initialClassId?: string;
+  initialShift?: "MORNING" | "DAY";
 }
 
 const EXAM_TYPES: Array<{ value: ExamType; label: string }> = [
@@ -53,14 +55,30 @@ function getGradeTone(score: number, maxMarks: number) {
   return { label: "F", tone: "rose" as const };
 }
 
-export default function TeacherMarksView({ classes, initialClassId }: Props) {
-  const defaultClassId =
-    (initialClassId &&
-    classes.some((c) => c.subjectAssignmentId === initialClassId)
-      ? initialClassId
-      : classes[0]?.subjectAssignmentId) ?? "";
+export default function TeacherMarksView({
+  classes,
+  initialClassId,
+  initialShift,
+}: Props) {
+  const defaultClass =
+    (initialClassId
+      ? classes.find(
+          (c) =>
+            c.subjectAssignmentId === initialClassId &&
+            (!initialShift || c.shift === initialShift)
+        )
+      : undefined) ??
+    (initialClassId
+      ? classes.find((c) => c.subjectAssignmentId === initialClassId)
+      : undefined) ??
+    classes[0];
 
-  const [selectedClassId, setSelectedClassId] = useState<string>(defaultClassId);
+  const [selectedClassId, setSelectedClassId] = useState<string>(
+    defaultClass?.subjectAssignmentId ?? ""
+  );
+  const [selectedShift, setSelectedShift] = useState<"MORNING" | "DAY" | undefined>(
+    defaultClass?.shift
+  );
   const [examType, setExamType] = useState<ExamType>("MID_TERM");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
@@ -70,37 +88,45 @@ export default function TeacherMarksView({ classes, initialClassId }: Props) {
   const [classPickerOpen, setClassPickerOpen] = useState(false);
 
   const selectedClass = useMemo(
-    () => classes.find((c) => c.subjectAssignmentId === selectedClassId),
-    [classes, selectedClassId]
+    () =>
+      classes.find(
+        (c) =>
+          c.subjectAssignmentId === selectedClassId &&
+          (!selectedShift || c.shift === selectedShift)
+      ) ?? classes.find((c) => c.subjectAssignmentId === selectedClassId),
+    [classes, selectedClassId, selectedShift]
   );
 
   const maxTotalMarks = selectedClass?.subject.totalMarks ?? 100;
 
-  const loadSheet = useCallback(async (classId: string, type: ExamType) => {
-    if (!classId) return;
-    setLoading(true);
-    const sheet = await getTeacherMarksSheet(classId, type);
-    setLoading(false);
-    if (!sheet) {
-      toast.error("Failed to load marks sheet");
-      return;
-    }
-    setStudents(sheet.students);
-    setIsSaved(sheet.isSaved);
-  }, []);
+  const loadSheet = useCallback(
+    async (classId: string, type: ExamType, shift?: "MORNING" | "DAY") => {
+      if (!classId) return;
+      setLoading(true);
+      const sheet = await getTeacherMarksSheet(classId, type, shift);
+      setLoading(false);
+      if (!sheet) {
+        toast.error("Failed to load marks sheet");
+        return;
+      }
+      setStudents(sheet.students);
+      setIsSaved(sheet.isSaved);
+    },
+    []
+  );
 
   useEffect(() => {
     if (!selectedClassId || !examType) return;
     let active = true;
     Promise.resolve().then(() => {
       if (active) {
-        void loadSheet(selectedClassId, examType);
+        void loadSheet(selectedClassId, examType, selectedClass?.shift);
       }
     });
     return () => {
       active = false;
     };
-  }, [selectedClassId, examType, loadSheet]);
+  }, [selectedClassId, examType, selectedClass?.shift, loadSheet]);
 
   const updateMarks = (
     studentId: string,
@@ -392,13 +418,16 @@ export default function TeacherMarksView({ classes, initialClassId }: Props) {
       >
         <div className="space-y-2">
           {classes.map((cls) => {
-            const active = cls.subjectAssignmentId === selectedClassId;
+            const active =
+              cls.subjectAssignmentId === selectedClassId &&
+              cls.shift === selectedClass?.shift;
             return (
               <button
-                key={cls.subjectAssignmentId}
+                key={`${cls.subjectAssignmentId}::${cls.shift ?? "MORNING"}`}
                 type="button"
                 onClick={() => {
                   setSelectedClassId(cls.subjectAssignmentId);
+                  setSelectedShift(cls.shift);
                   setClassPickerOpen(false);
                 }}
                 className={cn(
@@ -409,9 +438,12 @@ export default function TeacherMarksView({ classes, initialClassId }: Props) {
                 )}
               >
                 <div className="min-w-0">
-                  <p className="text-[14px] font-semibold text-slate-900 truncate">
-                    {cls.subject.name}
-                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-[14px] font-semibold text-slate-900 truncate">
+                      {cls.subject.name}
+                    </p>
+                    {cls.shift && <ShiftBadge shift={cls.shift} />}
+                  </div>
                   <p className="text-[12px] text-slate-500 mt-0.5">
                     {cls.subject.code} · {cls.department.code} · {cls.semester.name}
                   </p>

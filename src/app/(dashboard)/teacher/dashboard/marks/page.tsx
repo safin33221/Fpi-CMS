@@ -4,14 +4,23 @@ import { getTeacherClasses } from "@/services/teacher/teacherDashboard";
 export const dynamic = "force-dynamic";
 
 interface Props {
-    searchParams: Promise<{ classId?: string }>;
+    searchParams: Promise<{ classId?: string; shift?: string }>;
 }
 
 export default async function TeacherMarksPage({ searchParams }: Props) {
-    const [{ classId }, classes] = await Promise.all([
+    const [{ classId, shift }, classes] = await Promise.all([
         searchParams,
         getTeacherClasses(),
     ]);
 
-    return <TeacherMarksView classes={classes} initialClassId={classId} />;
+    const normalizedShift =
+        shift === "MORNING" || shift === "DAY" ? shift : undefined;
+
+    return (
+        <TeacherMarksView
+            classes={classes}
+            initialClassId={classId}
+            initialShift={normalizedShift}
+        />
+    );
 }

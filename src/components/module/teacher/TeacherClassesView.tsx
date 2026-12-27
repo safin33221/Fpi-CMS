@@ -26,6 +26,7 @@ import {
   TeacherClassItem,
 } from "@/types/teacher-dashboard";
 import { cn } from "@/lib/utils";
+import { ShiftBadge } from "@/components/shared/ShiftBadge";
 
 interface Props {
   classes: TeacherClassItem[];
@@ -66,13 +67,16 @@ export default function TeacherClassesView({ classes }: Props) {
     });
   }, [classes, searchQuery, semesterFilter]);
 
-  const openRoster = async (subjectAssignmentId: string) => {
+  const openRoster = async (
+    subjectAssignmentId: string,
+    shift?: "MORNING" | "DAY"
+  ) => {
     setRosterOpen(true);
     setRosterLoading(true);
     setRosterSearch("");
     setRosterData(null);
 
-    const res = await getTeacherClassStudents(subjectAssignmentId);
+    const res = await getTeacherClassStudents(subjectAssignmentId, shift);
     setRosterLoading(false);
     if (!res) {
       toast.error("Failed to load student roster");
@@ -161,12 +165,18 @@ export default function TeacherClassesView({ classes }: Props) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {filteredClasses.map((cls) => (
-            <MobileCard key={cls.subjectAssignmentId} className="space-y-3">
+            <MobileCard
+              key={`${cls.subjectAssignmentId}::${cls.shift ?? "MORNING"}`}
+              className="space-y-3"
+            >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="text-[16px] font-semibold text-slate-900 leading-snug">
-                    {cls.subject.name}
-                  </h3>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h3 className="text-[16px] font-semibold text-slate-900 leading-snug">
+                      {cls.subject.name}
+                    </h3>
+                    {cls.shift && <ShiftBadge shift={cls.shift} />}
+                  </div>
                   <p className="text-[12px] font-medium text-slate-500 mt-0.5">
                     {cls.subject.code} · {cls.department.code} ·{" "}
                     {cls.semester.name}
@@ -186,21 +196,21 @@ export default function TeacherClassesView({ classes }: Props) {
               <div className="grid grid-cols-3 gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => openRoster(cls.subjectAssignmentId)}
+                  onClick={() => openRoster(cls.subjectAssignmentId, cls.shift)}
                   className="pressable flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-slate-50 text-[12px] font-semibold text-slate-700"
                 >
                   <Users className="h-3.5 w-3.5" />
                   Roster
                 </button>
                 <Link
-                  href={`/teacher/dashboard/attendance?classId=${cls.subjectAssignmentId}`}
+                  href={`/teacher/dashboard/attendance?classId=${cls.subjectAssignmentId}${cls.shift ? `&shift=${cls.shift}` : ""}`}
                   className="pressable flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#3730A3] text-[12px] font-semibold text-white"
                 >
                   <ClipboardCheck className="h-3.5 w-3.5" />
                   Attend
                 </Link>
                 <Link
-                  href={`/teacher/dashboard/marks?classId=${cls.subjectAssignmentId}`}
+                  href={`/teacher/dashboard/marks?classId=${cls.subjectAssignmentId}${cls.shift ? `&shift=${cls.shift}` : ""}`}
                   className="pressable flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white text-[12px] font-semibold text-slate-700"
                 >
                   <PenSquare className="h-3.5 w-3.5" />

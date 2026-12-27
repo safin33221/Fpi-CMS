@@ -39,6 +39,7 @@ interface Props {
   classes: TeacherClassItem[];
   rooms?: IRoom[];
   initialClassId?: string;
+  initialShift?: "MORNING" | "DAY";
   initialMode?: "qr" | "manual";
 }
 
@@ -46,15 +47,28 @@ export default function TeacherAttendanceView({
   classes,
   rooms = [],
   initialClassId,
+  initialShift,
   initialMode = "qr",
 }: Props) {
-  const defaultClassId =
-    (initialClassId &&
-    classes.some((c) => c.subjectAssignmentId === initialClassId)
-      ? initialClassId
-      : classes[0]?.subjectAssignmentId) ?? "";
+  const defaultClass =
+    (initialClassId
+      ? classes.find(
+          (c) =>
+            c.subjectAssignmentId === initialClassId &&
+            (!initialShift || c.shift === initialShift)
+        )
+      : undefined) ??
+    (initialClassId
+      ? classes.find((c) => c.subjectAssignmentId === initialClassId)
+      : undefined) ??
+    classes[0];
 
-  const [selectedClassId, setSelectedClassId] = useState<string>(defaultClassId);
+  const [selectedClassId, setSelectedClassId] = useState<string>(
+    defaultClass?.subjectAssignmentId ?? ""
+  );
+  const [selectedShift, setSelectedShift] = useState<"MORNING" | "DAY" | undefined>(
+    defaultClass?.shift
+  );
   const [mode, setMode] = useState<"qr" | "manual">(initialMode);
   const [date, setDate] = useState<string>(
     () => new Date().toISOString().split("T")[0]
@@ -67,8 +81,13 @@ export default function TeacherAttendanceView({
   const [classPickerOpen, setClassPickerOpen] = useState(false);
 
   const selectedClass = useMemo(
-    () => classes.find((c) => c.subjectAssignmentId === selectedClassId),
-    [classes, selectedClassId]
+    () =>
+      classes.find(
+        (c) =>
+          c.subjectAssignmentId === selectedClassId &&
+          (!selectedShift || c.shift === selectedShift)
+      ) ?? classes.find((c) => c.subjectAssignmentId === selectedClassId),
+    [classes, selectedClassId, selectedShift]
   );
 
   const loadSheet = useCallback(
@@ -430,13 +449,16 @@ export default function TeacherAttendanceView({
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {classes.map((cls) => {
-            const active = cls.subjectAssignmentId === selectedClassId;
+            const active =
+              cls.subjectAssignmentId === selectedClassId &&
+              cls.shift === selectedClass?.shift;
             return (
               <button
-                key={cls.subjectAssignmentId}
+                key={`${cls.subjectAssignmentId}::${cls.shift ?? "MORNING"}`}
                 type="button"
                 onClick={() => {
                   setSelectedClassId(cls.subjectAssignmentId);
+                  setSelectedShift(cls.shift);
                   setClassPickerOpen(false);
                 }}
                 className={cn(
@@ -447,9 +469,12 @@ export default function TeacherAttendanceView({
                 )}
               >
                 <div className="min-w-0">
-                  <p className="text-[14px] font-semibold text-slate-900 truncate">
-                    {cls.subject.name}
-                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-[14px] font-semibold text-slate-900 truncate">
+                      {cls.subject.name}
+                    </p>
+                    {cls.shift && <ShiftBadge shift={cls.shift} />}
+                  </div>
                   <p className="text-[12px] text-slate-500 mt-0.5">
                     {cls.subject.code} · {cls.department.code} · {cls.semester.name}
                   </p>

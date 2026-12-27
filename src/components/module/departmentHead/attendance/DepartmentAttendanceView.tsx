@@ -162,7 +162,7 @@ export default function DepartmentAttendanceView({
                             Attendance Oversight
                         </Badge>
                     </div>
-                    <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+                    <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground">
                         {departmentName} Attendance Register
                     </h1>
                     <p className="text-sm text-muted-foreground mt-0.5">

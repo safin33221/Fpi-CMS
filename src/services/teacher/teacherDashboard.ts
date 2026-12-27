@@ -117,10 +117,12 @@ export const saveTeacherAttendance = async (payload: {
 
 export const getTeacherMarksSheet = async (
     subjectAssignmentId: string,
-    examType: ExamType
+    examType: ExamType,
+    shift?: "MORNING" | "DAY"
 ): Promise<MarksSheetData | null> => {
     try {
         const params = new URLSearchParams({ subjectAssignmentId, examType });
+        if (shift) params.set("shift", shift);
         const res = await serverFetch.get(
             `/teacher-dashboard/marks?${params.toString()}`
         );

@@ -8,6 +8,7 @@ export interface ITeachingAssignment {
 
     teacherId: string;
     teacher: ITeacher;
+    shift?: "MORNING" | "DAY";
 
     createdAt: string;
     updatedAt: string;

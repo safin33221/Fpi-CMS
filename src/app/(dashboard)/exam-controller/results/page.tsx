@@ -17,7 +17,7 @@ export default async function ExamControllerResultsPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground">
           Result Batches &amp; BTEB Import
         </h1>
         <p className="text-sm text-slate-500">
