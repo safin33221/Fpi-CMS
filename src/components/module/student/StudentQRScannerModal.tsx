@@ -45,6 +45,9 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
   const zxingControlsRef = useRef<{ stop: () => void } | null>(null);
   const rafRef = useRef<number | null>(null);
   const processingRef = useRef<boolean>(false);
+  const scanRunIdRef = useRef<number>(0);
+  const geofenceRequiredRef = useRef<boolean>(false);
+  const coordsRef = useRef<{ latitude: number; longitude: number } | null>(null);
 
   const [phase, setPhase] = useState<ScannerPhase>("initializing");
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -53,14 +56,10 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
   );
   const [torchSupported, setTorchSupported] = useState<boolean>(false);
   const [torchOn, setTorchOn] = useState<boolean>(false);
-  const [geofenceRequired, setGeofenceRequired] = useState<boolean>(false);
-  const [coords, setCoords] = useState<{
-    latitude: number;
-    longitude: number;
-  } | null>(null);
   const [gpsError, setGpsError] = useState<string>("");
 
   const stopCamera = useCallback(() => {
+    scanRunIdRef.current += 1;
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -76,6 +75,9 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
     }
     setTorchOn(false);
     setTorchSupported(false);
@@ -93,7 +95,7 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
               latitude: pos.coords.latitude,
               longitude: pos.coords.longitude,
             };
-            setCoords(c);
+            coordsRef.current = c;
             setGpsError("");
             resolve(c);
           },
@@ -122,9 +124,9 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
       try {
         const [deviceHash, latestCoords] = await Promise.all([
           getDeviceFingerprintHash(),
-          coords
-            ? Promise.resolve(coords)
-            : requestLocationIfNeeded(geofenceRequired),
+          coordsRef.current
+            ? Promise.resolve(coordsRef.current)
+            : requestLocationIfNeeded(geofenceRequiredRef.current),
         ]);
 
         const res = await verifyQrScan({
@@ -149,10 +151,12 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
         setPhase("error");
       }
     },
-    [coords, geofenceRequired, requestLocationIfNeeded, router, stopCamera]
+    [requestLocationIfNeeded, router, stopCamera]
   );
 
   const startScanner = useCallback(async () => {
+    stopCamera();
+    const runId = ++scanRunIdRef.current;
     processingRef.current = false;
     setErrorMessage("");
     setSuccessData(null);
@@ -179,6 +183,11 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
         audio: false,
       });
 
+      if (runId !== scanRunIdRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+
       streamRef.current = stream;
 
       const track = stream.getVideoTracks()[0];
@@ -199,6 +208,10 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
 
       videoEl.srcObject = stream;
       await videoEl.play();
+      if (runId !== scanRunIdRef.current) {
+        stopCamera();
+        return;
+      }
       setPhase("scanning");
 
       // Prefer native hardware-accelerated BarcodeDetector when available
@@ -213,7 +226,13 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
       if (BarcodeDetectorCtor) {
         const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
         const scanFrame = async () => {
-          if (processingRef.current || !videoRef.current) return;
+          if (
+            processingRef.current ||
+            runId !== scanRunIdRef.current ||
+            !videoRef.current
+          ) {
+            return;
+          }
           try {
             if (videoRef.current.readyState >= 2) {
               const barcodes = await detector.detect(videoRef.current);
@@ -225,7 +244,7 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
           } catch {
             // Continue scanning on transient frame decode error
           }
-          if (!processingRef.current) {
+          if (!processingRef.current && runId === scanRunIdRef.current) {
             rafRef.current = requestAnimationFrame(() => {
               void scanFrame();
             });
@@ -237,19 +256,25 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
       } else {
         // Smooth fallback via @zxing/browser for iOS Safari / Firefox
         const { BrowserQRCodeReader } = await import("@zxing/browser");
+        if (runId !== scanRunIdRef.current) return;
         const reader = new BrowserQRCodeReader();
         const controls = await reader.decodeFromStream(
           stream,
           videoEl,
           (result) => {
-            if (result && !processingRef.current) {
+            if (result && !processingRef.current && runId === scanRunIdRef.current) {
               void handleDetectedToken(result.getText());
             }
           }
         );
+        if (runId !== scanRunIdRef.current) {
+          controls.stop();
+          return;
+        }
         zxingControlsRef.current = controls;
       }
     } catch {
+      if (runId !== scanRunIdRef.current) return;
       setErrorMessage(
         "Camera permission denied or unavailable. Please allow camera access and try again."
       );
@@ -267,7 +292,7 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
     void fetchAttendanceConfig().then((res) => {
       if (cancelled) return;
       const geo = Boolean(res.data?.geofenceEnabled);
-      setGeofenceRequired(geo);
+      geofenceRequiredRef.current = geo;
       if (geo) {
         void requestLocationIfNeeded(true);
       }
