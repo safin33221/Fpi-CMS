@@ -47,7 +47,11 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
   const processingRef = useRef<boolean>(false);
   const scanRunIdRef = useRef<number>(0);
   const geofenceRequiredRef = useRef<boolean>(false);
-  const coordsRef = useRef<{ latitude: number; longitude: number } | null>(null);
+  const coordsRef = useRef<{
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+  } | null>(null);
 
   const [phase, setPhase] = useState<ScannerPhase>("initializing");
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -87,18 +91,22 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
     if (!required || typeof navigator === "undefined" || !navigator.geolocation) {
       return null;
     }
-    return new Promise<{ latitude: number; longitude: number } | null>(
-      (resolve) => {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const c = {
-              latitude: pos.coords.latitude,
-              longitude: pos.coords.longitude,
-            };
-            coordsRef.current = c;
-            setGpsError("");
-            resolve(c);
-          },
+    return new Promise<{
+      latitude: number;
+      longitude: number;
+      accuracy?: number;
+    } | null>((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const c = {
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+          };
+          coordsRef.current = c;
+          setGpsError("");
+          resolve(c);
+        },
           () => {
             setGpsError(
               "Location is turned off or blocked. Enable GPS in browser settings to verify campus proximity."

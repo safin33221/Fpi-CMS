@@ -126,6 +126,7 @@ export const verifyQrScan = (payload: {
   deviceHash: string;
   latitude?: number;
   longitude?: number;
+  accuracy?: number;
 }) =>
   requestJson<ScanVerifyResponse>("/api/attendance/scan", {
     method: "POST",
