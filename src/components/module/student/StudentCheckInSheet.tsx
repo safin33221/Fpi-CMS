@@ -71,7 +71,7 @@ export default function StudentCheckInSheet({
           setGpsStatus("denied");
           resolve(null);
         },
-        { enableHighAccuracy: true, timeout: 6000, maximumAge: 10000 }
+        { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
       );
     });
   }, []);
@@ -82,11 +82,15 @@ export default function StudentCheckInSheet({
       setErrorMsg("");
       setSuccessData(null);
       setSubmitting(false);
+      setCoords(null);
+      setGpsStatus("idle");
       return;
     }
     setDigits(["", "", "", ""]);
     setErrorMsg("");
     setSuccessData(null);
+    setCoords(null);
+    setGpsStatus("idle");
     if (session.geofenceRequired) {
       void captureGps();
     }

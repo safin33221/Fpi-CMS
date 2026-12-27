@@ -29,6 +29,7 @@ import {
   StatusPill,
 } from "@/components/mobile/MobilePrimitives";
 import {
+  endQrSessionKeepalive,
   fetchLiveFeed,
   fetchQrToken,
   manualOverrideStudent,
@@ -121,15 +122,44 @@ export default function TeacherLiveQrPanel({
   const rotationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
+  const activeSessionRef = useRef<{
+    id: string;
+    status: AttendanceSessionStatus;
+  } | null>(null);
+
+  useEffect(() => {
+    if (session) {
+      activeSessionRef.current = { id: session.id, status: session.status };
+    } else {
+      activeSessionRef.current = null;
+    }
+  }, [session]);
+
+  const autoEndActiveSession = useCallback(() => {
+    const current = activeSessionRef.current;
+    if (
+      current &&
+      (current.status === "ACTIVE" || current.status === "PAUSED")
+    ) {
+      activeSessionRef.current = null;
+      endQrSessionKeepalive(current.id);
+    }
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
+    const handlePageHide = () => {
+      autoEndActiveSession();
+    };
+    window.addEventListener("pagehide", handlePageHide);
     return () => {
       mountedRef.current = false;
+      window.removeEventListener("pagehide", handlePageHide);
       if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      autoEndActiveSession();
     };
-  }, []);
+  }, [autoEndActiveSession]);
 
   // Optional secondary QR rendering in memory
   useEffect(() => {
@@ -288,6 +318,20 @@ export default function TeacherLiveQrPanel({
       return;
     }
 
+    if (!mountedRef.current) {
+      if (
+        res.data.session.status === "ACTIVE" ||
+        res.data.session.status === "PAUSED"
+      ) {
+        endQrSessionKeepalive(res.data.session.id);
+      }
+      return;
+    }
+
+    activeSessionRef.current = {
+      id: res.data.session.id,
+      status: res.data.session.status,
+    };
     setSession(res.data.session);
     setQrData(res.data.qr);
     scheduleNextTokenFetch(res.data.session.id, res.data.qr);
@@ -306,12 +350,13 @@ export default function TeacherLiveQrPanel({
 
   useEffect(() => {
     if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
+    autoEndActiveSession();
     setSession(null);
     setQrData(null);
     setQrSvg("");
     setLiveFeed(null);
     void handleStartOrResume();
-  }, [handleStartOrResume]);
+  }, [handleStartOrResume, autoEndActiveSession]);
 
   const handleStatusChange = async (nextStatus: AttendanceSessionStatus) => {
     if (!session) return;

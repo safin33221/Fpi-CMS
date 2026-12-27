@@ -105,7 +105,7 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
             );
             resolve(null);
           },
-          { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
         );
       }
     );
@@ -284,10 +284,12 @@ export default function StudentQRScannerModal({ open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) {
+      coordsRef.current = null;
       stopCamera();
       return;
     }
 
+    coordsRef.current = null;
     let cancelled = false;
     void fetchAttendanceConfig().then((res) => {
       if (cancelled) return;

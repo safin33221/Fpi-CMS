@@ -93,6 +93,25 @@ export const updateQrSessionStatus = (
     }
   );
 
+/**
+ * Best-effort keepalive request to end an active session when the teacher
+ * navigates away, switches mode/class, or closes the browser tab.
+ */
+export const endQrSessionKeepalive = (sessionId: string) => {
+  if (typeof fetch === "undefined") return;
+  try {
+    void fetch(`/api/attendance/sessions/${sessionId}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "ENDED" }),
+      keepalive: true,
+      cache: "no-store",
+    }).catch(() => {});
+  } catch {
+    // ignore unload errors
+  }
+};
+
 export const manualOverrideStudent = (
   sessionId: string,
   payload: { studentId: string; status: AttendanceStatus; remarks?: string }
