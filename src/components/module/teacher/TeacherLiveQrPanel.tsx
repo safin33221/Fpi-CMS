@@ -67,17 +67,32 @@ function getTeacherGps(): Promise<{
   if (typeof navigator === "undefined" || !navigator.geolocation) {
     return Promise.resolve({});
   }
-  return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
-        }),
-      () => resolve({}),
-      { enableHighAccuracy: true, timeout: 4500, maximumAge: 15000 }
-    );
+  const readOnce = (highAccuracy: boolean, timeout: number) =>
+    new Promise<{
+      latitude?: number;
+      longitude?: number;
+      accuracy?: number;
+    } | null>((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) =>
+          resolve({
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+          }),
+        () => resolve(null),
+        {
+          enableHighAccuracy: highAccuracy,
+          timeout,
+          maximumAge: highAccuracy ? 15000 : 60000,
+        }
+      );
+    });
+
+  return readOnce(true, 5000).then((first) => {
+    if (first) return first;
+    // Fallback to network/Wi-Fi geolocation on desktop/indoor devices
+    return readOnce(false, 5000).then((second) => second ?? {});
   });
 }
 
