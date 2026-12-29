@@ -19,29 +19,54 @@ const demoAccounts = [
     password: "Admin@123",
   },
   {
-    label: "D Head",
-    identifier: "20201",
-    password: "FPI@20201",
-  },
-  {
-    label: "Teacher",
-    identifier: "20202",
-    password: "FPI@20202",
-  },
-  {
-    label: "Student",
-    identifier: "654321",
-    password: "FPI@654321",
-  },
-  {
     label: "Registrar",
     identifier: "10003",
     password: "FPI@10003",
   },
   {
+    label: "Accountant",
+    identifier: "10004",
+    password: "FPI@10004",
+  },
+  {
     label: "Exam Controller",
     identifier: "10005",
     password: "FPI@10005",
+  },
+  {
+    label: "D Head (CST)",
+    identifier: "20201",
+    password: "FPI@20201",
+  },
+  {
+    label: "Morning CI",
+    identifier: "20801",
+    password: "FPI@20801",
+  },
+  {
+    label: "Day CI",
+    identifier: "20802",
+    password: "FPI@20802",
+  },
+  {
+    label: "Teacher (Morning)",
+    identifier: "20202",
+    password: "FPI@20202",
+  },
+  {
+    label: "Teacher (Day)",
+    identifier: "20203",
+    password: "FPI@20203",
+  },
+  {
+    label: "Student (Morning)",
+    identifier: "654321",
+    password: "FPI@654321",
+  },
+  {
+    label: "Student (Day)",
+    identifier: "654323",
+    password: "FPI@654323",
   },
 ];
 

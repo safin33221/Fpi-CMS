@@ -23,4 +23,7 @@ export interface ITeacher {
   departmentId: string;
 
   department?: IDepartment;
+  headedDepartment?: { id: string; name: string } | null;
+  morningCiDepartments?: Array<{ id: string; name: string }>;
+  dayCiDepartments?: Array<{ id: string; name: string }>;
 }

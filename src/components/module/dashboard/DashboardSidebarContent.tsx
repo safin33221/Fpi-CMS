@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -37,6 +37,7 @@ import {
     DoorOpen,
     CalendarRange,
     ChevronDown,
+    ChevronUp,
     PanelLeftClose,
     PanelLeftOpen,
     LucideIcon,
@@ -95,6 +96,21 @@ export default function DashboardSidebarContent({
 }: Props) {
     const pathname = usePathname();
     const [collapsed, setCollapsed] = useState(false);
+    const navRef = useRef<HTMLElement>(null);
+    const [canScrollUp, setCanScrollUp] = useState(false);
+    const [canScrollDown, setCanScrollDown] = useState(false);
+
+    const updateScrollIndicators = useCallback(() => {
+        const el = navRef.current;
+        if (!el) return;
+        const { scrollTop, scrollHeight, clientHeight } = el;
+        setCanScrollUp(scrollTop > 4);
+        setCanScrollDown(scrollTop + clientHeight < scrollHeight - 4);
+    }, []);
+
+    const scrollNavBy = useCallback((delta: number) => {
+        navRef.current?.scrollBy({ top: delta, behavior: "smooth" });
+    }, []);
 
     const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
         const initial: Record<string, boolean> = {};
@@ -140,6 +156,25 @@ export default function DashboardSidebarContent({
             }
         });
     }, [pathname, navItems, dashboardHome]);
+
+    useEffect(() => {
+        const el = navRef.current;
+        if (!el) return;
+
+        updateScrollIndicators();
+
+        const observer = new ResizeObserver(() => {
+            updateScrollIndicators();
+        });
+        observer.observe(el);
+        Array.from(el.children).forEach((child) => observer.observe(child));
+
+        window.addEventListener("resize", updateScrollIndicators);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", updateScrollIndicators);
+        };
+    }, [updateScrollIndicators, collapsed, openSections, navItems]);
 
     const toggleCollapse = () => {
         setCollapsed((prev) => {
@@ -209,7 +244,34 @@ export default function DashboardSidebarContent({
             </div>
 
             {/* Navigation Groups */}
-            <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+            <div className="relative flex-1 min-h-0 flex flex-col">
+                {/* Top scroll fade & cue */}
+                <div
+                    aria-hidden={!canScrollUp}
+                    className={cn(
+                        "pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-1 h-9 bg-gradient-to-b from-sidebar via-sidebar/85 to-transparent transition-opacity duration-200",
+                        canScrollUp ? "opacity-100" : "opacity-0"
+                    )}
+                >
+                    <button
+                        type="button"
+                        tabIndex={canScrollUp ? 0 : -1}
+                        onClick={() => scrollNavBy(-160)}
+                        aria-label="Scroll navigation up"
+                        className={cn(
+                            "flex h-5 w-8 items-center justify-center rounded-full border border-sidebar-border/80 bg-sidebar/95 text-muted-foreground shadow-xs hover:bg-muted hover:text-foreground transition-colors",
+                            canScrollUp ? "pointer-events-auto" : "pointer-events-none"
+                        )}
+                    >
+                        <ChevronUp className="h-3.5 w-3.5" />
+                    </button>
+                </div>
+
+                <nav
+                    ref={navRef}
+                    onScroll={updateScrollIndicators}
+                    className="flex-1 overflow-y-auto no-scrollbar overscroll-contain scroll-smooth px-2.5 py-3 space-y-4"
+                >
                 {navItems.map((section, sectionIndex) => {
                     if (!section.title) {
                         return (
@@ -301,7 +363,31 @@ export default function DashboardSidebarContent({
                         </div>
                     );
                 })}
-            </nav>
+                </nav>
+
+                {/* Bottom scroll fade & cue */}
+                <div
+                    aria-hidden={!canScrollDown}
+                    className={cn(
+                        "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-center pb-1.5 h-10 bg-gradient-to-t from-sidebar via-sidebar/90 to-transparent transition-opacity duration-200",
+                        canScrollDown ? "opacity-100" : "opacity-0"
+                    )}
+                >
+                    <button
+                        type="button"
+                        tabIndex={canScrollDown ? 0 : -1}
+                        onClick={() => scrollNavBy(160)}
+                        aria-label="Scroll navigation down"
+                        className={cn(
+                            "flex h-5 items-center gap-1 rounded-full border border-sidebar-border/80 bg-sidebar/95 px-2 text-[10px] font-medium text-muted-foreground shadow-xs hover:bg-muted hover:text-foreground transition-colors",
+                            canScrollDown ? "pointer-events-auto" : "pointer-events-none"
+                        )}
+                    >
+                        <ChevronDown className="h-3.5 w-3.5" />
+                        {!collapsed && <span>More</span>}
+                    </button>
+                </div>
+            </div>
 
             {/* Footer Profile & Logout */}
             <div className="shrink-0 p-2.5 border-t border-sidebar-border space-y-1.5">

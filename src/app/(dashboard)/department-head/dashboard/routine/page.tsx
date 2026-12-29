@@ -6,6 +6,7 @@ import { getAllRooms } from "@/services/room/getAllRooms";
 import { getRoutines } from "@/services/routine/getRoutines";
 import { getActiveAcademicSessions } from "@/services/academicSession/getActiveAcademicSessions";
 import { myProfile } from "@/services/user/my-profile";
+import { getCiLockedShift } from "@/lib/auth-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export default async function RoutinePage() {
 
     const departmentName =
         userProfile?.teacher?.department?.name ?? "Department";
+    const lockedShift = getCiLockedShift(userProfile);
 
     return (
         <RoutineManagement
@@ -33,6 +35,7 @@ export default async function RoutinePage() {
             routines={routines}
             departmentName={departmentName}
             sessions={sessions}
+            lockedShift={lockedShift}
         />
     );
 }

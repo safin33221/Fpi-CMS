@@ -271,6 +271,35 @@ export const departmentHeadNavItems: NavSection[] = [
             },
         ],
     },
+    {
+        title: "My Teaching",
+        items: [
+            {
+                title: "My Classes",
+                href: "/teacher/dashboard/classes",
+                icon: "Presentation",
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
+            },
+            {
+                title: "My Routine",
+                href: "/teacher/dashboard/routine",
+                icon: "CalendarDays",
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
+            },
+            {
+                title: "Take Attendance",
+                href: "/teacher/dashboard/attendance",
+                icon: "QrCode",
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
+            },
+            {
+                title: "Marks Entry",
+                href: "/teacher/dashboard/marks",
+                icon: "PenSquare",
+                roles: [UserRole.DEPARTMENT_HEAD, UserRole.CHIEF_INSTRUCTOR],
+            },
+        ],
+    },
 ];
 
 /* -------------------------------------------------------------------------- */

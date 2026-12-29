@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TeacherRoutinePage() {
     const [routines, userProfile] = await Promise.all([
-        getRoutines(),
+        getRoutines({ mine: true }),
         myProfile(),
     ]);
 

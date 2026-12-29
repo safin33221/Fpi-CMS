@@ -9,6 +9,7 @@ import {
     Users,
     Building2,
     CalendarCheck,
+    Lock,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ interface Props {
     routines: IClassRoutine[];
     departmentName: string;
     sessions?: IAcademicSession[];
+    lockedShift?: "MORNING" | "DAY";
 }
 
 export default function RoutineManagement({
@@ -52,11 +54,14 @@ export default function RoutineManagement({
     routines,
     departmentName,
     sessions = [],
+    lockedShift,
 }: Props) {
     const [selectedSemesterId, setSelectedSemesterId] = useState<string>(
         semesters[0]?.id ?? ""
     );
-    const [shiftFilter, setShiftFilter] = useState<ShiftFilterValue>("ALL");
+    const [shiftFilter, setShiftFilter] = useState<ShiftFilterValue>(
+        lockedShift ?? "ALL"
+    );
     const [addDialogOpen, setAddDialogOpen] = useState(false);
     const [printModalOpen, setPrintModalOpen] = useState(false);
 
@@ -216,7 +221,19 @@ export default function RoutineManagement({
                     </div>
                 </div>
 
-                <ShiftFilterToggle value={shiftFilter} onChange={setShiftFilter} />
+                {lockedShift ? (
+                    <Badge
+                        variant="outline"
+                        className="inline-flex items-center gap-1.5 border-amber-300/70 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200 px-3 py-1"
+                    >
+                        <Lock className="h-3 w-3" />
+                        {lockedShift === "MORNING"
+                            ? "1st Shift (Morning) Only"
+                            : "2nd Shift (Day) Only"}
+                    </Badge>
+                ) : (
+                    <ShiftFilterToggle value={shiftFilter} onChange={setShiftFilter} />
+                )}
             </div>
 
             {/* Weekly Routine Grid */}
@@ -234,7 +251,8 @@ export default function RoutineManagement({
                 teachers={teachers}
                 rooms={rooms}
                 defaultSemesterId={selectedSemesterId}
-                defaultShift={shiftFilter === "DAY" ? "DAY" : "MORNING"}
+                defaultShift={lockedShift ?? (shiftFilter === "DAY" ? "DAY" : "MORNING")}
+                lockedShift={lockedShift}
                 sessions={sessions}
             />
 

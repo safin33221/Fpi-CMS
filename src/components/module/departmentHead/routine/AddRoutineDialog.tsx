@@ -52,6 +52,7 @@ interface Props {
     rooms: IRoom[];
     defaultSemesterId?: string;
     defaultShift?: "MORNING" | "DAY";
+    lockedShift?: "MORNING" | "DAY";
     sessions?: IAcademicSession[];
 }
 
@@ -103,6 +104,7 @@ export default function AddRoutineDialog({
     rooms,
     defaultSemesterId,
     defaultShift = "MORNING",
+    lockedShift,
     sessions = [],
 }: Props) {
     const resolveSessionForSemester = (targetSemId: string): string => {
@@ -127,13 +129,14 @@ export default function AddRoutineDialog({
     const [subjectAssignmentId, setSubjectAssignmentId] = useState("");
     const [teacherId, setTeacherId] = useState("");
     const [roomId, setRoomId] = useState("");
+    const effectiveDefaultShift = lockedShift ?? defaultShift;
     const [day, setDay] = useState<Weekday>("SATURDAY");
-    const [shift, setShift] = useState<"MORNING" | "DAY">(defaultShift);
+    const [shift, setShift] = useState<"MORNING" | "DAY">(effectiveDefaultShift);
     const [startTime, setStartTime] = useState(
-        defaultShift === "DAY" ? "13:30" : "08:00"
+        effectiveDefaultShift === "DAY" ? "13:30" : "08:00"
     );
     const [endTime, setEndTime] = useState(
-        defaultShift === "DAY" ? "14:15" : "08:45"
+        effectiveDefaultShift === "DAY" ? "14:15" : "08:45"
     );
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -148,6 +151,7 @@ export default function AddRoutineDialog({
     );
 
     const handleShiftChange = (nextShift: "MORNING" | "DAY") => {
+        if (lockedShift && nextShift !== lockedShift) return;
         setShift(nextShift);
         setErrorMessage(null);
         // Clear selected teacher if they are not eligible for the new shift
@@ -546,10 +550,11 @@ export default function AddRoutineDialog({
                                 Shift (Required)
                             </span>
                             <div className="inline-flex items-center gap-1.5">
-                                {( ["MORNING", "DAY"] as const ).map((opt) => (
+                                {(lockedShift ? ([lockedShift] as const) : (["MORNING", "DAY"] as const)).map((opt) => (
                                     <button
                                         key={opt}
                                         type="button"
+                                        disabled={Boolean(lockedShift)}
                                         onClick={() => handleShiftChange(opt)}
                                         className={`rounded-md px-3 py-1 text-xs font-semibold border transition-colors ${
                                             shift === opt

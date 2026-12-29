@@ -32,6 +32,7 @@ interface Props {
     departments?: IDepartment[];
     semesters?: ISemester[];
     isAdmin?: boolean;
+    lockedShift?: "MORNING" | "DAY";
 }
 
 export default function StudentManagement({
@@ -39,10 +40,13 @@ export default function StudentManagement({
     departments = [],
     semesters = [],
     isAdmin = false,
+    lockedShift,
 }: Props) {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
-    const [shiftFilter, setShiftFilter] = useState<"ALL" | "MORNING" | "DAY">("ALL");
+    const [shiftFilter, setShiftFilter] = useState<"ALL" | "MORNING" | "DAY">(
+        lockedShift ?? "ALL"
+    );
 
     // Admit / Create modal
     const [admitOpen, setAdmitOpen] = useState(false);
@@ -214,18 +218,25 @@ export default function StudentManagement({
                     <Label htmlFor="shift-filter" className="text-sm text-muted-foreground">
                         Shift:
                     </Label>
-                    <select
-                        id="shift-filter"
-                        value={shiftFilter}
-                        onChange={(e) =>
-                            setShiftFilter(e.target.value as "ALL" | "MORNING" | "DAY")
-                        }
-                        className="rounded-md border bg-background px-3 py-1.5 text-sm"
-                    >
-                        <option value="ALL">All Shifts</option>
-                        <option value="MORNING">Morning</option>
-                        <option value="DAY">Day</option>
-                    </select>
+                    {lockedShift ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-300/70 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+                            <Lock size={12} />
+                            {lockedShift === "MORNING" ? "Morning Shift Only" : "Day Shift Only"}
+                        </span>
+                    ) : (
+                        <select
+                            id="shift-filter"
+                            value={shiftFilter}
+                            onChange={(e) =>
+                                setShiftFilter(e.target.value as "ALL" | "MORNING" | "DAY")
+                            }
+                            className="rounded-md border bg-background px-3 py-1.5 text-sm"
+                        >
+                            <option value="ALL">All Shifts</option>
+                            <option value="MORNING">Morning</option>
+                            <option value="DAY">Day</option>
+                        </select>
+                    )}
                 </div>
 
                 {departments.length > 0 && semesters.length > 0 && (

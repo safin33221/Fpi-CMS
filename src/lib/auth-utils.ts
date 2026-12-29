@@ -249,7 +249,11 @@ export const canAccessRoute = (
       );
 
     case "TEACHER":
-      return role === "TEACHER";
+      return (
+        role === "TEACHER" ||
+        role === "CHIEF_INSTRUCTOR" ||
+        role === "DEPARTMENT_HEAD"
+      );
 
     case "ACCOUNTANT":
       return role === "ACCOUNTANT";
@@ -266,4 +270,19 @@ export const canAccessRoute = (
     default:
       return false;
   }
+};
+
+export const getCiLockedShift = (user?: {
+  role?: string;
+  teacher?: {
+    morningCiDepartments?: Array<{ id: string }>;
+    dayCiDepartments?: Array<{ id: string }>;
+  } | null;
+} | null): "MORNING" | "DAY" | undefined => {
+  if (!user || user.role !== "CHIEF_INSTRUCTOR") return undefined;
+  const isMorning = (user.teacher?.morningCiDepartments?.length ?? 0) > 0;
+  const isDay = (user.teacher?.dayCiDepartments?.length ?? 0) > 0;
+  if (isMorning && !isDay) return "MORNING";
+  if (isDay && !isMorning) return "DAY";
+  return undefined;
 };
