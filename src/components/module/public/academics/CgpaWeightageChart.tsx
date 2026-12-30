@@ -148,16 +148,11 @@ export function CgpaWeightageChart() {
                       {/* Solid Flat Bar — Zero Gradients */}
                       <div className="flex w-full max-w-[56px] flex-1 items-end">
                         <motion.div
-                          initial={
-                            prefersReducedMotion
-                              ? { height: `${heightPercent}%` }
-                              : { height: 0 }
-                          }
-                          whileInView={{ height: `${heightPercent}%` }}
-                          viewport={{ once: true, amount: "some" }}
+                          initial={false}
+                          animate={{ height: `${heightPercent}%` }}
                           transition={{
-                            duration: 0.45,
-                            delay: idx * 0.04,
+                            duration: prefersReducedMotion ? 0 : 0.45,
+                            delay: prefersReducedMotion ? 0 : idx * 0.04,
                             ease: EDITORIAL_EASE,
                           }}
                           className={`w-full border transition-colors duration-200 editorial-ease ${

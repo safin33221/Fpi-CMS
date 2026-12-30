@@ -1,4 +1,4 @@
-const CACHE_NAME = "fpi-campus-pwa-v2";
+const CACHE_NAME = "fpi-campus-pwa-v3";
 const STATIC_ASSETS = [
   "/manifest.webmanifest",
   "/icons/icon-192x192.png",

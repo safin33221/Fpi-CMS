@@ -1,7 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -18,26 +17,61 @@ export function Reveal({
   delay = 0,
   y = 12,
 }: RevealProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
 
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window === "undefined") return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      el.style.opacity = "";
+      el.style.transform = "";
+      el.style.transition = "";
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 1.05) {
+      return;
+    }
+
+    el.style.opacity = "0";
+    el.style.transform = `translate3d(0, ${y}px, 0)`;
+
+    const reveal = () => {
+      el.style.transition = `opacity 320ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}s, transform 320ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`;
+      el.style.opacity = "1";
+      el.style.transform = "translate3d(0, 0, 0)";
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          reveal();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0, rootMargin: "0px 0px 80px 0px" }
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      el.style.opacity = "";
+      el.style.transform = "";
+      el.style.transition = "";
+    };
+  }, [delay, y]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{
-        duration: 0.32,
-        delay,
-        ease: EDITORIAL_EASE,
-      }}
-      className={className}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
