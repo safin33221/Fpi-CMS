@@ -1,216 +1,180 @@
-import React from 'react'
-import Image from 'next/image'
-import { Mail, Phone } from 'lucide-react'
+import Link from "next/link";
+import { ArrowRight, Building2, Mail, Phone, ShieldCheck } from "lucide-react";
+import {
+  ALL_DEPARTMENTS,
+  INSTITUTE_INFO,
+  LEADERSHIP,
+} from "@/data/instituteInfo";
+import type { IDepartment } from "@/types/department";
 
-type Member = {
-  name: string
-  role: string
-  department?: string
-  email: string
-  phone: string
-  photo?: string
+interface AdministrationProps {
+  liveDepartments?: IDepartment[] | null;
 }
 
-const LEADERSHIP: Member[] = [
-  {
-    name: 'Engr. Md. Abdul Karim',
-    role: 'Principal',
-    email: 'principal@fpi.edu.bd',
-    phone: '+880 1700-000 001',
-    photo:
-      'https://cdn.magicpatterns.com/patterns/generated-images/7cf0e033-3ae2-4c52-a274-844a86606033.jpg',
-  },
-  {
-    name: 'Engr. Shafiqur Rahman',
-    role: 'Vice Principal',
-    email: 'viceprincipal@fpi.edu.bd',
-    phone: '+880 1700-000 002',
-    photo:
-      'https://cdn.magicpatterns.com/patterns/generated-images/dc0be763-a429-424d-968c-b8a91074ebb4.jpg',
-  },
-  {
-    name: 'Engr. Nasrin Sultana',
-    role: 'Chief Instructor (Academic)',
-    email: 'academic@fpi.edu.bd',
-    phone: '+880 1700-000 003',
-    photo:
-      'https://cdn.magicpatterns.com/patterns/generated-images/5341eb90-87dc-4dc0-9338-b9bf07b3bb1f.jpg',
-  },
-]
+export function Administration({ liveDepartments }: AdministrationProps) {
+  const liveByCode = new Map<string, IDepartment>();
+  if (Array.isArray(liveDepartments)) {
+    for (const dept of liveDepartments) {
+      if (dept.code) {
+        liveByCode.set(dept.code.toLowerCase(), dept);
+      }
+    }
+  }
 
-const HEADS: Member[] = [
-  {
-    name: 'Engr. Tanvir Hossain',
-    role: 'Head of Department',
-    department: 'Civil Technology',
-    email: 'civil@fpi.edu.bd',
-    phone: '+880 1700-000 010',
-  },
-  {
-    name: 'Engr. Mahmuda Akter',
-    role: 'Head of Department',
-    department: 'Electrical Technology',
-    email: 'electrical@fpi.edu.bd',
-    phone: '+880 1700-000 011',
-  },
-  {
-    name: 'Engr. Rafiqul Islam',
-    role: 'Head of Department',
-    department: 'Mechanical Technology',
-    email: 'mechanical@fpi.edu.bd',
-    phone: '+880 1700-000 012',
-    photo:
-      'https://cdn.magicpatterns.com/patterns/generated-images/d5baab9a-e2d1-4058-98c9-960ffaf41ac6.jpg',
-  },
-  {
-    name: 'Engr. Sabrina Chowdhury',
-    role: 'Head of Department',
-    department: 'Computer Technology',
-    email: 'computer@fpi.edu.bd',
-    phone: '+880 1700-000 013',
-  },
-  {
-    name: 'Engr. Jahangir Alam',
-    role: 'Head of Department',
-    department: 'Electronics Technology',
-    email: 'electronics@fpi.edu.bd',
-    phone: '+880 1700-000 014',
-  },
-  {
-    name: 'Engr. Kamrul Hasan',
-    role: 'Head of Department',
-    department: 'Power Technology',
-    email: 'power@fpi.edu.bd',
-    phone: '+880 1700-000 015',
-  },
-  {
-    name: 'Engr. Farhana Yeasmin',
-    role: 'Head of Department',
-    department: 'Data Telecommunication & Networking',
-    email: 'dtn@fpi.edu.bd',
-    phone: '+880 1700-000 016',
-  },
-]
-
-function initials(name: string) {
-  const parts = name.replace(/^Engr\.\s*/, '').split(' ')
-  return `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase()
-}
-
-function ContactLines({ member }: { member: Member }) {
   return (
-    <ul className="mt-3 space-y-1.5 text-xs sm:text-sm">
-      <li>
-        <a
-          href={`mailto:${member.email}`}
-          className="inline-flex items-center gap-2 text-slate-600 transition-colors hover:text-blue-600"
-        >
-          <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          <span className="truncate">{member.email}</span>
-        </a>
-      </li>
-      <li>
-        <a
-          href={`tel:${member.phone.replace(/[^+\d]/g, '')}`}
-          className="inline-flex items-center gap-2 text-slate-600 transition-colors hover:text-blue-600"
-        >
-          <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          <span>{member.phone}</span>
-        </a>
-      </li>
-    </ul>
-  )
-}
-
-export function Administration() {
-  return (
-    <section aria-labelledby="admin-heading" className="w-full bg-slate-50/50 py-12 sm:py-16 lg:py-20">
+    <section
+      id="administration"
+      aria-labelledby="admin-heading"
+      className="w-full border-t border-slate-200 bg-[#F4F7FB] py-14 sm:py-16"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        
-        {/* Section Header */}
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
-            Administration
-          </p>
-          <h2 id="admin-heading" className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
-            Institute Leadership &amp; Department Heads
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+            <span className="h-1.5 w-6 rounded-full bg-emerald-600" aria-hidden="true" />
+            Leadership &amp; Academic Council
+          </div>
+          <h2
+            id="admin-heading"
+            className="mt-2.5 text-2xl font-bold tracking-tight text-[#0B1F3A] sm:text-3xl"
+          >
+            Institute Administration &amp; Departmental Offices
           </h2>
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+            Official administrative leadership and academic departments operating under{" "}
+            {INSTITUTE_INFO.name} (Institute Code{" "}
+            <span className="font-semibold tabular-nums text-[#0B1F3A]">
+              {INSTITUTE_INFO.instituteCode}
+            </span>
+            ).
+          </p>
         </div>
 
-        {/* Leadership Grid */}
-        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Executive Leadership Grid */}
+        <ul className="mt-8 grid gap-6 sm:grid-cols-2">
           {LEADERSHIP.map((member) => (
             <li
-              key={member.email}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+              key={member.name}
+              className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs transition-shadow hover:shadow-md sm:flex-row sm:items-start"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                {member.photo ? (
-                  <Image
-                    src={member.photo}
-                    alt={`${member.name}, ${member.role}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-blue-50 text-xl font-bold text-blue-600">
-                    {initials(member.name)}
-                  </div>
-                )}
+              {/* Navy-Gold Institutional Monogram Crest */}
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0B1F3A] via-[#153B6B] to-[#0E4A47] text-lg font-bold tracking-wider text-white ring-2 ring-amber-300/40">
+                {member.initials}
               </div>
-              <div className="p-5 sm:p-6">
-                <span className="inline-flex rounded-md border border-blue-100 bg-blue-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-700">
-                  {member.role}
-                </span>
-                <h3 className="mt-3 text-base sm:text-lg font-bold text-slate-900">{member.name}</h3>
-                <ContactLines member={member} />
-              </div>
-            </li>
-          ))}
-        </ul>
 
-        {/* Department Heads Subheading */}
-        <h3 className="mt-12 sm:mt-16 text-xs font-bold uppercase tracking-wider text-slate-500">
-          Heads of Departments
-        </h3>
-
-        {/* Department Heads Grid */}
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {HEADS.map((member) => (
-            <li
-              key={member.email}
-              className="flex items-start gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md"
-            >
-              {member.photo ? (
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                  <Image
-                    src={member.photo}
-                    alt={`${member.name}, Head of ${member.department}`}
-                    fill
-                    sizes="56px"
-                    className="object-cover object-top"
-                  />
-                </div>
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-bold text-blue-600"
-                >
-                  {initials(member.name)}
-                </span>
-              )}
               <div className="min-w-0 flex-1">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">{member.name}</h4>
-                <p className="mt-0.5 text-xs sm:text-sm font-semibold text-blue-600">
-                  {member.department}
-                </p>
-                <ContactLines member={member} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#153B6B]">
+                    <ShieldCheck className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                    {member.designation}
+                  </span>
+                  {member.dutyNote && (
+                    <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                      {member.dutyNote}
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="mt-2.5 text-lg font-bold text-[#0B1F3A]">
+                  {member.name}
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">{member.office}</p>
+
+                <ul className="mt-4 space-y-1.5 text-xs text-slate-600 sm:text-sm">
+                  {member.phone && (
+                    <li>
+                      <a
+                        href={`tel:${member.phone.replace(/[^+\d]/g, "")}`}
+                        className="inline-flex items-center gap-2 tabular-nums transition-colors hover:text-[#153B6B]"
+                      >
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-[#153B6B]" aria-hidden="true" />
+                        <span>{member.phone}</span>
+                      </a>
+                    </li>
+                  )}
+                  {member.email && (
+                    <li>
+                      <a
+                        href={`mailto:${member.email}`}
+                        className="inline-flex items-center gap-2 transition-colors hover:text-[#153B6B]"
+                      >
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-[#153B6B]" aria-hidden="true" />
+                        <span className="truncate">{member.email}</span>
+                      </a>
+                    </li>
+                  )}
+                </ul>
               </div>
             </li>
           ))}
         </ul>
+
+        {/* Academic Council & Departmental Offices */}
+        <div className="mt-12">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+              Academic Council — Departmental Offices (6 Technologies + Non-Tech)
+            </h3>
+            <Link
+              href="/departments"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#153B6B] hover:text-[#1D4ED8]"
+            >
+              Explore all departments
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {ALL_DEPARTMENTS.map((dept) => {
+              const live = liveByCode.get(dept.code.toLowerCase());
+              const headName = live?.head?.user?.name;
+
+              return (
+                <li
+                  key={dept.slug}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:border-blue-200 hover:shadow-sm"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-[#153B6B]">
+                        <Building2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                        {dept.isDiplomaTechnology ? `Code ${dept.code}` : "Foundation Dept."}
+                      </span>
+                      {dept.isDiplomaTechnology && (
+                        <span className="text-xs font-semibold tabular-nums text-emerald-700">
+                          {dept.morningSeats} M + {dept.daySeats} D
+                        </span>
+                      )}
+                    </div>
+
+                    <h4 className="mt-2.5 text-base font-bold text-[#0B1F3A]">
+                      {dept.name}
+                    </h4>
+
+                    <p className="mt-1 text-xs text-slate-600">
+                      {headName
+                        ? `Head of Department: ${headName}`
+                        : "Office of the Chief Instructor (1st & 2nd Shift)"}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                    <span className="tabular-nums text-slate-500">
+                      {INSTITUTE_INFO.contact.primaryPhone}
+                    </span>
+                    <Link
+                      href={`/departments/${dept.slug}`}
+                      className="inline-flex items-center gap-1 font-semibold text-[#153B6B] hover:text-[#1D4ED8]"
+                    >
+                      Profile
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
-  )
+  );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LockKeyholeIcon, MailIcon, PhoneCallIcon } from "lucide-react";
+import { Building2, LockKeyhole, Mail, Phone, LayoutDashboard } from "lucide-react";
+import { INSTITUTE_INFO } from "@/data/instituteInfo";
 
 interface UtilityBarProps {
   user?: {
@@ -13,60 +14,68 @@ interface UtilityBarProps {
 export default function UtilityBar({
   user,
   hasAuthCookie = false,
-  defaultDashboard = "/dashboard",
+  defaultDashboard = "/login",
 }: UtilityBarProps) {
+  const isAuthenticated = Boolean(hasAuthCookie && user?.name);
+
   return (
-    <div className="w-full bg-blue-900 text-white">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2 text-[13px] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        {/* Left */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-          <Link
-            href="tel:+8801700000000"
-            className="inline-flex items-center gap-2 transition-colors hover:text-blue-200"
+    <div className="w-full border-b border-emerald-500/20 bg-gradient-to-r from-[#0B1F3A] via-[#102C52] to-[#0D3338] text-slate-100">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-2 text-xs sm:px-6">
+        {/* Left: Official Contact & BTEB Code */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <a
+            href={`tel:${INSTITUTE_INFO.contact.primaryPhone}`}
+            className="inline-flex items-center gap-1.5 tabular-nums text-blue-100/90 transition-colors hover:text-white"
           >
-            <PhoneCallIcon className="h-4 w-4 shrink-0" />
+            <Phone className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+            <span>{INSTITUTE_INFO.contact.primaryPhone}</span>
+          </a>
 
+          <a
+            href={`mailto:${INSTITUTE_INFO.contact.email}`}
+            className="inline-flex items-center gap-1.5 text-blue-100/90 transition-colors hover:text-white"
+          >
+            <Mail className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+            <span>{INSTITUTE_INFO.contact.email}</span>
+          </a>
+
+          <span className="hidden items-center gap-1.5 border-l border-white/15 pl-4 text-blue-100/90 sm:inline-flex">
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
             <span>
-              <span className="text-blue-200">Emergency Helpline:</span>{" "}
-              +880 1700-000 000
+              BTEB Code:{" "}
+              <strong className="font-semibold tabular-nums text-amber-200">
+                {INSTITUTE_INFO.instituteCode}
+              </strong>
             </span>
-          </Link>
-
-          <Link
-            href="mailto:info@fpi.edu.bd"
-            className="inline-flex items-center gap-2 transition-colors hover:text-blue-200"
-          >
-            <MailIcon className="h-4 w-4 shrink-0" />
-            <span>info@fpi.edu.bd</span>
-          </Link>
+          </span>
         </div>
 
-        {/* Right */}
-        {hasAuthCookie && user ? (
-          <div className="flex justify-between items-center gap-3">
-            <span className=" text-sm text-blue-100">
-              Welcome,{" "}
-              <span className="font-semibold text-white">
-                {user.name}
+        {/* Right: Dynamic Portal Auth CTA */}
+        <div className="flex items-center gap-3">
+          {isAuthenticated && user ? (
+            <>
+              <span className="hidden text-blue-100/80 md:inline">
+                Signed in as{" "}
+                <span className="font-semibold text-white">{user.name}</span>
               </span>
-            </span>
-
+              <Link
+                href={defaultDashboard}
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-100 transition-colors hover:bg-emerald-500/25 hover:text-white"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                Dashboard
+              </Link>
+            </>
+          ) : (
             <Link
-              href={defaultDashboard}
-              className="inline-flex items-center justify-center rounded-md bg-white px-3.5 py-1.5 text-[13px] font-semibold text-blue-900 transition-colors hover:bg-blue-100"
+              href="/login"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:border-amber-300/50 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
-              Dashboard
+              <LockKeyhole className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+              ERP Portal Login
             </Link>
-          </div>
-        ) : (
-          <Link
-            href="/login"
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-white px-3.5 py-1.5 text-[13px] font-semibold text-blue-900 transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-900"
-          >
-            <LockKeyholeIcon className="h-4 w-4" />
-            Smart Student / Teacher ERP Login
-          </Link>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

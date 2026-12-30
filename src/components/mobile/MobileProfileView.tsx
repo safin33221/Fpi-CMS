@@ -165,7 +165,7 @@ export default function MobileProfileView({ user }: Props) {
         <SectionHeader title="Preferences & Security" />
         <div className="space-y-2">
           <MobileListTile
-            href="/notices"
+            href="/campus-notices"
             showChevron
             leading={
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-[#3730A3]">

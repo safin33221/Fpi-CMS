@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { X } from "lucide-react";
+import SiteLogo from "@/components/shared/SiteLogo";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -68,9 +69,7 @@ export function MobileInstallBanner() {
   return (
     <div className="fixed left-3 right-3 bottom-[calc(72px+env(safe-area-inset-bottom,0px))] z-40">
       <div className="flex items-center gap-3 rounded-2xl bg-slate-900 text-white p-3 shadow-lg border border-slate-800">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3730A3] text-white">
-          <Download className="h-5 w-5" />
-        </div>
+        <SiteLogo size={40} className="ring-1 ring-white/20" />
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold leading-tight">
             Install FPI Campus App

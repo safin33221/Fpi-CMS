@@ -269,14 +269,16 @@ export default function ManagementTable<T>({
                                                 onClick={(e) => e.stopPropagation()}
                                             >
                                                 <DropdownMenu>
-                                                    <DropdownMenuTrigger>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon-sm"
-                                                            aria-label="Row actions"
-                                                        >
-                                                            <MoreHorizontal className="h-4 w-4" />
-                                                        </Button>
+                                                    <DropdownMenuTrigger
+                                                        render={
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon-sm"
+                                                                aria-label="Row actions"
+                                                            />
+                                                        }
+                                                    >
+                                                        <MoreHorizontal className="h-4 w-4" />
                                                     </DropdownMenuTrigger>
 
                                                     <DropdownMenuContent

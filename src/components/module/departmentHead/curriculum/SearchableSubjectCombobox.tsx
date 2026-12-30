@@ -55,20 +55,22 @@ export default function SearchableSubjectCombobox({
             open={open}
             onOpenChange={setOpen}
         >
-            <PopoverTrigger >
-                <Button
-                    type="button"
-                    variant="outline"
-                    role="combobox"
-                    disabled={disabled}
-                    className="w-full justify-between"
-                >
-                    {selected
-                        ? `${selected.code} - ${selected.name}`
-                        : "Select Subject"}
+            <PopoverTrigger
+                render={
+                    <Button
+                        type="button"
+                        variant="outline"
+                        role="combobox"
+                        disabled={disabled}
+                        className="w-full justify-between"
+                    />
+                }
+            >
+                {selected
+                    ? `${selected.code} - ${selected.name}`
+                    : "Select Subject"}
 
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                </Button>
+                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </PopoverTrigger>
 
             <PopoverContent className="w-[420px] p-0">

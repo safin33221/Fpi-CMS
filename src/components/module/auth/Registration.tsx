@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { SetPasswordForm } from '@/components/module/auth/SetPasswordForm';
 import { VerifyStudentForm } from '@/components/module/auth/VerifyStudentForm';
 import { cn } from '@/lib/utils';
+import SiteLogo from '@/components/shared/SiteLogo';
 import type { StudentInfo } from '@/types/registration';
 import Link from 'next/link';
 
@@ -114,9 +115,12 @@ export default function Registration() {
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
       <section className="mx-auto grid min-h-[calc(100vh-5rem)] w-full max-w-7xl items-center gap-8 lg:grid-cols-[0.85fr_1.15fr]">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            FPI CMS Registration
-          </p>
+          <Link href="/" className="mb-4 inline-flex items-center gap-2.5">
+            <SiteLogo size={40} priority />
+            <span className="text-sm font-semibold uppercase tracking-wide text-primary">
+              FPI CMS Registration
+            </span>
+          </Link>
           <h1 className="mt-3 text-3xl font-bold text-slate-950 sm:text-4xl">
             Start with a verified student account.
           </h1>

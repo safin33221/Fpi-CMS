@@ -1,5 +1,6 @@
 import LoginForm from "@/components/module/auth/LoginForm";
-import { Check, GraduationCap } from "lucide-react";
+import SiteLogo from "@/components/shared/SiteLogo";
+import { Check } from "lucide-react";
 import Link from "next/link";
 
 const highlights = [
@@ -14,14 +15,12 @@ export default function Page() {
       {/* ================= Left Brand Panel (Desktop) ================= */}
       <aside className="hidden flex-col justify-between border-r border-slate-200/80 bg-linear-to-b from-slate-50 via-slate-50 to-indigo-50/50 p-10 lg:flex lg:w-[44%] xl:p-14">
         {/* Top Brand */}
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-            <GraduationCap className="h-4 w-4" />
-          </div>
+        <Link href="/" className="flex items-center gap-2.5 w-fit">
+          <SiteLogo size={36} priority />
           <span className="text-sm font-semibold tracking-tight text-slate-900">
             FPI CMS
           </span>
-        </div>
+        </Link>
 
         {/* Center Message */}
         <div className="max-w-sm">
@@ -61,14 +60,12 @@ export default function Page() {
       <main className="flex flex-1 flex-col items-center justify-center overflow-hidden bg-white px-6 py-6">
         <div className="w-full max-w-[360px]">
           {/* Mobile Brand */}
-          <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <GraduationCap className="h-4 w-4" />
-            </div>
+          <Link href="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
+            <SiteLogo size={36} priority />
             <span className="text-sm font-semibold tracking-tight text-slate-900">
               FPI CMS
             </span>
-          </div>
+          </Link>
 
           <div className="mb-6">
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">

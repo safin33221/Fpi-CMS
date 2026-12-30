@@ -21,6 +21,7 @@ import {
 import { IUser } from "@/types/user";
 import { UserRole } from "@/types/enum";
 import { cn } from "@/lib/utils";
+import SiteLogo from "@/components/shared/SiteLogo";
 import { MobileInstallBanner } from "./MobileInstallBanner";
 
 interface MobileAppShellProps {
@@ -118,7 +119,7 @@ function getScreenTitle(pathname: string, role: UserRole): string {
   if (pathname.startsWith("/student/dashboard/subjects")) return "My Subjects";
   if (pathname.startsWith("/student/dashboard/results")) return "Academics";
   if (pathname.startsWith("/student/dashboard/fees")) return "Fees & Receipts";
-  if (pathname.startsWith("/notices")) return "Notices";
+  if (pathname.startsWith("/campus-notices")) return "Notices";
   if (pathname.startsWith("/profile")) {
     return role === UserRole.STUDENT ? "Student ID & Profile" : "Teacher Profile";
   }
@@ -164,22 +165,25 @@ export function MobileAppShell({ user, children }: MobileAppShellProps) {
       {/* Mobile-Only Sticky 56px Top App Bar */}
       <header className="lg:hidden sticky top-0 z-30 pt-safe bg-white/95 backdrop-blur-md border-b border-[#E5E7EB]">
         <div className="flex h-14 items-center justify-between px-4">
-          <div className="min-w-0">
-            <h1 className="text-[18px] font-semibold tracking-tight text-slate-900 truncate leading-tight">
-              {title}
-            </h1>
-            <p className="text-[11px] font-medium text-slate-500 truncate">
-              Feni Polytechnic · {isTeacher ? "Faculty" : "Student"}
-            </p>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <SiteLogo size={32} priority />
+            <div className="min-w-0">
+              <h1 className="text-[18px] font-semibold tracking-tight text-slate-900 truncate leading-tight">
+                {title}
+              </h1>
+              <p className="text-[11px] font-medium text-slate-500 truncate">
+                Feni Polytechnic · {isTeacher ? "Faculty" : "Student"}
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <Link
-              href="/notices"
+              href="/campus-notices"
               aria-label="Campus Notices"
               className={cn(
                 "pressable touch-target flex items-center justify-center rounded-full transition-colors",
-                pathname.startsWith("/notices")
+                pathname.startsWith("/campus-notices")
                   ? "bg-indigo-50 text-[#3730A3]"
                   : "text-slate-600 hover:bg-slate-100"
               )}

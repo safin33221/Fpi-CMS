@@ -47,6 +47,7 @@ import { cn } from "@/lib/utils";
 import { NavSection } from "@/types/nav-menu";
 import { IUser } from "@/types/user";
 import LogoutButton from "@/components/shared/logoutButton";
+import SiteLogo from "@/components/shared/SiteLogo";
 
 interface Props {
     userInfo: IUser;
@@ -214,9 +215,7 @@ export default function DashboardSidebarContent({
                         href={dashboardHome}
                         className="flex items-center gap-2.5 min-w-0"
                     >
-                        <div className="h-7 w-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-semibold text-xs shrink-0">
-                            FP
-                        </div>
+                        <SiteLogo size={32} priority />
                         <div className="min-w-0">
                             <p className="text-[13px] font-semibold tracking-tight text-foreground truncate leading-tight">
                                 Feni Polytechnic

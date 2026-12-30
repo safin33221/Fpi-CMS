@@ -36,7 +36,7 @@ export const getTopNavItems = (
                 },
                 {
                     title: "Notices",
-                    href: "/notices",
+                    href: "/campus-notices",
                     icon: "Bell",
                     roles: ALL_ROLES,
                 },

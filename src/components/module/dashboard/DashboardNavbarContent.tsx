@@ -204,7 +204,7 @@ export default function DashboardNavbarContent({
 
                     {/* Notifications */}
                     <Link
-                        href="/notices"
+                        href="/campus-notices"
                         aria-label="Notices and notifications"
                         className="relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-colors"
                     >
