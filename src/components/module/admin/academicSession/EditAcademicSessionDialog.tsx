@@ -59,12 +59,12 @@ export default function EditAcademicSessionDialog({
         setError(null);
 
         if (!name.trim()) {
-            setError("শিক্ষাবর্ষের নাম প্রদান করুন");
+            setError("Please enter an academic session name");
             return;
         }
 
         if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
-            setError("সমাপ্তির তারিখ অবশ্যই শুরুর তারিখের পরবর্তী হতে হবে");
+            setError("End date must be after the start date");
             return;
         }
 
@@ -99,10 +99,10 @@ export default function EditAcademicSessionDialog({
                         </div>
                         <div>
                             <DialogTitle className="text-xl font-bold">
-                                শিক্ষাবর্ষ সম্পাদনা (Edit Academic Session)
+                                Edit Academic Session
                             </DialogTitle>
                             <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                                শিক্ষাবর্ষের নাম, মেয়াদ বা সক্রিয়তার স্ট্যাটাস পরিবর্তন করুন।
+                                Update the session name, duration, or active status.
                             </DialogDescription>
                         </div>
                     </div>
@@ -117,7 +117,7 @@ export default function EditAcademicSessionDialog({
 
                     <div className="space-y-1.5">
                         <Label htmlFor="edit-session-name" className="text-xs font-semibold">
-                            শিক্ষাবর্ষের নাম (Session Name)
+                            Session Name
                         </Label>
                         <Input
                             id="edit-session-name"
@@ -131,7 +131,7 @@ export default function EditAcademicSessionDialog({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                             <Label htmlFor="edit-start-date" className="text-xs font-semibold">
-                                শুরুর তারিখ (Start Date)
+                                Start Date
                             </Label>
                             <Input
                                 id="edit-start-date"
@@ -144,7 +144,7 @@ export default function EditAcademicSessionDialog({
                         </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="edit-end-date" className="text-xs font-semibold">
-                                সমাপ্তির তারিখ (End Date)
+                                End Date
                             </Label>
                             <Input
                                 id="edit-end-date"
@@ -170,9 +170,9 @@ export default function EditAcademicSessionDialog({
                                 htmlFor="edit-is-current"
                                 className="text-xs cursor-pointer select-none font-medium text-foreground"
                             >
-                                <span className="font-semibold block">চলমান শিক্ষাবর্ষ (Current Session)</span>
+                                <span className="font-semibold block">Current Session</span>
                                 <span className="text-muted-foreground text-[11px]">
-                                    এই শিক্ষাবর্ষটিকে পুরো ক্যাম্পাসের চলমান প্রধান শিক্ষাবর্ষ হিসেবে গণ্য করা হবে।
+                                    Designates this session as the primary latest admission batch on campus.
                                 </span>
                             </Label>
                         </div>
@@ -189,9 +189,9 @@ export default function EditAcademicSessionDialog({
                                 htmlFor="edit-is-active"
                                 className="text-xs cursor-pointer select-none font-medium text-foreground"
                             >
-                                <span className="font-semibold block">সক্রিয় স্ট্যাটাস (Active Status)</span>
+                                <span className="font-semibold block">Active Status</span>
                                 <span className="text-muted-foreground text-[11px]">
-                                    নিষ্ক্রিয় থাকলে এই সেশনের অধীনে নতুন ক্লাস রুটিন বা সাবজেক্ট অ্যাসাইন করা যাবে না।
+                                    When inactive, new class routines or subject assignments cannot be created for this session.
                                 </span>
                             </Label>
                         </div>
@@ -204,11 +204,11 @@ export default function EditAcademicSessionDialog({
                             onClick={() => onOpenChange(false)}
                             disabled={isPending}
                         >
-                            বাতিল (Cancel)
+                            Cancel
                         </Button>
                         <Button type="submit" disabled={isPending} className="gap-2">
                             {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                            আপডেট করুন (Save Changes)
+                            Save Changes
                         </Button>
                     </DialogFooter>
                 </form>

@@ -114,12 +114,12 @@ export default function AcademicSessionManagement({ sessions }: Props) {
         const currentYear = new Date().getFullYear();
         const diff = currentYear - startYear;
 
-        if (diff === 0) return "১ম ও ২য় পর্ব (১ম বর্ষ)";
-        if (diff === 1) return "৩য় ও ৪র্থ পর্ব (২য় বর্ষ)";
-        if (diff === 2) return "৫ম ও ৬ষ্ঠ পর্ব (৩য় বর্ষ)";
-        if (diff === 3) return "৭ম ও ৮ম পর্ব (৪র্থ বর্ষ)";
-        if (diff > 3) return "উত্তীর্ণ / পাসড আউট ব্যাচ";
-        return "ভবিষ্যৎ শিক্ষাবর্ষ";
+        if (diff === 0) return "1st & 2nd Semester (Year 1)";
+        if (diff === 1) return "3rd & 4th Semester (Year 2)";
+        if (diff === 2) return "5th & 6th Semester (Year 3)";
+        if (diff === 3) return "7th & 8th Semester (Year 4)";
+        if (diff > 3) return "Graduated / Passed Out Batch";
+        return "Upcoming Academic Session";
     };
 
     return (
@@ -129,10 +129,10 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                 <div>
                     <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground flex items-center gap-2.5">
                         <CalendarRange className="h-6 w-6 text-primary" />
-                        শিক্ষাবর্ষ ও রানিং ব্যাচসমূহ (Academic Sessions)
+                        Academic Sessions &amp; Running Batches
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">
-                        পলিটেকনিকের ১ম থেকে ৮ম পর্ব পর্যন্ত একই সাথে চলমান সকল শিক্ষাবর্ষ পরিচালনা করুন।
+                        Manage all concurrent polytechnic academic sessions from 1st to 8th semester.
                     </p>
                 </div>
                 <Button
@@ -140,7 +140,7 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                     className="gap-2 shadow-xs shrink-0"
                 >
                     <Plus className="h-4 w-4" />
-                    শিক্ষাবর্ষ যুক্ত করুন (Add Session)
+                    Add Session
                 </Button>
             </div>
 
@@ -149,10 +149,10 @@ export default function AcademicSessionManagement({ sessions }: Props) {
               
                 <div className="text-xs space-y-1">
                     <p className="font-bold text-foreground">
-                        পলিটেকনিক মাল্টি-সেশন স্ট্রাকচার (BTEB Multi-Session):
+                        BTEB Multi-Session Structure:
                     </p>
                     <p className="text-muted-foreground leading-relaxed">
-                        ক্যাম্পাসে যেকোনো সময়ে একসাথে ৪টি আলাদা সেশন ক্লাস করে থাকে (১ম/২য় পর্ব, ৩য়/৪র্থ পর্ব, ৫ম/৬ষ্ঠ পর্ব এবং ৭ম/৮ম পর্ব)। প্রতিটি ব্যাচকে <strong>&quot;চলমান (Running)&quot;</strong> রাখা হয়েছে যাতে সব ব্যাচের ক্লাস রুটিন ও হাজিরা যুগপৎভাবে সক্রিয় থাকে।
+                        At any given time, 4 separate batches attend classes concurrently on campus (1st/2nd, 3rd/4th, 5th/6th, and 7th/8th semesters). Keep each active batch marked as <strong>&quot;Running&quot;</strong> so class routines and attendance remain active simultaneously.
                     </p>
                 </div>
             </div>
@@ -162,43 +162,43 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                 <div className="rounded-xl border bg-emerald-500/10 border-emerald-500/20 p-4 shadow-2xs">
                     <div className="flex items-center justify-between">
                         <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
-                            একসাথে চলমান সেশন
+                            Active Running Sessions
                         </p>
                         <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-2">
-                        {runningSessions.length} টি ব্যাচ
+                        {runningSessions.length} {runningSessions.length === 1 ? "Batch" : "Batches"}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                        বর্তমানে ক্যাম্পাসে ক্লাস ও রুটিনে সক্রিয়
+                        Currently active in campus classes &amp; routines
                     </p>
                 </div>
 
                 <div className="rounded-xl border bg-card p-4 shadow-2xs">
                     <div className="flex items-center justify-between">
                         <p className="text-xs font-semibold text-primary uppercase tracking-wider">
-                            সর্বশেষ নবাগত সেশন
+                            Latest Admission Session
                         </p>
                         <Star className="h-4 w-4 text-primary fill-primary/30" />
                     </div>
                     <p className="text-2xl font-bold text-primary mt-2">
-                        {latestAdmissionSession ? latestAdmissionSession.name : "নির্ধারিত নেই"}
+                        {latestAdmissionSession ? latestAdmissionSession.name : "Not Set"}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                        সর্বশেষ ভর্তি হওয়া ১ম সেমিস্টার ব্যাচ
+                        Most recently admitted 1st semester batch
                     </p>
                 </div>
 
                 <div className="rounded-xl border bg-card p-4 shadow-2xs">
                     <div className="flex items-center justify-between">
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            মোট সংরক্ষিত শিক্ষাবর্ষ
+                            Total Recorded Sessions
                         </p>
                         <Layers className="h-4 w-4 text-muted-foreground" />
                     </div>
-                    <p className="text-2xl font-bold mt-2">{sessions.length} টি</p>
+                    <p className="text-2xl font-bold mt-2">{sessions.length}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                        অতীত ও বর্তমান সকল ব্যাচের ডাটাবেজ রেকর্ড
+                        All past and current batch records in database
                     </p>
                 </div>
             </div>
@@ -210,7 +210,7 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                     <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="শিক্ষাবর্ষ খুঁজুন (e.g. 2024)..."
+                        placeholder="Search session (e.g. 2024)..."
                         className="pl-9 h-9 text-xs bg-background"
                     />
                 </div>
@@ -218,9 +218,9 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                     {(
                         [
-                            { key: "ALL", label: "সকল সেশন" },
-                            { key: "RUNNING", label: "চলমান ব্যাচসমূহ (Running)" },
-                            { key: "COMPLETED", label: "উত্তীর্ণ / পাসড আউট" },
+                            { key: "ALL", label: "All Sessions" },
+                            { key: "RUNNING", label: "Running Batches" },
+                            { key: "COMPLETED", label: "Graduated / Archived" },
                         ] as const
                     ).map((f) => (
                         <button
@@ -245,11 +245,11 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                     <table className="w-full text-left text-sm">
                         <thead className="bg-muted/50 border-b text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             <tr>
-                                <th className="px-5 py-3.5">শিক্ষাবর্ষ (Session Name)</th>
-                                <th className="px-5 py-3.5">আনুমানিক পর্ব / বর্ষ (Semester Range)</th>
-                                <th className="px-5 py-3.5 text-center">ক্যাম্পাস স্ট্যাটাস (Status)</th>
-                                <th className="px-5 py-3.5 text-center">রুটিন ও সেকশন</th>
-                                <th className="px-5 py-3.5 text-right">পদক্ষেপ (Actions)</th>
+                                <th className="px-5 py-3.5">Session Name</th>
+                                <th className="px-5 py-3.5">Estimated Semester / Year</th>
+                                <th className="px-5 py-3.5 text-center">Campus Status</th>
+                                <th className="px-5 py-3.5 text-center">Routines &amp; Sections</th>
+                                <th className="px-5 py-3.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border/60">
@@ -261,10 +261,10 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                                     >
                                         <CalendarRange className="h-10 w-10 mx-auto text-muted-foreground/40 mb-2" />
                                         <p className="font-semibold text-foreground">
-                                            কোনো শিক্ষাবর্ষ পাওয়া যায়নি
+                                            No academic sessions found
                                         </p>
                                         <p className="text-xs text-muted-foreground mt-0.5">
-                                            উপরে &quot;শিক্ষাবর্ষ যুক্ত করুন&quot; বাটনে চাপ দিয়ে সেশন তৈরি করুন।
+                                            Click &quot;Add Session&quot; above to create a new academic session.
                                         </p>
                                     </td>
                                 </tr>
@@ -299,12 +299,12 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                                                                 className="bg-primary/10 text-primary border-primary/20 text-[10px] font-semibold gap-1"
                                                             >
                                                                 <Star className="h-2.5 w-2.5 fill-primary" />
-                                                                নবাগত ভর্তি ব্যাচ
+                                                                Latest Admission
                                                             </Badge>
                                                         )}
                                                     </div>
                                                     <p className="text-[11px] text-muted-foreground mt-0.5">
-                                                        আইডি: {s.id.slice(0, 8)}...
+                                                        ID: {s.id.slice(0, 8)}...
                                                     </p>
                                                 </div>
                                             </div>
@@ -330,14 +330,14 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                                                 }`}
                                             >
                                                 <Power className="h-3 w-3" />
-                                                {s.isActive ? "চলমান (Running)" : "নিষ্ক্রিয় (Archived)"}
+                                                {s.isActive ? "Running" : "Archived"}
                                             </button>
                                         </td>
 
                                         {/* Routine & Section Count */}
                                         <td className="px-5 py-4 text-center">
                                             <span className="text-xs text-muted-foreground">
-                                                {s._count?.routines ?? 0} রুটিন · {s._count?.sections ?? 0} সেকশন
+                                                {s._count?.routines ?? 0} routines · {s._count?.sections ?? 0} sections
                                             </span>
                                         </td>
 
@@ -351,10 +351,10 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                                                         onClick={() => handleSetLatestAdmission(s)}
                                                         disabled={isActionPending}
                                                         className="text-[11px] h-7 px-2 text-muted-foreground hover:text-foreground"
-                                                        title="১ম পর্বের প্রধান ভর্তি সেশন হিসেবে চিহ্নিত করুন"
+                                                        title="Mark as the primary 1st semester admission session"
                                                     >
                                                         <Star className="h-3 w-3 mr-1" />
-                                                        নবাগত সেশন
+                                                        Set Latest
                                                     </Button>
                                                 )}
 
@@ -406,23 +406,23 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle className="text-lg font-bold">
-                            শিক্ষাবর্ষ মুছতে চান? (Delete Session)
+                            Delete Academic Session?
                         </AlertDialogTitle>
                         <AlertDialogDescription className="text-sm">
-                            আপনি কি নিশ্চিত যে আপনি{" "}
+                            Are you sure you want to delete{" "}
                             <span className="font-semibold text-foreground">
                                 &quot;Session {sessionToDelete?.name}&quot;
-                            </span>{" "}
-                            মুছতে চান?
+                            </span>
+                            ?
                             <br />
                             <span className="text-xs text-muted-foreground mt-2 block">
-                                দ্রষ্টব্য: যদি এই সেশনের অধীনে কোনো ক্লাস রুটিন বা সেকশন সক্রিয় থাকে, তবে ডাটার সুরক্ষার জন্য এটি ডিলিট না হয়ে স্বয়ংক্রিয়ভাবে নিষ্ক্রিয় (Deactivated) হয়ে যাবে।
+                                Note: If any class routines or sections are linked to this session, it will be automatically deactivated instead of permanently deleted to preserve academic records.
                             </span>
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel disabled={isActionPending}>
-                            বাতিল (Cancel)
+                            Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleDelete}
@@ -432,7 +432,7 @@ export default function AcademicSessionManagement({ sessions }: Props) {
                             {isActionPending ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
-                                "হ্যাঁ, মুছে ফেলুন"
+                                "Yes, Delete"
                             )}
                         </AlertDialogAction>
                     </AlertDialogFooter>

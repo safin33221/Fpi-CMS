@@ -162,12 +162,6 @@ export function NoticeBoard() {
                             {notice.title}
                           </Link>
                         </h3>
-
-                        {notice.titleBn && (
-                          <p className="mt-1 text-[13.5px] leading-relaxed text-[#4B5563]">
-                            {notice.titleBn}
-                          </p>
-                        )}
                       </div>
 
                       {/* Right PDF / Portal Action with Subtle Nudge */}

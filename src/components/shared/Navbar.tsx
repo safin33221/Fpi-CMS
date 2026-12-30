@@ -90,7 +90,7 @@ export default function Navbar() {
               {INSTITUTE_INFO.name}
             </p>
             <p className="hidden truncate text-xs text-[#6B7280] sm:block">
-              {INSTITUTE_INFO.nameBn} •{" "}
+              Government Technical Institute •{" "}
               <span className="font-medium tabular-nums text-[#0B5D3B]">
                 Code {INSTITUTE_INFO.instituteCode}
               </span>

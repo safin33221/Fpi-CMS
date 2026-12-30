@@ -53,12 +53,12 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
         setErrorMessage(null);
 
         if (!buildingName.trim()) {
-            setErrorMessage("ভবনের নাম প্রদান করুন");
+            setErrorMessage("Building Name is required");
             return;
         }
 
         if (!roomCode.trim()) {
-            setErrorMessage("রুম কোড বা নম্বর প্রদান করুন");
+            setErrorMessage("Room Code is required");
             return;
         }
 
@@ -74,7 +74,7 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
                 setErrorMessage(res.message);
                 toast.error(res.message);
             } else {
-                toast.success("রুম তথ্য সফলভাবে আপডেট হয়েছে!");
+                toast.success("Room details updated successfully!");
                 onOpenChange(false);
             }
         });
@@ -89,14 +89,14 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
                             <DoorOpen className="h-5 w-5" />
                         </div>
                         <div>
-                            <span>রুম ও ল্যাব এডিট করুন</span>
+                            <span>Edit Room / Lab</span>
                             <span className="block text-xs font-normal text-muted-foreground mt-0.5">
                                 Edit Classroom or Laboratory Information
                             </span>
                         </div>
                     </DialogTitle>
                     <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-2">
-                        রুম নম্বর, ভবন ও আসন সংখ্যা আপডেট করুন।
+                        Update the room code, building name, and seating capacity.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -104,7 +104,7 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
                     <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive my-1">
                         <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
                         <div>
-                            <p className="font-bold text-sm">ত্রুটি</p>
+                            <p className="font-bold text-sm">Error</p>
                             <p className="mt-1 text-xs leading-relaxed">{errorMessage}</p>
                         </div>
                     </div>
@@ -114,7 +114,7 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="editRoomCode" className="font-semibold text-xs text-slate-700 dark:text-slate-300">
-                                রুম কোড / নম্বর *
+                                Room Code / Number *
                             </Label>
                             <Input
                                 id="editRoomCode"
@@ -126,7 +126,7 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
 
                         <div className="space-y-2">
                             <Label htmlFor="editCapacity" className="font-semibold text-xs text-slate-700 dark:text-slate-300">
-                                আসন ধারণক্ষমতা (Seats)
+                                Seating Capacity (Seats)
                             </Label>
                             <Input
                                 id="editCapacity"
@@ -140,7 +140,7 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
 
                     <div className="space-y-2">
                         <Label htmlFor="editBuildingName" className="font-semibold text-xs text-slate-700 dark:text-slate-300">
-                            ভবনের নাম *
+                            Building Name *
                         </Label>
                         <Input
                             id="editBuildingName"
@@ -157,7 +157,7 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
                             onCheckedChange={(checked) => setIsActive(Boolean(checked))}
                         />
                         <Label htmlFor="isActive" className="text-sm font-medium cursor-pointer">
-                            রুমটি ক্লাসের জন্য সক্রিয় (Active for Scheduling)
+                            Active for Scheduling
                         </Label>
                     </div>
                 </div>
@@ -170,7 +170,7 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
                         disabled={isPending}
                         className="w-full sm:w-auto h-10 px-5"
                     >
-                        বাতিল
+                        Cancel
                     </Button>
                     <Button
                         type="button"
@@ -179,7 +179,7 @@ export default function EditRoomDialog({ room, open, onOpenChange }: Props) {
                         className="w-full sm:w-auto h-10 px-6 font-semibold"
                     >
                         {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        আপডেট সংরক্ষণ করুন
+                        Save Changes
                     </Button>
                 </DialogFooter>
             </DialogContent>

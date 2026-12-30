@@ -40,7 +40,6 @@ export function NoticesClient({ initialCategory }: NoticesClientProps) {
       if (!q) return true;
       return (
         notice.title.toLowerCase().includes(q) ||
-        (notice.titleBn?.toLowerCase().includes(q) ?? false) ||
         notice.summary.toLowerCase().includes(q) ||
         notice.referenceNo.toLowerCase().includes(q)
       );
@@ -178,12 +177,6 @@ export function NoticesClient({ initialCategory }: NoticesClientProps) {
                     <h2 className="mt-2.5 text-base font-bold leading-snug text-[#111827] transition-colors duration-200 editorial-ease group-hover:text-[#0B5D3B] sm:text-lg">
                       {notice.title}
                     </h2>
-
-                    {notice.titleBn && (
-                      <p className="mt-1 text-sm font-medium text-[#374151]">
-                        {notice.titleBn}
-                      </p>
-                    )}
 
                     <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
                       {notice.summary}

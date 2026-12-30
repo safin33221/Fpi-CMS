@@ -91,7 +91,7 @@ export function PrincipalMessage() {
 
             <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-[#374151]">
               <p>
-                {INSTITUTE_INFO.name} ({INSTITUTE_INFO.nameBn}) serves as a flagship government
+                {INSTITUTE_INFO.name} serves as a flagship government
                 polytechnic institution in Feni under the {INSTITUTE_INFO.ministry} and{" "}
                 {INSTITUTE_INFO.affiliation}. With an annual intake of{" "}
                 <span className="font-semibold tabular-nums text-[#0B5D3B]">

@@ -49,7 +49,7 @@ export default function Hero() {
 
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="text-base font-medium text-[#374151] sm:text-lg">
-              {INSTITUTE_INFO.nameBn}
+              Established {INSTITUTE_INFO.heritage.foundedDate}
             </p>
             <span className="text-[#D1D5DB]" aria-hidden="true">
               /

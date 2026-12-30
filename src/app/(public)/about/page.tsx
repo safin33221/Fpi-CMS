@@ -120,8 +120,7 @@ export default async function AboutPage() {
               <span className="font-semibold text-[#111827]">
                 {INSTITUTE_INFO.heritage.foundedDate}
               </span>{" "}
-              as <em>{INSTITUTE_INFO.heritage.originalName}</em>, {INSTITUTE_INFO.name} (
-              {INSTITUTE_INFO.nameBn}) spans{" "}
+              as <em>{INSTITUTE_INFO.heritage.originalName}</em>, {INSTITUTE_INFO.name} spans{" "}
               <span className="font-semibold tabular-nums text-[#0B5D3B]">
                 {INSTITUTE_INFO.heritage.campusAreaAcres} acres (
                 {INSTITUTE_INFO.heritage.campusAreaSqm})

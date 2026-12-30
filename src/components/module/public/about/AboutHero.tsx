@@ -41,10 +41,6 @@ export default function AboutHero() {
             About {INSTITUTE_INFO.name}
           </h1>
 
-          <p className="mt-2.5 text-base font-medium text-[#374151]">
-            {INSTITUTE_INFO.nameBn}
-          </p>
-
           {/* Official Motto with Subtle 2px Solid #0B5D3B Left Bar */}
           <blockquote className="mt-5 border-l-2 border-[#0B5D3B] pl-4">
             <p className="font-serif text-base italic tracking-[-0.01em] text-[#111827] sm:text-lg">

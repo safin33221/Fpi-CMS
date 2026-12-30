@@ -56,7 +56,7 @@ export default function ContactPage() {
                 </dt>
                 <dd className="space-y-1 text-sm leading-relaxed text-[#374151]">
                   <p className="font-bold text-[#111827]">
-                    {INSTITUTE_INFO.name} ({INSTITUTE_INFO.nameBn})
+                    {INSTITUTE_INFO.name}
                   </p>
                   <p>{INSTITUTE_INFO.address.postal}</p>
                   <p className="text-[13.5px] text-[#6B7280]">

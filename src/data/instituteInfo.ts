@@ -33,7 +33,6 @@ export interface PublicNotice {
   year: string;
   isoDate: string;
   title: string;
-  titleBn?: string;
   category: "Academic" | "Exam" | "Admission" | "General";
   referenceNo: string;
   summary: string;
@@ -63,7 +62,6 @@ export interface HistoricalMilestone {
 
 export const INSTITUTE_INFO = {
   name: "Feni Polytechnic Institute",
-  nameBn: "ফেনী সরকারি পলিটেকনিক ইনস্টিটিউট",
   shortName: "FPI",
   instituteCode: "69015",
   affiliation: "Bangladesh Technical Education Board (BTEB), Dhaka",
@@ -497,8 +495,6 @@ export const OFFICIAL_NOTICES: PublicNotice[] = [
     isoDate: "2026-07-15",
     title:
       "Diploma-in-Engineering Admission Information (1st & 2nd Shift — 1,000 Annual Seats) under BTEB",
-    titleBn:
-      "ডিপ্লোমা-ইন-ইঞ্জিনিয়ারিং শিক্ষাক্রমে ১ম ও ২য় শিফটে ভর্তি সংক্রান্ত নির্দেশনা (বাকাশিবো)",
     category: "Admission",
     referenceNo: "FPI/69015/ADM",
     summary:
@@ -514,7 +510,6 @@ export const OFFICIAL_NOTICES: PublicNotice[] = [
     isoDate: "2026-07-10",
     title:
       "Semester Academic Calendar & Class Schedule for Morning (1st Shift) and Day (2nd Shift)",
-    titleBn: "১ম ও ২য় শিফটের একাডেমিক ক্যালেন্ডার ও ক্লাস রুটিন প্রকাশ",
     category: "Academic",
     referenceNo: "FPI/69015/ACA",
     summary:
@@ -530,7 +525,6 @@ export const OFFICIAL_NOTICES: PublicNotice[] = [
     isoDate: "2026-07-04",
     title:
       "BTEB Diploma-in-Engineering Board Final Examination Form Fill-up & Seat Plan Instructions",
-    titleBn: "বোর্ড সমাপনী পরীক্ষার ফরম পূরণ ও আসন বিন্যাস সংক্রান্ত বিজ্ঞপ্তি",
     category: "Exam",
     referenceNo: "FPI/69015/EXM",
     summary:

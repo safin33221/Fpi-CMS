@@ -39,11 +39,11 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
     const [isPending, startTransition] = useTransition();
 
     const presets = [
-        { label: `${currentYear + 1}-${currentYear + 2}`, note: "আগামী শিক্ষাবর্ষ" },
-        { label: `${currentYear}-${currentYear + 1}`, note: "১ম ও ২য় পর্ব (১ম বর্ষ)" },
-        { label: `${currentYear - 1}-${currentYear}`, note: "৩য় ও ৪র্থ পর্ব (২য় বর্ষ)" },
-        { label: `${currentYear - 2}-${currentYear - 1}`, note: "৫ম ও ৬ষ্ঠ পর্ব (৩য় বর্ষ)" },
-        { label: `${currentYear - 3}-${currentYear - 2}`, note: "৭ম ও ৮ম পর্ব (৪র্থ বর্ষ)" },
+        { label: `${currentYear + 1}-${currentYear + 2}`, note: "Upcoming Session" },
+        { label: `${currentYear}-${currentYear + 1}`, note: "1st & 2nd Sem (Year 1)" },
+        { label: `${currentYear - 1}-${currentYear}`, note: "3rd & 4th Sem (Year 2)" },
+        { label: `${currentYear - 2}-${currentYear - 1}`, note: "5th & 6th Sem (Year 3)" },
+        { label: `${currentYear - 3}-${currentYear - 2}`, note: "7th & 8th Sem (Year 4)" },
     ];
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -51,7 +51,7 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
         setError(null);
 
         if (!name.trim()) {
-            setError("শিক্ষাবর্ষের নাম প্রদান করুন (e.g. 2024-2025)");
+            setError("Please enter an academic session name (e.g. 2024-2025)");
             return;
         }
 
@@ -84,10 +84,10 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                         </div>
                         <div>
                             <DialogTitle className="text-xl font-bold">
-                                শিক্ষাবর্ষ যুক্ত করুন (Add Academic Session)
+                                Add Academic Session
                             </DialogTitle>
                             <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                                পলিটেকনিকে একই সাথে ৪টি ব্যাচ চলমান থাকে। শুধু সেশনের নাম দিয়ে দ্রুত শিক্ষাবর্ষ সক্রিয় করুন।
+                                Up to 4 batches run concurrently on campus. Enter the session name to activate a batch quickly.
                             </DialogDescription>
                         </div>
                     </div>
@@ -104,11 +104,9 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                     <div className="rounded-xl bg-muted/40 p-3.5 border border-border/50 space-y-2">
                         <div className="flex items-center justify-between">
                             <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                        
-                        
-                                পলিটেকনিক রানিং সেশন প্রিসেট (Quick Batches):
+                                Quick Session Presets:
                             </p>
-                            <span className="text-[10px] text-muted-foreground">১ ক্লিকে সিলেক্ট করুন</span>
+                            <span className="text-[10px] text-muted-foreground">Click to select</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {presets.map((p) => {
@@ -141,18 +139,18 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                     {/* Session Name Input */}
                     <div className="space-y-1.5">
                         <Label htmlFor="session-name" className="text-xs font-semibold text-foreground">
-                            শিক্ষাবর্ষের নাম (Session Name) <span className="text-destructive">*</span>
+                            Session Name <span className="text-destructive">*</span>
                         </Label>
                         <Input
                             id="session-name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="e.g. 2024-2025 বা 2023-2024"
+                            placeholder="e.g. 2024-2025 or 2023-2024"
                             className="h-10 text-sm font-semibold"
                             required
                         />
                         <p className="text-[11px] text-muted-foreground">
-                            💡 বিটিইবি (BTEB) ৪-বছর মেয়াদী ডিপ্লোমা শিক্ষাবর্ষের মেয়াদ (জুলাই — জুন) স্বয়ংক্রিয়ভাবে যুক্ত হবে। আলাদাভাবে তারিখ ইনপুট দেওয়ার প্রয়োজন নেই।
+                            BTEB 4-year Diploma session dates (July – June) are calculated automatically. You do not need to enter dates manually.
                         </p>
                     </div>
 
@@ -171,10 +169,10 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                                 className="text-xs cursor-pointer select-none text-foreground"
                             >
                                 <span className="font-bold text-emerald-800 dark:text-emerald-300 block">
-                                    চলমান শিক্ষাবর্ষ (Currently Running on Campus)
+                                    Currently Running on Campus
                                 </span>
                                 <span className="text-muted-foreground text-[11px]">
-                                    ক্যাম্পাসে একই সাথে ৪টি পর্ব/বর্ষের ক্লাস চলে। টিক দেওয়া থাকলে এই সেশনের শিক্ষার্থীরা নিয়মিত ক্লাস ও রুটিনে অন্তর্ভুক্ত থাকবে।
+                                    Multiple academic years run concurrently on campus. When checked, students in this session remain active in class routines and attendance.
                                 </span>
                             </Label>
                         </div>
@@ -191,9 +189,9 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                                 htmlFor="is-latest-admission"
                                 className="text-xs cursor-pointer select-none text-foreground"
                             >
-                                <span className="font-semibold block">সর্বশেষ নবাগত ভর্তি সেশন (Latest Admission Batch)</span>
+                                <span className="font-semibold block">Latest Admission Batch</span>
                                 <span className="text-muted-foreground text-[11px]">
-                                    সদ্য ভর্তি হওয়া ১ম সেমিস্টার শিক্ষার্থীদের প্রধান শিক্ষাবর্ষ নির্দেশ করতে টিক দিন।
+                                    Check this to designate this session as the primary intake for newly admitted 1st semester students.
                                 </span>
                             </Label>
                         </div>
@@ -206,7 +204,7 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                             onClick={() => setShowAdvancedDates(!showAdvancedDates)}
                             className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
                         >
-                            <span>ঐচ্ছিক: কাস্টম শুরুর ও সমাপ্তির তারিখ দিন (Advanced Custom Dates)</span>
+                            <span>Optional: Set Custom Start &amp; End Dates</span>
                             {showAdvancedDates ? (
                                 <ChevronUp className="h-4 w-4" />
                             ) : (
@@ -218,7 +216,7 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                             <div className="p-3 border-t bg-muted/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="space-y-1">
                                     <Label className="text-[11px] font-medium text-muted-foreground">
-                                        শুরুর তারিখ (Start Date)
+                                        Start Date
                                     </Label>
                                     <Input
                                         type="date"
@@ -229,7 +227,7 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                                 </div>
                                 <div className="space-y-1">
                                     <Label className="text-[11px] font-medium text-muted-foreground">
-                                        সমাপ্তির তারিখ (End Date)
+                                        End Date
                                     </Label>
                                     <Input
                                         type="date"
@@ -249,11 +247,11 @@ export default function AddAcademicSessionDialog({ open, onOpenChange }: Props) 
                             onClick={() => onOpenChange(false)}
                             disabled={isPending}
                         >
-                            বাতিল (Cancel)
+                            Cancel
                         </Button>
                         <Button type="submit" disabled={isPending} className="gap-2">
                             {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                            শিক্ষাবর্ষ যুক্ত করুন (Save Session)
+                            Save Session
                         </Button>
                     </DialogFooter>
                 </form>

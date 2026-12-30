@@ -46,20 +46,20 @@ export const formatRemainingTime = (milliseconds: number): string => {
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
 
-    // মিনিট ও সেকেন্ড সবসময় দেখাবে
+    // Always show minutes and seconds when >= 1 minute
     if (minutes > 0) {
         return `${minutes}min ${seconds}sec`;
     }
 
-    // ১ মিনিটের কম হলে শুধু সেকেন্ড
+    // Show seconds only when under 1 minute
     return `${seconds}sec`;
 };
 
 
-// lib/formatters.ts - এডভান্সড ভার্সন
+// lib/formatters.ts - Advanced duration helpers
 
 /**
- * Dynamic duration formatter - duration এর উপর ভিত্তি করে smart format
+ * Dynamic duration formatter - smart format based on duration
  * @param seconds - total seconds
  * @returns smart formatted string
  */
@@ -70,7 +70,7 @@ export const formatDurationSmart = (seconds: number): string => {
     const minutes = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
 
-    // 1 ঘন্টার বেশি হলে ঘন্টা+মিনিট
+    // Hours + minutes when >= 1 hour
     if (hours > 0) {
         if (minutes > 0) {
             return `${hours}h ${minutes}m`;
@@ -78,7 +78,7 @@ export const formatDurationSmart = (seconds: number): string => {
         return `${hours}h`;
     }
 
-    // 1 মিনিটের বেশি হলে মিনিট+সেকেন্ড
+    // Minutes + seconds when >= 1 minute
     if (minutes > 0) {
         if (secs > 0) {
             return `${minutes}m ${secs}s`;
@@ -86,7 +86,7 @@ export const formatDurationSmart = (seconds: number): string => {
         return `${minutes}m`;
     }
 
-    // 1 মিনিটের কম হলে শুধু সেকেন্ড
+    // Seconds only when under 1 minute
     return `${secs}s`;
 };
 
@@ -98,11 +98,11 @@ export const getDurationColor = (seconds: number): string => {
 
     const minutes = Math.floor(seconds / 60);
 
-    if (minutes >= 45) return "text-green-600"; // 45+ মিনিট - পুরো ক্লাস
-    if (minutes >= 30) return "text-emerald-600"; // 30-44 মিনিট - ভালো
-    if (minutes >= 15) return "text-yellow-600"; // 15-29 মিনিট - মাঝারি
-    if (minutes >= 5) return "text-orange-600"; // 5-14 মিনিট - কম
-    return "text-red-600"; // 5 মিনিটের কম - খুব কম
+    if (minutes >= 45) return "text-green-600"; // 45+ minutes - full class
+    if (minutes >= 30) return "text-emerald-600"; // 30-44 minutes - good
+    if (minutes >= 15) return "text-yellow-600"; // 15-29 minutes - moderate
+    if (minutes >= 5) return "text-orange-600"; // 5-14 minutes - short
+    return "text-red-600"; // under 5 minutes - very short
 };
 
 /**
@@ -115,11 +115,11 @@ export const getDurationDisplay = (seconds: number): { text: string; color: stri
     let icon = "🕒";
     const minutes = Math.floor(seconds / 60);
 
-    if (minutes >= 45) icon = "🎯"; // পুরো ক্লাস
-    else if (minutes >= 30) icon = "👍"; // ভালো
-    else if (minutes >= 15) icon = "👌"; // মাঝারি
-    else if (minutes >= 5) icon = "⚠️"; // কম
-    else icon = "❌"; // খুব কম
+    if (minutes >= 45) icon = "🎯"; // Full class
+    else if (minutes >= 30) icon = "👍"; // Good
+    else if (minutes >= 15) icon = "👌"; // Moderate
+    else if (minutes >= 5) icon = "⚠️"; // Short
+    else icon = "❌"; // Very short
 
     return { text, color, icon };
 };

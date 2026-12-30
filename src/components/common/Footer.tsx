@@ -58,7 +58,9 @@ export function Footer() {
               <p className="text-base font-bold text-white leading-tight">
                 {INSTITUTE_INFO.name}
               </p>
-              <p className="text-xs text-[#9CA3AF]">{INSTITUTE_INFO.nameBn}</p>
+              <p className="text-xs text-[#9CA3AF]">
+                Government Technical Institute &bull; Est. {INSTITUTE_INFO.heritage.foundedYear}
+              </p>
             </div>
           </div>
 

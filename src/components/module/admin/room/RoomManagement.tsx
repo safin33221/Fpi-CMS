@@ -113,15 +113,15 @@ export default function RoomManagement({ rooms }: Props) {
                 <div>
                     <div className="flex items-center gap-2">
                         <Badge variant="outline" className="text-primary font-semibold">
-                            ক্যাম্পাস অবকাঠামো
+                            Campus Infrastructure
                         </Badge>
-                        <span className="text-xs text-muted-foreground">• রুম ও ল্যাব তালিকা</span>
+                        <span className="text-xs text-muted-foreground">• Rooms &amp; Labs Directory</span>
                     </div>
                     <h1 className="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-foreground mt-1">
-                        ক্লাসরুম ও ল্যাব ব্যবস্থাপনা (Rooms & Labs)
+                        Rooms &amp; Labs Management
                     </h1>
                     <p className="text-sm text-muted-foreground mt-0.5">
-                        ফেনী পলিটেকনিক ইনস্টিটিউটের সকল ক্লাসরুম, কম্পিউটার ল্যাব ও ওয়ার্কশপ নিয়ন্ত্রণ
+                        Manage all classrooms, computer labs, and workshops at Feni Polytechnic Institute
                     </p>
                 </div>
 
@@ -130,7 +130,7 @@ export default function RoomManagement({ rooms }: Props) {
                     className="gap-2 font-medium"
                 >
                     <Plus className="h-4 w-4" />
-                    নতুন রুম যুক্ত করুন
+                    Add New Room
                 </Button>
             </div>
 
@@ -139,40 +139,40 @@ export default function RoomManagement({ rooms }: Props) {
                 <div className="rounded-xl border bg-card p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
                         <DoorOpen className="h-4 w-4 text-primary" />
-                        মোট ক্লাসরুম ও ল্যাব
+                        Total Rooms &amp; Labs
                     </div>
                     <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
-                        {stats.totalRooms} <span className="text-xs font-normal text-muted-foreground">টি</span>
+                        {stats.totalRooms} <span className="text-xs font-normal text-muted-foreground">rooms</span>
                     </div>
                 </div>
 
                 <div className="rounded-xl border bg-card p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
                         <Users className="h-4 w-4 text-emerald-600" />
-                        মোট আসন সংখ্যা
+                        Total Seating Capacity
                     </div>
                     <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
-                        {stats.totalCapacity.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">সিট</span>
+                        {stats.totalCapacity.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">seats</span>
                     </div>
                 </div>
 
                 <div className="rounded-xl border bg-card p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
                         <Building2 className="h-4 w-4 text-blue-600" />
-                        ক্যাম্পাস ভবন সংখ্যা
+                        Campus Buildings
                     </div>
                     <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
-                        {stats.totalBuildings} <span className="text-xs font-normal text-muted-foreground">টি ভবন</span>
+                        {stats.totalBuildings} <span className="text-xs font-normal text-muted-foreground">buildings</span>
                     </div>
                 </div>
 
                 <div className="rounded-xl border bg-card p-4 shadow-xs">
                     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
                         <CheckCircle2 className="h-4 w-4 text-violet-600" />
-                        সক্রিয় ক্লাসরুম
+                        Active Rooms
                     </div>
                     <div className="text-2xl font-semibold tabular-nums mt-2 text-foreground">
-                        {stats.activeRooms} <span className="text-xs font-normal text-muted-foreground">টি সক্রিয়</span>
+                        {stats.activeRooms} <span className="text-xs font-normal text-muted-foreground">active</span>
                     </div>
                 </div>
             </div>
@@ -182,7 +182,7 @@ export default function RoomManagement({ rooms }: Props) {
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder="রুম নম্বর বা ভবনের নাম দিয়ে খুঁজুন..."
+                        placeholder="Search by room code or building name..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-9 h-10"
@@ -195,12 +195,12 @@ export default function RoomManagement({ rooms }: Props) {
                         onValueChange={(val) => setSelectedBuilding(val ?? "ALL")}
                     >
                         <SelectTrigger className="w-full h-10">
-                            <SelectValue placeholder="সব ভবন (All Buildings)">
-                                {selectedBuilding === "ALL" ? "সব ভবন (All Buildings)" : selectedBuilding}
+                            <SelectValue placeholder="All Buildings">
+                                {selectedBuilding === "ALL" ? "All Buildings" : selectedBuilding}
                             </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="ALL">সব ভবন (All Buildings)</SelectItem>
+                            <SelectItem value="ALL">All Buildings</SelectItem>
                             {buildings.map((b) => (
                                 <SelectItem key={b} value={b}>
                                     {b}
@@ -217,11 +217,11 @@ export default function RoomManagement({ rooms }: Props) {
                     <table className="w-full text-left text-sm">
                         <thead className="bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 border-b text-xs font-semibold uppercase tracking-wider">
                             <tr>
-                                <th className="p-3.5 pl-4">রুম নম্বর / কোড</th>
-                                <th className="p-3.5">ভবন / কমপ্লেক্সের নাম</th>
-                                <th className="p-3.5">ধারণক্ষমতা (Capacity)</th>
-                                <th className="p-3.5">অবস্থা (Status)</th>
-                                <th className="p-3.5 pr-4 text-right">অ্যাকশন</th>
+                                <th className="p-3.5 pl-4">Room Code / Number</th>
+                                <th className="p-3.5">Building / Complex</th>
+                                <th className="p-3.5">Capacity</th>
+                                <th className="p-3.5">Status</th>
+                                <th className="p-3.5 pr-4 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -246,22 +246,22 @@ export default function RoomManagement({ rooms }: Props) {
                                     <td className="p-3.5">
                                         {room.capacity ? (
                                             <Badge variant="outline" className="font-mono text-xs">
-                                                {room.capacity} সিট
+                                                {room.capacity} seats
                                             </Badge>
                                         ) : (
-                                            <span className="text-xs text-muted-foreground italic">অনির্দিষ্ট</span>
+                                            <span className="text-xs text-muted-foreground italic">Unspecified</span>
                                         )}
                                     </td>
                                     <td className="p-3.5">
                                         {room.isActive ? (
                                             <Badge variant="default" className="text-[11px] gap-1">
                                                 <CheckCircle2 className="h-3 w-3" />
-                                                সক্রিয়
+                                                Active
                                             </Badge>
                                         ) : (
                                             <Badge variant="secondary" className="text-[11px] gap-1">
                                                 <XCircle className="h-3 w-3" />
-                                                নিষ্ক্রিয়
+                                                Inactive
                                             </Badge>
                                         )}
                                     </td>
@@ -273,7 +273,7 @@ export default function RoomManagement({ rooms }: Props) {
                                             onClick={() => setEditingRoom(room)}
                                         >
                                             <Edit2 className="h-3.5 w-3.5 mr-1" />
-                                            এডিট
+                                            Edit
                                         </Button>
                                         <Button
                                             variant="ghost"
@@ -282,7 +282,7 @@ export default function RoomManagement({ rooms }: Props) {
                                             onClick={() => setRoomToDelete(room)}
                                         >
                                             <Trash2 className="h-3.5 w-3.5 mr-1" />
-                                            মুছুন
+                                            Delete
                                         </Button>
                                     </td>
                                 </tr>
@@ -292,9 +292,9 @@ export default function RoomManagement({ rooms }: Props) {
                                 <tr>
                                     <td colSpan={5} className="p-8 text-center text-muted-foreground">
                                         <DoorOpen className="h-10 w-10 mx-auto opacity-40 mb-2" />
-                                        <p className="font-semibold text-sm">কোনো ক্লাসরুম বা ল্যাব পাওয়া যায়নি</p>
+                                        <p className="font-semibold text-sm">No classrooms or labs found</p>
                                         <p className="text-xs text-muted-foreground mt-0.5">
-                                            উপরে &ldquo;নতুন রুম যুক্ত করুন&rdquo; বাটনে ক্লিক করে ক্যাম্পাস রুম এন্ট্রি দিন।
+                                            Click &ldquo;Add New Room&rdquo; above to add a campus room entry.
                                         </p>
                                     </td>
                                 </tr>
@@ -324,26 +324,25 @@ export default function RoomManagement({ rooms }: Props) {
             >
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>রুম মুছে ফেলতে চান?</AlertDialogTitle>
+                        <AlertDialogTitle>Delete Room?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            আপনি{" "}
+                            You are about to delete{" "}
                             <span className="font-bold text-slate-900 dark:text-slate-100">
-                                রুম {roomToDelete?.roomCode || roomToDelete?.code} (
+                                Room {roomToDelete?.roomCode || roomToDelete?.code} (
                                 {roomToDelete?.buildingName || roomToDelete?.name})
-                            </span>{" "}
-                            মুছে ফেলতে চাচ্ছেন। যদি কোনো রুটিনে এই রুমটি ইতিমধ্যে ব্যবহৃত হয়ে থাকে,
-                            তবে এটি ডাটা সুরক্ষার স্বার্থে স্বয়ংক্রিয়ভাবে নিষ্ক্রিয় (Inactive) হিসেবে সংরক্ষিত থাকবে।
+                            </span>
+                            . If this room is already referenced in any class routine, it will be automatically marked as Inactive to preserve historical data.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel disabled={isDeleting}>বাতিল</AlertDialogCancel>
+                        <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleDelete}
                             disabled={isDeleting}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
                             {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            নিশ্চিত করুন
+                            Confirm
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
