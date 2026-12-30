@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import {
+  ArrowUpRight,
   Clock,
-  ExternalLink,
   Globe,
   Mail,
   MapPin,
@@ -9,6 +9,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import {
+  Reveal,
+  SectionEyebrow,
+} from "@/components/module/public/shared/EditorialMotion";
 import { PublicPageHeader } from "@/components/module/public/shared/PublicPageHeader";
 import { INSTITUTE_INFO, LEADERSHIP } from "@/data/instituteInfo";
 
@@ -26,74 +30,74 @@ export default function ContactPage() {
   return (
     <div className="bg-white">
       <PublicPageHeader
-        eyebrow="Contact & Campus Directions"
+        eyebrow="Contact & Directions"
+        eyebrowIndex="01"
         title="Contact Feni Polytechnic Institute"
         description={`Reach the Administrative Office, Registrar Desk, or Academic Departments of ${INSTITUTE_INFO.name} during official government working hours.`}
         breadcrumbs={[{ label: "Contact" }]}
         meta={`Institute Code: ${INSTITUTE_INFO.instituteCode} • ${INSTITUTE_INFO.address.postal}`}
       />
 
-      <section className="w-full py-12 sm:py-16">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:items-start">
-          {/* Left: Verified Official Contact Details */}
-          <div className="space-y-5">
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-bold text-[#0F172A]">
-                Official Postal Address
-              </h2>
-              <div className="mt-4 flex items-start gap-3 text-sm text-slate-600">
-                <MapPin
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#1E3A5F]"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <p className="font-semibold text-[#0F172A]">
+      <section className="w-full py-14 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:items-start lg:gap-16">
+          {/* Left: Structured Hairline Contact Directory Ledger (No Boxed Card Stack) */}
+          <Reveal y={12}>
+            <SectionEyebrow index="02" label="Official Channels" />
+            <h2 className="mt-3 text-2xl font-bold tracking-[-0.025em] text-[#111827]">
+              Administrative Contact Directory
+            </h2>
+
+            <dl className="mt-8 divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
+              {/* Postal Address */}
+              <div className="grid gap-2 py-5 sm:grid-cols-[170px_1fr] sm:gap-6">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6B7280]">
+                  <MapPin className="h-4 w-4 text-[#0B5D3B]" aria-hidden="true" />
+                  Postal Address
+                </dt>
+                <dd className="space-y-1 text-sm leading-relaxed text-[#374151]">
+                  <p className="font-bold text-[#111827]">
                     {INSTITUTE_INFO.name} ({INSTITUTE_INFO.nameBn})
                   </p>
                   <p>{INSTITUTE_INFO.address.postal}</p>
-                  <p className="text-xs leading-relaxed text-slate-500">
+                  <p className="text-[13.5px] text-[#6B7280]">
                     {INSTITUTE_INFO.address.landmark}
                   </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  <Phone className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
-                  Official Telephone
-                </div>
-                <div className="mt-3 space-y-1.5 text-sm font-semibold tabular-nums text-[#0F172A]">
-                  <p>
-                    <a
-                      href={`tel:${INSTITUTE_INFO.contact.primaryPhone}`}
-                      className="hover:text-[#1E3A5F] hover:underline"
-                    >
-                      {INSTITUTE_INFO.contact.primaryPhone}
-                    </a>
-                  </p>
-                  <p>
-                    <a
-                      href={`tel:${INSTITUTE_INFO.contact.secondaryPhone.replace(/-/g, "")}`}
-                      className="hover:text-[#1E3A5F] hover:underline"
-                    >
-                      {INSTITUTE_INFO.contact.secondaryPhone}
-                    </a>
-                  </p>
-                </div>
+                </dd>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  <Mail className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
-                  Email &amp; Web Portal
-                </div>
-                <div className="mt-3 space-y-1.5 text-sm">
-                  <p className="font-semibold text-[#0F172A]">
+              {/* Official Telephone */}
+              <div className="grid gap-2 py-5 sm:grid-cols-[170px_1fr] sm:gap-6">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6B7280]">
+                  <Phone className="h-4 w-4 text-[#0B5D3B]" aria-hidden="true" />
+                  Telephone
+                </dt>
+                <dd className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm font-semibold tabular-nums text-[#111827]">
+                  <a
+                    href={`tel:${INSTITUTE_INFO.contact.primaryPhone}`}
+                    className="transition-colors duration-200 editorial-ease hover:text-[#0B5D3B] hover:underline"
+                  >
+                    {INSTITUTE_INFO.contact.primaryPhone}
+                  </a>
+                  <a
+                    href={`tel:${INSTITUTE_INFO.contact.secondaryPhone.replace(/-/g, "")}`}
+                    className="transition-colors duration-200 editorial-ease hover:text-[#0B5D3B] hover:underline"
+                  >
+                    {INSTITUTE_INFO.contact.secondaryPhone}
+                  </a>
+                </dd>
+              </div>
+
+              {/* Email & Web Portal */}
+              <div className="grid gap-2 py-5 sm:grid-cols-[170px_1fr] sm:gap-6">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6B7280]">
+                  <Mail className="h-4 w-4 text-[#0B5D3B]" aria-hidden="true" />
+                  Email &amp; Web
+                </dt>
+                <dd className="space-y-1.5 text-sm">
+                  <p className="font-semibold text-[#111827]">
                     <a
                       href={`mailto:${INSTITUTE_INFO.contact.email}`}
-                      className="break-all hover:text-[#1E3A5F] hover:underline"
+                      className="break-all transition-colors duration-200 editorial-ease hover:text-[#0B5D3B] hover:underline"
                     >
                       {INSTITUTE_INFO.contact.email}
                     </a>
@@ -103,87 +107,110 @@ export default function ContactPage() {
                       href={INSTITUTE_INFO.contact.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#1E3A5F] hover:underline"
+                      className="group inline-flex items-center gap-1.5 font-medium text-[#0B5D3B] hover:underline"
                     >
                       <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                      {INSTITUTE_INFO.contact.websiteDisplay}
+                      <span>{INSTITUTE_INFO.contact.websiteDisplay}</span>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 transition-transform duration-200 editorial-ease group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
+                        aria-hidden="true"
+                      />
                     </a>
                   </p>
-                </div>
+                </dd>
               </div>
-            </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  <Clock className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
+              {/* Office Hours */}
+              <div className="grid gap-2 py-5 sm:grid-cols-[170px_1fr] sm:gap-6">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6B7280]">
+                  <Clock className="h-4 w-4 text-[#0B5D3B]" aria-hidden="true" />
                   Office Hours
-                </div>
-                <p className="mt-2.5 text-sm font-semibold text-[#0F172A]">
-                  Sunday – Thursday
-                </p>
-                <p className="mt-0.5 text-xs tabular-nums text-slate-600">
-                  9:00 AM – 5:00 PM (Closed on Friday, Saturday &amp; Govt. Holidays)
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                  Office of the Principal
-                </div>
-                <p className="mt-2.5 text-sm font-semibold text-[#0F172A]">
-                  {principal.name}
-                </p>
-                {principal.phone && (
-                  <p className="mt-0.5 text-xs tabular-nums text-slate-600">
-                    Mobile:{" "}
-                    <a
-                      href={`tel:${principal.phone.replace(/-/g, "")}`}
-                      className="font-medium text-[#1E3A5F] hover:underline"
-                    >
-                      {principal.phone}
-                    </a>
+                </dt>
+                <dd className="text-sm text-[#374151]">
+                  <p className="font-semibold text-[#111827]">Sunday – Thursday</p>
+                  <p className="mt-0.5 text-[13.5px] tabular-nums text-[#4B5563]">
+                    9:00 AM – 5:00 PM (Closed on Friday, Saturday &amp; Govt. Holidays)
                   </p>
-                )}
+                </dd>
               </div>
-            </div>
-          </div>
 
-          {/* Right: Campus Location Map Panel */}
-          <div className="overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-b from-[#F4F7FB] to-emerald-50/40 shadow-2xs">
-            <div className="border-b border-slate-200 bg-white px-6 py-4">
-              <h2 className="text-base font-bold text-[#0B1F3A]">
-                Campus Location &amp; Directions
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Malipur-3900, Feni Sadar — approx. 0.5 km east of Feni Sadar Hospital
-              </p>
-            </div>
-
-            <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-xs">
-                <MapPin className="h-6 w-6" aria-hidden="true" />
+              {/* Office of the Principal */}
+              <div className="grid gap-2 py-5 sm:grid-cols-[170px_1fr] sm:gap-6">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6B7280]">
+                  <ShieldCheck
+                    className="h-4 w-4 text-[#0B5D3B]"
+                    aria-hidden="true"
+                  />
+                  Principal&apos;s Desk
+                </dt>
+                <dd className="text-sm text-[#374151]">
+                  <p className="font-semibold text-[#111827]">{principal.name}</p>
+                  {principal.phone && (
+                    <p className="mt-0.5 text-[13.5px] tabular-nums text-[#4B5563]">
+                      Mobile:{" "}
+                      <a
+                        href={`tel:${principal.phone.replace(/-/g, "")}`}
+                        className="font-semibold text-[#0B5D3B] hover:underline"
+                      >
+                        {principal.phone}
+                      </a>
+                    </p>
+                  )}
+                </dd>
               </div>
-              <p className="mt-4 text-sm font-bold text-[#0B1F3A]">
+            </dl>
+          </Reveal>
+
+          {/* Right: Editorial Campus Location & Directions Panel */}
+          <Reveal delay={0.06} y={12}>
+            <div className="border-t-2 border-[#0B5D3B] bg-[#F8FAFC] p-7 sm:p-9">
+              <SectionEyebrow index="03" label="Campus Directions" />
+
+              <h2 className="mt-3 text-xl font-bold tracking-[-0.02em] text-[#111827] sm:text-2xl">
                 Faleshwar Mouza, Malipur, Feni-3900
+              </h2>
+
+              <p className="mt-3 text-[15px] leading-relaxed text-[#374151]">
+                Situated on the north side of the Old Dhaka–Chattogram Highway, approximately
+                0.5 km east of Feni Sadar Hospital and easily accessible from Feni Town and
+                Mohipal Bus Terminal.
               </p>
-              <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-600">
-                Situated on the north side of the Old Dhaka–Chattogram Highway, easily
-                accessible from Feni Town and Mohipal Bus Terminal.
-              </p>
+
+              <dl className="mt-6 divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] text-sm">
+                <div className="flex justify-between py-3">
+                  <dt className="text-[#6B7280]">BTEB Institute Code</dt>
+                  <dd className="font-bold tabular-nums text-[#0B5D3B]">
+                    {INSTITUTE_INFO.instituteCode}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-3">
+                  <dt className="text-[#6B7280]">Post Code</dt>
+                  <dd className="font-semibold tabular-nums text-[#111827]">
+                    {INSTITUTE_INFO.address.postCode}
+                  </dd>
+                </div>
+                <div className="flex justify-between py-3">
+                  <dt className="text-[#6B7280]">District</dt>
+                  <dd className="font-medium text-[#111827]">
+                    {INSTITUTE_INFO.address.district}, {INSTITUTE_INFO.address.country}
+                  </dd>
+                </div>
+              </dl>
 
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#0B1F3A] to-[#153B6B] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:opacity-95"
+                className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#111827] px-5 py-3 text-sm font-medium text-white transition-colors duration-200 editorial-ease hover:bg-[#0B5D3B]"
               >
-                Open Campus Location in Google Maps
-                <ExternalLink className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                <span>Open Campus Location in Google Maps</span>
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
+                  aria-hidden="true"
+                />
               </a>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </div>

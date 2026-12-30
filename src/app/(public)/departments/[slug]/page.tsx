@@ -4,15 +4,15 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
-  Briefcase,
   CheckCircle2,
-  FlaskConical,
   Mail,
   Phone,
-  Users,
 } from "lucide-react";
 
+import {
+  Reveal,
+  SectionEyebrow,
+} from "@/components/module/public/shared/EditorialMotion";
 import { PublicPageHeader } from "@/components/module/public/shared/PublicPageHeader";
 import {
   ALL_DEPARTMENTS,
@@ -88,137 +88,131 @@ export default async function DepartmentDetailPage({
         }
       />
 
-      <section className="w-full py-12 sm:py-16">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
-          {/* Main Left Column */}
-          <div className="space-y-8">
+      <section className="w-full py-14 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:items-start lg:gap-16">
+          {/* Main Left Column — Open Hairline-Separated Editorial Sections */}
+          <div className="space-y-14">
             {/* Core Subjects */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex items-center gap-2.5">
-                <BookOpen className="h-5 w-5 text-[#1E3A5F]" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-[#0F172A]">
-                  Core Curriculum &amp; Key Subjects
-                </h2>
-              </div>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {department.coreSubjects.map((subject) => (
+            <Reveal y={12}>
+              <SectionEyebrow index="01" label="Curriculum" />
+              <h2 className="mt-3 text-xl font-bold tracking-[-0.02em] text-[#111827] sm:text-2xl">
+                Core Curriculum &amp; Key Subjects
+              </h2>
+              <ul className="mt-6 grid gap-px border border-[#E5E7EB] bg-[#E5E7EB] sm:grid-cols-2">
+                {department.coreSubjects.map((subject, idx) => (
                   <li
                     key={subject}
-                    className="flex items-start gap-2.5 rounded-lg border border-slate-100 bg-[#F8FAFC] p-3 text-sm text-slate-700"
+                    className="flex items-start gap-3 bg-white p-4 text-sm text-[#374151] transition-colors duration-200 editorial-ease hover:bg-[#F8FAFC]"
                   >
-                    <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
-                      aria-hidden="true"
-                    />
-                    <span>{subject}</span>
+                    <span className="mt-0.5 text-xs font-bold tabular-nums text-[#0B5D3B]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="leading-relaxed">{subject}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
 
             {/* Workshops & Labs */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex items-center gap-2.5">
-                <FlaskConical className="h-5 w-5 text-[#1E3A5F]" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-[#0F172A]">
-                  Workshops &amp; Laboratory Facilities
-                </h2>
-              </div>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
-                {department.labsAndWorkshops.map((lab) => (
+            <Reveal delay={0.04} y={12}>
+              <SectionEyebrow index="02" label="Practical Training" />
+              <h2 className="mt-3 text-xl font-bold tracking-[-0.02em] text-[#111827] sm:text-2xl">
+                Workshops &amp; Laboratory Facilities
+              </h2>
+              <ul className="mt-6 divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] text-sm text-[#374151]">
+                {department.labsAndWorkshops.map((lab, idx) => (
                   <li
                     key={lab}
-                    className="flex items-center gap-2.5 rounded-lg border border-slate-200/80 px-4 py-3"
+                    className="flex items-center justify-between gap-4 px-2 py-3.5 transition-colors duration-200 editorial-ease hover:bg-[#F8FAFC]"
                   >
-                    <span className="h-2 w-2 rounded-full bg-[#1E3A5F]" aria-hidden="true" />
-                    <span>{lab}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-bold tabular-nums text-[#9CA3AF]">
+                        L{String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-medium text-[#111827]">{lab}</span>
+                    </div>
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B5D3B]" aria-hidden="true" />
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
 
             {/* Career & Progression */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex items-center gap-2.5">
-                <Briefcase className="h-5 w-5 text-[#1E3A5F]" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-[#0F172A]">
-                  Career Pathways &amp; Higher Study
-                </h2>
-              </div>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
+            <Reveal delay={0.06} y={12}>
+              <SectionEyebrow index="03" label="Career Outcomes" />
+              <h2 className="mt-3 text-xl font-bold tracking-[-0.02em] text-[#111827] sm:text-2xl">
+                Career Pathways &amp; Higher Study
+              </h2>
+              <ul className="mt-6 space-y-3.5 border-l-[3px] border-[#0B5D3B] pl-5 text-[15px] leading-relaxed text-[#374151]">
                 {department.careerPaths.map((path) => (
                   <li key={path} className="flex items-start gap-2.5">
                     <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#0B5D3B]"
                       aria-hidden="true"
                     />
                     <span>{path}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
           </div>
 
-          {/* Right Sidebar */}
-          <aside className="space-y-6">
-            {/* Shift Capacity Card */}
+          {/* Right Sticky Sidebar — Open Specification Ledger */}
+          <aside className="space-y-10 lg:sticky lg:top-28">
             {department.isDiplomaTechnology && (
-              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#0F172A]">
+              <Reveal y={12}>
+                <h3 className="border-b-2 border-[#111827] pb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#111827]">
                   Shift &amp; Seat Capacity
                 </h3>
-                <dl className="mt-4 divide-y divide-slate-200 text-sm">
-                  <div className="flex justify-between py-2.5">
-                    <dt className="text-slate-600">1st Shift (Morning)</dt>
-                    <dd className="font-bold tabular-nums text-[#0F172A]">
+                <dl className="divide-y divide-[#E5E7EB] border-b border-[#E5E7EB] text-sm">
+                  <div className="flex justify-between py-3">
+                    <dt className="text-[#6B7280]">1st Shift (Morning)</dt>
+                    <dd className="font-bold tabular-nums text-[#111827]">
                       {department.morningSeats} Seats
                     </dd>
                   </div>
-                  <div className="flex justify-between py-2.5">
-                    <dt className="text-slate-600">2nd Shift (Day)</dt>
-                    <dd className="font-bold tabular-nums text-[#0F172A]">
+                  <div className="flex justify-between py-3">
+                    <dt className="text-[#6B7280]">2nd Shift (Day)</dt>
+                    <dd className="font-bold tabular-nums text-[#111827]">
                       {department.daySeats} Seats
                     </dd>
                   </div>
-                  <div className="flex justify-between py-2.5">
-                    <dt className="text-slate-600">Total Annual Intake</dt>
-                    <dd className="font-bold tabular-nums text-[#1E3A5F]">
+                  <div className="flex justify-between py-3">
+                    <dt className="text-[#6B7280]">Total Annual Intake</dt>
+                    <dd className="rounded-sm bg-[#ECFDF5] px-2 py-0.5 font-bold tabular-nums text-[#0B5D3B]">
                       {department.totalSeats} Seats
                     </dd>
                   </div>
-                  <div className="flex justify-between py-2.5">
-                    <dt className="text-slate-600">Group Structure</dt>
-                    <dd className="font-medium text-[#0F172A]">{department.groups}</dd>
+                  <div className="flex justify-between py-3">
+                    <dt className="text-[#6B7280]">Group Structure</dt>
+                    <dd className="font-medium text-[#111827]">{department.groups}</dd>
                   </div>
-                  <div className="flex justify-between py-2.5">
-                    <dt className="text-slate-600">Duration</dt>
-                    <dd className="font-medium text-[#0F172A]">4 Years (8 Semesters)</dd>
+                  <div className="flex justify-between py-3">
+                    <dt className="text-[#6B7280]">Duration</dt>
+                    <dd className="font-medium text-[#111827]">4 Years (8 Semesters)</dd>
                   </div>
                 </dl>
-              </div>
+              </Reveal>
             )}
 
-            {/* Faculty & Craft Instructor Section */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#0F172A]">
-                  Faculty &amp; Craft Instructors
-                </h3>
-              </div>
+            {/* Faculty & Contact Specification */}
+            <Reveal delay={0.05} y={12}>
+              <h3 className="border-b-2 border-[#111827] pb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#111827]">
+                Faculty &amp; Craft Instructors
+              </h3>
 
-              <div className="mt-4 space-y-3 text-sm text-slate-600">
+              <div className="mt-4 space-y-3.5 text-sm text-[#374151]">
                 {liveDept?.head?.user?.name ? (
-                  <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3.5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <div className="border-l-[3px] border-[#0B5D3B] bg-[#F8FAFC] px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0B5D3B]">
                       Department Head
                     </p>
-                    <p className="mt-0.5 font-bold text-[#0F172A]">
+                    <p className="mt-0.5 font-bold text-[#111827]">
                       {liveDept.head.user.name}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-xs leading-relaxed text-slate-600">
+                  <p className="text-sm leading-relaxed text-[#4B5563]">
                     Instruction is led by Chief Instructors, Senior Instructors, Junior
                     Instructors, and Craft Instructors appointed by the Directorate of Technical
                     Education (DTE) for both Morning and Day shifts.
@@ -226,51 +220,59 @@ export default async function DepartmentDetailPage({
                 )}
 
                 {liveDept?.morningCi?.user?.name && (
-                  <p className="text-xs text-slate-700">
-                    <strong>1st Shift CI:</strong> {liveDept.morningCi.user.name}
+                  <p className="text-sm text-[#374151]">
+                    <strong className="text-[#111827]">1st Shift CI:</strong>{" "}
+                    {liveDept.morningCi.user.name}
                   </p>
                 )}
                 {liveDept?.dayCi?.user?.name && (
-                  <p className="text-xs text-slate-700">
-                    <strong>2nd Shift CI:</strong> {liveDept.dayCi.user.name}
+                  <p className="text-sm text-[#374151]">
+                    <strong className="text-[#111827]">2nd Shift CI:</strong>{" "}
+                    {liveDept.dayCi.user.name}
                   </p>
                 )}
 
-                <div className="space-y-1.5 border-t border-slate-100 pt-3 text-xs">
+                <div className="space-y-2 border-t border-[#E5E7EB] pt-4 text-sm">
                   <a
                     href={`tel:${INSTITUTE_INFO.contact.primaryPhone}`}
-                    className="flex items-center gap-2 tabular-nums text-slate-600 hover:text-[#0F172A]"
+                    className="flex items-center gap-2 tabular-nums text-[#374151] transition-colors duration-200 editorial-ease hover:text-[#0B5D3B]"
                   >
-                    <Phone className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <Phone className="h-3.5 w-3.5 text-[#0B5D3B]" aria-hidden="true" />
                     {INSTITUTE_INFO.contact.primaryPhone}
                   </a>
                   <a
                     href={`mailto:${INSTITUTE_INFO.contact.email}`}
-                    className="flex items-center gap-2 text-slate-600 hover:text-[#0F172A]"
+                    className="flex items-center gap-2 text-[#374151] transition-colors duration-200 editorial-ease hover:text-[#0B5D3B]"
                   >
-                    <Mail className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <Mail className="h-3.5 w-3.5 text-[#0B5D3B]" aria-hidden="true" />
                     {INSTITUTE_INFO.contact.email}
                   </a>
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-col gap-2">
+              <div className="mt-6 flex flex-col gap-2.5">
                 <Link
                   href="/admission"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1E3A5F] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0F172A]"
+                  className="group inline-flex items-center justify-center gap-2 rounded-md bg-[#0B5D3B] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200 editorial-ease hover:bg-[#094A2F]"
                 >
-                  Admission Information
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Admission Information</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:translate-x-[3px]"
+                    aria-hidden="true"
+                  />
                 </Link>
                 <Link
                   href="/departments"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                  className="group inline-flex items-center justify-center gap-2 rounded-md border border-[#D1D5DB] bg-white px-5 py-2.5 text-sm font-medium text-[#111827] transition-colors duration-200 editorial-ease hover:border-[#0B5D3B] hover:bg-[#F8FAFC] hover:text-[#0B5D3B]"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  All Departments
+                  <ArrowLeft
+                    className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:-translate-x-[3px]"
+                    aria-hidden="true"
+                  />
+                  <span>All Departments</span>
                 </Link>
               </div>
-            </div>
+            </Reveal>
           </aside>
         </div>
       </section>

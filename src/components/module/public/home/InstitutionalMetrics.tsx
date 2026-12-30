@@ -1,38 +1,30 @@
-import { Building2, Clock, Layers, Users } from "lucide-react";
+import { Reveal } from "@/components/module/public/shared/EditorialMotion";
 import { INSTITUTE_INFO } from "@/data/instituteInfo";
 
 const METRICS = [
   {
-    label: "Annual Intake Capacity",
+    label: "Annual Seats",
     value: INSTITUTE_INFO.intake.totalAnnualSeats.toLocaleString("en-US"),
-    subtext: `${INSTITUTE_INFO.intake.morningShiftSeats} Morning / ${INSTITUTE_INFO.intake.dayShiftSeats} Day Seats`,
-    icon: Users,
-    bar: "bg-blue-600",
-    iconBox: "bg-blue-50 text-blue-700 border-blue-100",
+    subtext: `${INSTITUTE_INFO.intake.morningShiftSeats} Morning + ${INSTITUTE_INFO.intake.dayShiftSeats} Day`,
+    accent: true,
   },
   {
     label: "Diploma Technologies",
     value: String(INSTITUTE_INFO.intake.diplomaTechnologiesCount),
-    subtext: "Plus Non-Tech Science & Humanities Dept.",
-    icon: Layers,
-    bar: "bg-emerald-600",
-    iconBox: "bg-emerald-50 text-emerald-700 border-emerald-100",
+    subtext: "Plus Non-Tech Science & Humanities",
+    accent: false,
   },
   {
     label: "Academic Shifts",
     value: String(INSTITUTE_INFO.intake.shiftsCount),
     subtext: "1st Shift (Morning) & 2nd Shift (Day)",
-    icon: Clock,
-    bar: "bg-indigo-600",
-    iconBox: "bg-indigo-50 text-indigo-700 border-indigo-100",
+    accent: false,
   },
   {
     label: "BTEB Institute Code",
     value: INSTITUTE_INFO.instituteCode,
-    subtext: "4-Year Diploma-in-Engineering (8 Semesters)",
-    icon: Building2,
-    bar: "bg-amber-600",
-    iconBox: "bg-amber-50 text-amber-700 border-amber-100",
+    subtext: "4-Year Diploma (8 Semesters)",
+    accent: true,
   },
 ];
 
@@ -40,43 +32,43 @@ export function InstitutionalMetrics() {
   return (
     <section
       aria-label="Institutional overview metrics"
-      className="w-full border-b border-slate-200/80 bg-[#F4F7FB] py-8 sm:py-10"
+      className="w-full border-y border-[#E5E7EB] bg-[#F8FAFC]"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {METRICS.map((metric) => {
-            const Icon = metric.icon;
-            return (
+        <Reveal y={10}>
+          <dl className="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            {METRICS.map((metric, idx) => (
               <div
                 key={metric.label}
-                className="group relative overflow-hidden rounded-xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#0B1F3A]/5"
+                className={`py-7 sm:py-9 ${
+                  idx === 0
+                    ? "lg:pr-8"
+                    : idx === METRICS.length - 1
+                      ? "lg:pl-8"
+                      : "lg:px-8"
+                } ${
+                  idx % 2 === 1 ? "sm:border-l sm:border-[#E5E7EB] sm:pl-8 lg:border-l-0" : "sm:pr-8 lg:pr-8"
+                } ${
+                  idx >= 2 ? "sm:border-t sm:border-[#E5E7EB] lg:border-t-0" : ""
+                }`}
               >
-                <div
-                  className={`absolute inset-x-0 top-0 h-1 ${metric.bar}`}
-                  aria-hidden="true"
-                />
-                <div className="flex items-start gap-4">
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${metric.iconBox}`}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-slate-500">
-                      {metric.label}
-                    </p>
-                    <p className="mt-1 text-2xl font-extrabold tracking-tight tabular-nums text-[#0B1F3A]">
-                      {metric.value}
-                    </p>
-                    <p className="mt-1 text-xs leading-snug text-slate-600">
-                      {metric.subtext}
-                    </p>
-                  </div>
-                </div>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
+                  {metric.label}
+                </dt>
+                <dd
+                  className={`mt-2.5 text-[36px] font-bold leading-none tracking-[-0.03em] tabular-nums sm:text-[40px] ${
+                    metric.accent ? "text-[#0B5D3B]" : "text-[#111827]"
+                  }`}
+                >
+                  {metric.value}
+                </dd>
+                <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#4B5563]">
+                  {metric.subtext}
+                </p>
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </dl>
+        </Reveal>
       </div>
     </section>
   );

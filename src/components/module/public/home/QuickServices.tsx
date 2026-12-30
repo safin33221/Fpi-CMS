@@ -1,122 +1,157 @@
 import Link from "next/link";
-import {
-  Award,
-  CalendarDays,
-  Clock,
-  Compass,
-  Download,
-  ExternalLink,
-  FileCheck2,
-  Home,
-  type LucideIcon,
-} from "lucide-react";
-import { QUICK_SERVICES } from "@/data/instituteInfo";
+import { ArrowUpRight } from "lucide-react";
 
-const SERVICE_STYLES: Record<string, { icon: LucideIcon; box: string }> = {
-  "Academic Calendar": {
-    icon: CalendarDays,
-    box: "border-blue-100 bg-blue-50 text-blue-700 group-hover:bg-blue-700 group-hover:text-white",
+import {
+  Reveal,
+  SectionEyebrow,
+} from "@/components/module/public/shared/EditorialMotion";
+import { INSTITUTE_INFO, QUICK_SERVICES } from "@/data/instituteInfo";
+
+interface DirectoryLink {
+  label: string;
+  description: string;
+  href: string;
+  external?: boolean;
+}
+
+interface DirectoryColumn {
+  heading: string;
+  index: string;
+  items: DirectoryLink[];
+}
+
+function findService(label: string): DirectoryLink {
+  const found = QUICK_SERVICES.find((s) => s.label === label);
+  return (
+    found ?? {
+      label,
+      description: "",
+      href: "/",
+    }
+  );
+}
+
+const DIRECTORY_COLUMNS: DirectoryColumn[] = [
+  {
+    index: "A",
+    heading: "Academics",
+    items: [
+      findService("Academic Calendar"),
+      findService("Class Routine"),
+      findService("Exam Results"),
+    ],
   },
-  "Class Routine": {
-    icon: Clock,
-    box: "border-indigo-100 bg-indigo-50 text-indigo-700 group-hover:bg-indigo-700 group-hover:text-white",
+  {
+    index: "B",
+    heading: "Student Services",
+    items: [
+      findService("Forms & Downloads"),
+      findService("Hostel Info"),
+      {
+        label: "Campus ERP Portal",
+        description: "Student & faculty attendance, routine & records",
+        href: "/login",
+      },
+    ],
   },
-  "Exam Results": {
-    icon: Award,
-    box: "border-amber-100 bg-amber-50 text-amber-700 group-hover:bg-amber-600 group-hover:text-white",
+  {
+    index: "C",
+    heading: "Campus & Governance",
+    items: [
+      findService("Citizen Charter"),
+      findService("Rover Scouts"),
+      {
+        label: "Official Govt. Portal",
+        description: `Verified notices on ${INSTITUTE_INFO.contact.websiteDisplay}`,
+        href: INSTITUTE_INFO.contact.website,
+        external: true,
+      },
+    ],
   },
-  "Citizen Charter": {
-    icon: FileCheck2,
-    box: "border-emerald-100 bg-emerald-50 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white",
-  },
-  "Forms & Downloads": {
-    icon: Download,
-    box: "border-cyan-100 bg-cyan-50 text-cyan-800 group-hover:bg-cyan-700 group-hover:text-white",
-  },
-  "Hostel Info": {
-    icon: Home,
-    box: "border-teal-100 bg-teal-50 text-teal-700 group-hover:bg-teal-700 group-hover:text-white",
-  },
-  "Rover Scouts": {
-    icon: Compass,
-    box: "border-emerald-100 bg-emerald-50 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white",
-  },
-};
+];
 
 export function QuickServices() {
   return (
     <section
       aria-labelledby="quick-services-heading"
-      className="w-full bg-gradient-to-b from-[#F4F7FB] to-[#EDF3FA] py-14 sm:py-20"
+      className="w-full bg-[#F8FAFC] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
-            <span className="h-1.5 w-6 rounded-full bg-emerald-600" aria-hidden="true" />
-            Student &amp; Citizen E-Services
-          </div>
+        <Reveal y={12} className="max-w-2xl">
+          <SectionEyebrow index="04" label="E-Services & Directory" />
           <h2
             id="quick-services-heading"
-            className="mt-2.5 text-2xl font-bold tracking-tight text-[#0B1F3A] sm:text-3xl"
+            className="mt-3.5 text-2xl font-bold tracking-[-0.025em] text-[#111827] sm:text-4xl"
           >
             Quick Access &amp; Institutional Resources
           </h2>
-        </div>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#374151]">
+            Direct links to academic schedules, BTEB examinations, student residential services,
+            and government public charters.
+          </p>
+        </Reveal>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {QUICK_SERVICES.map((service) => {
-            const style =
-              SERVICE_STYLES[service.label] ?? SERVICE_STYLES["Citizen Charter"];
-            const Icon = style.icon;
-            const content = (
-              <>
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${style.box}`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+        {/* Clean 3-Column Typographic Directory List */}
+        <Reveal delay={0.06} y={12}>
+          <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
+            {DIRECTORY_COLUMNS.map((column) => (
+              <div key={column.heading}>
+                <div className="flex items-center justify-between border-b-2 border-[#111827] pb-3">
+                  <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#111827]">
+                    {column.heading}
+                  </h3>
+                  <span className="text-xs font-semibold tabular-nums text-[#0B5D3B]">
+                    {column.index}
+                  </span>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-sm font-bold text-[#0B1F3A] group-hover:text-[#153B6B]">
-                    <span className="truncate">{service.label}</span>
-                    {service.external && (
-                      <ExternalLink
-                        className="h-3 w-3 shrink-0 text-slate-400"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {service.description}
-                  </p>
-                </div>
-              </>
-            );
 
-            if (service.external) {
-              return (
-                <a
-                  key={service.label}
-                  href={service.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-start gap-3.5 rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md hover:shadow-[#0B1F3A]/5"
-                >
-                  {content}
-                </a>
-              );
-            }
+                <ul className="divide-y divide-[#E5E7EB]">
+                  {column.items.map((item) => {
+                    const rowInner = (
+                      <div className="flex items-start justify-between gap-4 py-4">
+                        <div className="min-w-0">
+                          <p className="text-[15px] font-semibold text-[#111827] transition-colors duration-200 editorial-ease group-hover:text-[#0B5D3B]">
+                            {item.label}
+                          </p>
+                          <p className="mt-1 text-[13.5px] leading-relaxed text-[#4B5563]">
+                            {item.description}
+                          </p>
+                        </div>
 
-            return (
-              <Link
-                key={service.label}
-                href={service.href}
-                className="group flex items-start gap-3.5 rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md hover:shadow-[#0B1F3A]/5"
-              >
-                {content}
-              </Link>
-            );
-          })}
-        </div>
+                        <ArrowUpRight
+                          className="mt-1 h-4 w-4 shrink-0 text-[#6B7280] transition-transform duration-200 editorial-ease group-hover:translate-x-[2px] group-hover:-translate-y-[2px] group-hover:text-[#0B5D3B]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    );
+
+                    return (
+                      <li key={item.label} className="border-b border-[#E5E7EB] last:border-b">
+                        {item.external ? (
+                          <a
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group block px-1 transition-colors duration-200 editorial-ease hover:bg-white"
+                          >
+                            {rowInner}
+                          </a>
+                        ) : (
+                          <Link
+                            href={item.href}
+                            className="group block px-1 transition-colors duration-200 editorial-ease hover:bg-white"
+                          >
+                            {rowInner}
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -205,4 +205,38 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* Editorial Public Portal Motion Primitives */
+  .editorial-ease {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-underline {
+    position: relative;
+  }
+
+  .nav-underline::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.25rem;
+    height: 2px;
+    background-color: #0B5D3B;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-underline:hover::after,
+  .nav-underline[data-active="true"]::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-underline::after,
+  .editorial-ease {
+    transition-duration: 0.01ms !important;
+  }
 }
