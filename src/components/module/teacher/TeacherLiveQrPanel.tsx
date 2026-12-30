@@ -150,29 +150,49 @@ export default function TeacherLiveQrPanel({
     }
   }, [session]);
 
-  const autoEndActiveSession = useCallback(() => {
+  const autoEndActiveSession = useCallback((updateLocalState = false) => {
     const current = activeSessionRef.current;
     if (
       current &&
       (current.status === "ACTIVE" || current.status === "PAUSED")
     ) {
       activeSessionRef.current = null;
+      if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
       endQrSessionKeepalive(current.id);
+      if (updateLocalState && mountedRef.current) {
+        setProjectorMode(false);
+        setSession((prev) =>
+          prev && prev.id === current.id ? { ...prev, status: "ENDED" } : prev
+        );
+      }
     }
   }, []);
 
   useEffect(() => {
     mountedRef.current = true;
-    const handlePageHide = () => {
-      autoEndActiveSession();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        autoEndActiveSession(true);
+      }
     };
+    const handlePageHide = () => {
+      autoEndActiveSession(true);
+    };
+    const handleBeforeUnload = () => {
+      autoEndActiveSession(false);
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("beforeunload", handleBeforeUnload);
     return () => {
       mountedRef.current = false;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
       if (rotationTimerRef.current) clearTimeout(rotationTimerRef.current);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      autoEndActiveSession();
+      autoEndActiveSession(false);
     };
   }, [autoEndActiveSession]);
 
@@ -314,8 +334,17 @@ export default function TeacherLiveQrPanel({
 
   const handleStartOrResume = useCallback(async () => {
     if (!subjectAssignmentId) return;
+    const isPageLeft = () =>
+      !mountedRef.current ||
+      (typeof document !== "undefined" && document.visibilityState === "hidden");
+
+    if (isPageLeft()) return;
     setStarting(true);
     const gps = await getTeacherGps();
+    if (isPageLeft()) {
+      if (mountedRef.current) setStarting(false);
+      return;
+    }
     const res = await startQrSession({
       subjectAssignmentId,
       date,
@@ -326,19 +355,24 @@ export default function TeacherLiveQrPanel({
       ...(sessionShift ? { shift: sessionShift } : {}),
       ...gps,
     });
-    setStarting(false);
+    if (mountedRef.current) setStarting(false);
 
     if (!res.success || !res.data) {
-      toast.error(res.message || "Could not start attendance session");
+      if (mountedRef.current) {
+        toast.error(res.message || "Could not start attendance session");
+      }
       return;
     }
 
-    if (!mountedRef.current) {
+    if (isPageLeft()) {
       if (
         res.data.session.status === "ACTIVE" ||
         res.data.session.status === "PAUSED"
       ) {
         endQrSessionKeepalive(res.data.session.id);
+      }
+      if (mountedRef.current) {
+        setSession({ ...res.data.session, status: "ENDED" });
       }
       return;
     }

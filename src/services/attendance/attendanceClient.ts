@@ -94,17 +94,35 @@ export const updateQrSessionStatus = (
   );
 
 /**
- * Best-effort keepalive request to end an active session when the teacher
- * navigates away, switches mode/class, or closes the browser tab.
+ * Best-effort beacon/keepalive request to end an active session when the teacher
+ * leaves the page, switches tabs/apps, locks their phone, or closes the browser.
  */
 export const endQrSessionKeepalive = (sessionId: string) => {
+  const url = `/api/attendance/sessions/${sessionId}/status`;
+  const payload = JSON.stringify({ status: "ENDED" });
+
+  if (
+    typeof navigator !== "undefined" &&
+    typeof navigator.sendBeacon === "function"
+  ) {
+    try {
+      const blob = new Blob([payload], { type: "application/json" });
+      if (navigator.sendBeacon(url, blob)) {
+        return;
+      }
+    } catch {
+      // fall through to keepalive fetch
+    }
+  }
+
   if (typeof fetch === "undefined") return;
   try {
-    void fetch(`/api/attendance/sessions/${sessionId}/status`, {
-      method: "PATCH",
+    void fetch(url, {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "ENDED" }),
+      body: payload,
       keepalive: true,
+      credentials: "include",
       cache: "no-store",
     }).catch(() => {});
   } catch {
