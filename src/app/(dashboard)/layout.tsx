@@ -16,7 +16,7 @@ export default async function Layout({
     const user: IUser | null = await myProfile();
 
     if (!user) {
-        redirect("/login");
+        redirect("/login?session=expired");
     }
 
     const isMobilePwaRole =

@@ -9,15 +9,18 @@ type RouteConfig = {
 const authRoutes: string[] = [
   "/login",
   "/forgot-password",
+  "/get-start",
 ];
 
 const commonProtectedRoutes: RouteConfig = {
   exact: [
     "/my-profile",
+    "/profile",
     "/settings",
     "/change-password",
+    "/campus-notices",
   ],
-  patterns: [],
+  patterns: [/^\/campus-notices(\/.*)?$/],
 };
 
 const adminProtectedRoutes: RouteConfig = {
@@ -237,7 +240,7 @@ export const canAccessRoute = (
       );
 
     case "ADMIN":
-      return role === "ADMIN";
+      return role === "ADMIN" || role === "PRINCIPAL";
 
     case "REGISTRAR":
       return role === "REGISTRAR";
