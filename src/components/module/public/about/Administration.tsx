@@ -34,7 +34,7 @@ export function Administration({ liveDepartments }: AdministrationProps) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal y={12} className="max-w-2xl">
-          <SectionEyebrow index="05" label="Leadership & Council" />
+          <SectionEyebrow index="06" label="Leadership & Council" />
           <h2
             id="admin-heading"
             className="mt-3 text-2xl font-bold tracking-[-0.025em] text-[#111827] sm:text-3xl"

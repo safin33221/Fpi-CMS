@@ -54,6 +54,13 @@ export interface CampusFacility {
   category: string;
 }
 
+export interface HistoricalMilestone {
+  year: string;
+  title: string;
+  detail: string;
+  highlight?: boolean;
+}
+
 export const INSTITUTE_INFO = {
   name: "Feni Polytechnic Institute",
   nameBn: "ফেনী সরকারি পলিটেকনিক ইনস্টিটিউট",
@@ -65,6 +72,21 @@ export const INSTITUTE_INFO = {
   programTitle: "4-Year Diploma-in-Engineering (8 Semesters)",
   establishedNote:
     "Government technical institution under the Directorate of Technical Education (DTE), affiliated with BTEB.",
+  heritage: {
+    foundedDate: "29 February 1964",
+    foundedShort: "EST. 29 FEB 1964",
+    foundedYear: 1964,
+    upgradedYear: 1972,
+    legacyYearsLabel: "62+",
+    originalName: "Feni Technical Institute",
+    motto: "Come for technology, go out for growth.",
+    campusAreaAcres: "15.97",
+    campusAreaSqm: "64,600 m²",
+    workshopsCount: "~20",
+    residentialHallsCount: 3,
+    auditoriumSeats: 600,
+    scoutUnitsSummary: "2 Rover Scout Units + 1 Girls-in-Rover Unit",
+  },
   address: {
     postal: "Post: Malipur, Post Code: 3900, Feni Sadar, Feni",
     short: "Malipur, Feni Sadar, Feni-3900, Bangladesh",
@@ -390,42 +412,78 @@ export function getDepartmentBySlug(slug: string): DepartmentInfo | undefined {
   return ALL_DEPARTMENTS.find((dept) => dept.slug === slug);
 }
 
+export const HISTORICAL_MILESTONES: HistoricalMilestone[] = [
+  {
+    year: "1964",
+    title: "Foundation — Feni Technical Institute (29 Feb 1964)",
+    detail:
+      "Established as Feni Technical Institute with Civil and Mechanical Technology to expand skilled engineering education in the region.",
+    highlight: true,
+  },
+  {
+    year: "1972",
+    title: "Polytechnic Upgrade",
+    detail:
+      "Upgraded to Feni Polytechnic Institute following the introduction of Power Technology.",
+    highlight: true,
+  },
+  {
+    year: "1978",
+    title: "Electrical Expansion",
+    detail:
+      "Launched Electrical Technology, supporting Bangladesh's growing power and industrial grid.",
+  },
+  {
+    year: "2002",
+    title: "Digital Era",
+    detail:
+      "Introduced Computer Technology (now Computer Science & Technology), bridging regional students into IT and software.",
+  },
+  {
+    year: "2006",
+    title: "Present Six-Technology Structure",
+    detail:
+      "Launched Architecture & Interior Design Technology (AIDT), now Architecture Technology, completing the institute's 6 core engineering technologies.",
+    highlight: true,
+  },
+];
+
 export const INFRASTRUCTURE_FACILITIES: CampusFacility[] = [
   {
-    title: "Administrative Building (2-Story)",
+    title: "Administrative & Academic Buildings",
     detail:
-      "Houses the Office of the Principal, Vice Principal, Registrar section, Academic & Accounts branches, and Administrative Conference Room.",
-    category: "Administration",
+      "2-story Administrative Building housing the Principal's office, Registrar, and Accounts branches alongside a 3-story Academic Building for Morning and Day shift classrooms.",
+    category: "Core Buildings",
   },
   {
-    title: "Academic Building (3-Story)",
+    title: "~20 Practical Workshops & Laboratories",
     detail:
-      "Multi-story academic block accommodating classrooms, departmental offices, drawing studios, and examination halls for Morning and Day shifts.",
-    category: "Academics",
-  },
-  {
-    title: "Technology Workshops & Laboratories",
-    detail:
-      "Dedicated practical workshops and laboratories for Civil, Electrical, Computer Science & Technology, Mechanical, Power, Architecture, and Non-Tech sciences.",
+      "Approximately 20 specialized workshops and laboratories supporting hands-on training across Civil, Electrical, CST, Mechanical, Power, Architecture, and Non-Tech sciences.",
     category: "Practical Training",
   },
   {
-    title: "Student Hostels",
+    title: "3 Residential Student Halls",
     detail:
-      "On-campus residential hostel facilities supporting students from across Feni and neighboring districts.",
+      "Three on-campus residential student halls providing structured accommodation for learners from across Feni and neighboring districts.",
     category: "Residential",
   },
   {
-    title: "Bangladesh Scouts — Rover Unit",
+    title: "600-Seat Campus Auditorium",
     detail:
-      "Active Feni Polytechnic Institute Rover Scout Group promoting leadership, community service, and campus discipline.",
-    category: "Co-Curricular",
+      "Dedicated 600-seat auditorium hosting technical seminars, academic orientations, cultural assemblies, and national observances.",
+    category: "Assembly & Events",
   },
   {
-    title: "Central Library & Study Resources",
+    title: "Campus Mosque, Pond, Playgrounds & Quarters",
     detail:
-      "Technical textbooks, BTEB syllabus archives, engineering handbooks, and quiet reading space for students and instructors.",
-    category: "Learning Resources",
+      "15.97-acre campus in Faleshwar Mouza featuring a campus mosque, scenic pond, open playgrounds, Principal's bungalow, and teacher/staff quarters.",
+    category: "Campus Life",
+  },
+  {
+    title: "Rover Scout & Girls-in-Rover Units",
+    detail:
+      "Active 2 Rover Scout units and 1 Girls-in-Rover Scout unit under Bangladesh Scouts, cultivating leadership, community service, and campus discipline.",
+    category: "Co-Curricular",
   },
 ];
 
