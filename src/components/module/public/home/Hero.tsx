@@ -28,7 +28,7 @@ export default function Hero() {
 
   return (
     <section className="w-full bg-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:gap-14 lg:py-20">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-6 pb-10 sm:px-6 lg:grid-cols-[1fr_1.08fr] lg:gap-14 lg:pt-9 lg:pb-12">
         {/* Left: Open Asymmetric Editorial Identity & Actions */}
         <Reveal y={12} className="flex flex-col items-start">
           <SectionEyebrow

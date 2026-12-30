@@ -67,7 +67,7 @@ export default function AboutHero() {
               <div className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 shadow-xs">
                 <span className="h-2 w-2 rounded-full bg-[#0B5D3B]" aria-hidden="true" />
                 <span className="text-xs font-semibold tabular-nums text-[#111827]">
-                  Main Entrance Gate • Malipur, Feni
+                  Main Entrance Gate •  Feni
                 </span>
               </div>
             </div>
