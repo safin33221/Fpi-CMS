@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ExternalLink, Menu, X } from "lucide-react";
 
 import SiteLogo from "@/components/shared/SiteLogo";
 import { ALL_DEPARTMENTS, INSTITUTE_INFO } from "@/data/instituteInfo";
@@ -13,6 +13,7 @@ interface NavChild {
   label: string;
   href: string;
   meta?: string;
+  external?: boolean;
 }
 
 interface NavItem {
@@ -56,7 +57,19 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Syllabus & Downloads", href: "/academics#downloads" },
     ],
   },
-  { label: "Admission", href: "/admission" },
+  {
+    label: "Admission",
+    href: "/admission",
+    children: [
+      { label: "Admission Info & Seat Matrix", href: "/admission" },
+      {
+        label: "Apply Online (BTEB Portal)",
+        href: "https://btebadmission.gov.bd",
+        meta: "New Tab",
+        external: true,
+      },
+    ],
+  },
   { label: "Notices", href: "/notices" },
   { label: "Contact", href: "/contact" },
 ];
@@ -125,25 +138,41 @@ export default function Navbar() {
 
                   <div className="invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition-all duration-200 editorial-ease group-hover:visible group-hover:opacity-100">
                     <div className="w-72 rounded-md border border-[#E5E7EB] bg-white p-1.5 shadow-sm">
-                      {item.children.map((child) => (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          className={cn(
-                            "group/item flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm transition-colors duration-200 editorial-ease",
-                            pathname === child.href
-                              ? "bg-[#ECFDF5] font-medium text-[#0B5D3B]"
-                              : "text-[#374151] hover:bg-[#F8FAFC] hover:text-[#0B5D3B]"
-                          )}
-                        >
-                          <span className="truncate">{child.label}</span>
-                          {child.meta && (
-                            <span className="shrink-0 text-xs tabular-nums text-[#6B7280] group-hover/item:text-[#0B5D3B]">
-                              {child.meta}
-                            </span>
-                          )}
-                        </Link>
-                      ))}
+                      {item.children.map((child) =>
+                        child.external ? (
+                          <a
+                            key={child.href}
+                            href={child.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group/item flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm font-medium text-[#0B5D3B] transition-colors duration-200 editorial-ease hover:bg-[#ECFDF5]"
+                          >
+                            <span className="truncate">{child.label}</span>
+                            <ExternalLink
+                              className="h-3.5 w-3.5 shrink-0 text-[#0B5D3B]"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        ) : (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            className={cn(
+                              "group/item flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm transition-colors duration-200 editorial-ease",
+                              pathname === child.href
+                                ? "bg-[#ECFDF5] font-medium text-[#0B5D3B]"
+                                : "text-[#374151] hover:bg-[#F8FAFC] hover:text-[#0B5D3B]"
+                            )}
+                          >
+                            <span className="truncate">{child.label}</span>
+                            {child.meta && (
+                              <span className="shrink-0 text-xs tabular-nums text-[#6B7280] group-hover/item:text-[#0B5D3B]">
+                                {child.meta}
+                              </span>
+                            )}
+                          </Link>
+                        )
+                      )}
                     </div>
                   </div>
                 </div>
@@ -247,16 +276,30 @@ export default function Navbar() {
 
                     {isExpanded && (
                       <div className="ml-3 mt-1 space-y-0.5 border-l border-[#E5E7EB] pl-3">
-                        {item.children.map((child) => (
-                          <Link
-                            key={child.href}
-                            href={child.href}
-                            onClick={() => setMobileOpen(false)}
-                            className="block rounded-md px-3 py-2 text-sm text-[#4B5563] transition-colors duration-150 hover:bg-[#F8FAFC] hover:text-[#111827]"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
+                        {item.children.map((child) =>
+                          child.external ? (
+                            <a
+                              key={child.href}
+                              href={child.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setMobileOpen(false)}
+                              className="flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-medium text-[#0B5D3B] transition-colors duration-150 hover:bg-[#ECFDF5]"
+                            >
+                              <span>{child.label}</span>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              onClick={() => setMobileOpen(false)}
+                              className="block rounded-md px-3 py-2 text-sm text-[#4B5563] transition-colors duration-150 hover:bg-[#F8FAFC] hover:text-[#111827]"
+                            >
+                              {child.label}
+                            </Link>
+                          )
+                        )}
                       </div>
                     )}
                   </div>

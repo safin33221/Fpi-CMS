@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, MapPin } from "lucide-react";
 
 import {
   Reveal,
@@ -68,16 +68,18 @@ export default function Hero() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3.5">
-            <Link
-              href="/admission"
+            <a
+              href="https://btebadmission.gov.bd"
+              target="_blank"
+              rel="noopener noreferrer"
               className="group inline-flex h-11 items-center gap-2 rounded-md bg-[#0B5D3B] px-6 text-sm font-medium text-white transition-colors duration-200 editorial-ease hover:bg-[#094A2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D3B] focus-visible:ring-offset-2"
             >
-              <span>Admission Info</span>
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:translate-x-[3px]"
+              <span>Apply for Admission</span>
+              <ExternalLink
+                className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:translate-x-[2px]"
                 aria-hidden="true"
               />
-            </Link>
+            </a>
 
             <Link
               href="/notices"
@@ -130,23 +132,7 @@ export default function Hero() {
                 </div>
               ))}
 
-              {/* Subtle Floating Solid White Status Tag at Bottom-Left */}
-              <div className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-2.5 rounded-md border border-[#E5E7EB] bg-white px-3.5 py-2 shadow-xs">
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full bg-[#0B5D3B]"
-                  aria-hidden="true"
-                />
-                <span className="text-xs font-semibold tracking-tight tabular-nums text-[#111827]">
-                  {INSTITUTE_INFO.intake.totalAnnualSeats.toLocaleString("en-US")}{" "}
-                  Annual Seats
-                </span>
-                <span className="text-[#D1D5DB]" aria-hidden="true">
-                  •
-                </span>
-                <span className="text-xs font-medium tabular-nums text-[#0B5D3B]">
-                  {INSTITUTE_INFO.intake.shiftsCount} Shifts
-                </span>
-              </div>
+          
             </div>
           </div>
 

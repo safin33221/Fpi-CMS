@@ -188,16 +188,18 @@ export default async function DepartmentDetailPage({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/admission"
+              <a
+                href="https://btebadmission.gov.bd"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group inline-flex h-11 items-center gap-2 rounded-md bg-[#0B5D3B] px-6 text-sm font-medium text-white transition-colors duration-200 editorial-ease hover:bg-[#094A2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D3B] focus-visible:ring-offset-2"
               >
-                <span>Admission Info</span>
+                <span>Apply for Admission</span>
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:translate-x-[3px]"
                   aria-hidden="true"
                 />
-              </Link>
+              </a>
 
               <Link
                 href="/academics#downloads"
@@ -603,16 +605,18 @@ export default async function DepartmentDetailPage({
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
-                <Link
-                  href="/admission"
+                <a
+                  href="https://btebadmission.gov.bd"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="group inline-flex h-12 items-center justify-center gap-2 rounded-md bg-[#0B5D3B] px-6 text-sm font-medium text-white transition-colors duration-200 editorial-ease hover:bg-[#094A2F]"
                 >
-                  <span>Admission Information</span>
+                  <span>Apply on BTEB Admission Portal</span>
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:translate-x-[3px]"
                     aria-hidden="true"
                   />
-                </Link>
+                </a>
 
                 <Link
                   href="/departments"

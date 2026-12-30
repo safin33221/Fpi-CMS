@@ -40,6 +40,7 @@ import {
     ChevronUp,
     PanelLeftClose,
     PanelLeftOpen,
+    X,
     LucideIcon,
 } from "lucide-react";
 
@@ -53,6 +54,9 @@ interface Props {
     userInfo: IUser;
     navItems: NavSection[];
     dashboardHome: string;
+    mode?: "desktop" | "mobile";
+    onNavigate?: () => void;
+    onClose?: () => void;
 }
 
 const iconMap: Record<string, LucideIcon> = {
@@ -94,9 +98,14 @@ export default function DashboardSidebarContent({
     userInfo,
     navItems,
     dashboardHome,
+    mode = "desktop",
+    onNavigate,
+    onClose,
 }: Props) {
+    const isMobile = mode === "mobile";
     const pathname = usePathname();
     const [collapsed, setCollapsed] = useState(false);
+    const isCollapsed = isMobile ? false : collapsed;
     const navRef = useRef<HTMLElement>(null);
     const [canScrollUp, setCanScrollUp] = useState(false);
     const [canScrollDown, setCanScrollDown] = useState(false);
@@ -124,6 +133,7 @@ export default function DashboardSidebarContent({
     });
 
     useEffect(() => {
+        if (isMobile) return;
         let active = true;
         Promise.resolve().then(() => {
             if (!active) return;
@@ -137,7 +147,7 @@ export default function DashboardSidebarContent({
         return () => {
             active = false;
         };
-    }, []);
+    }, [isMobile]);
 
     useEffect(() => {
         navItems.forEach((section) => {
@@ -199,20 +209,26 @@ export default function DashboardSidebarContent({
     return (
         <aside
             className={cn(
-                "flex h-dvh flex-col border-r border-sidebar-border bg-sidebar select-none transition-[width] duration-200 ease-in-out",
-                collapsed ? "w-[68px]" : "w-60"
+                "flex h-dvh flex-col bg-sidebar select-none transition-[width] duration-200 ease-in-out",
+                isMobile
+                    ? "w-full"
+                    : cn(
+                          "border-r border-sidebar-border",
+                          isCollapsed ? "w-[68px]" : "w-60"
+                      )
             )}
         >
-            {/* Brand Header + Collapse Toggle */}
+            {/* Brand Header + Collapse / Close Toggle */}
             <div
                 className={cn(
                     "shrink-0 h-14 px-3 border-b border-sidebar-border flex items-center",
-                    collapsed ? "justify-center" : "justify-between gap-2"
+                    isCollapsed ? "justify-center" : "justify-between gap-2"
                 )}
             >
-                {!collapsed && (
+                {!isCollapsed && (
                     <Link
                         href={dashboardHome}
+                        onClick={onNavigate}
                         className="flex items-center gap-2.5 min-w-0"
                     >
                         <SiteLogo size={32} priority />
@@ -227,19 +243,31 @@ export default function DashboardSidebarContent({
                     </Link>
                 )}
 
-                <button
-                    type="button"
-                    onClick={toggleCollapse}
-                    title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
-                >
-                    {collapsed ? (
-                        <PanelLeftOpen className="h-4 w-4" />
-                    ) : (
-                        <PanelLeftClose className="h-4 w-4" />
-                    )}
-                </button>
+                {isMobile ? (
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        title="Close menu"
+                        aria-label="Close navigation menu"
+                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
+                    >
+                        <X className="h-4 w-4" />
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={toggleCollapse}
+                        title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
+                    >
+                        {isCollapsed ? (
+                            <PanelLeftOpen className="h-4 w-4" />
+                        ) : (
+                            <PanelLeftClose className="h-4 w-4" />
+                        )}
+                    </button>
+                )}
             </div>
 
             {/* Navigation Groups */}
@@ -286,17 +314,19 @@ export default function DashboardSidebarContent({
                                         <Link
                                             key={item.href}
                                             href={item.href}
-                                            title={collapsed ? item.title : undefined}
+                                            onClick={onNavigate}
+                                            title={isCollapsed ? item.title : undefined}
                                             className={cn(
-                                                "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors duration-150",
-                                                collapsed && "justify-center px-2",
+                                                "flex items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors duration-150",
+                                                isMobile ? "py-2.5" : "py-2",
+                                                isCollapsed && "justify-center px-2",
                                                 active
                                                     ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                                                     : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                                             )}
                                         >
                                             <Icon className="h-4 w-4 shrink-0" />
-                                            {!collapsed && (
+                                            {!isCollapsed && (
                                                 <span className="truncate">{item.title}</span>
                                             )}
                                         </Link>
@@ -310,7 +340,7 @@ export default function DashboardSidebarContent({
 
                     return (
                         <div key={section.title} className="space-y-1">
-                            {!collapsed ? (
+                            {!isCollapsed ? (
                                 <button
                                     type="button"
                                     onClick={() => toggleSection(section.title!)}
@@ -328,7 +358,7 @@ export default function DashboardSidebarContent({
                                 <div className="mx-2 my-1 border-t border-border/70" />
                             )}
 
-                            {(collapsed || isOpen) && (
+                            {(isCollapsed || isOpen) && (
                                 <div className="space-y-0.5">
                                     {section.items.map((item) => {
                                         const Icon = iconMap[item.icon] ?? LayoutDashboard;
@@ -341,17 +371,19 @@ export default function DashboardSidebarContent({
                                             <Link
                                                 key={item.href}
                                                 href={item.href}
-                                                title={collapsed ? item.title : undefined}
+                                                onClick={onNavigate}
+                                                title={isCollapsed ? item.title : undefined}
                                                 className={cn(
-                                                    "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors duration-150",
-                                                    collapsed && "justify-center px-2",
+                                                    "flex items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors duration-150",
+                                                    isMobile ? "py-2.5" : "py-2",
+                                                    isCollapsed && "justify-center px-2",
                                                     active
                                                         ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                                                         : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                                                 )}
                                             >
                                                 <Icon className="h-4 w-4 shrink-0" />
-                                                {!collapsed && (
+                                                {!isCollapsed && (
                                                     <span className="truncate">{item.title}</span>
                                                 )}
                                             </Link>
@@ -383,14 +415,14 @@ export default function DashboardSidebarContent({
                         )}
                     >
                         <ChevronDown className="h-3.5 w-3.5" />
-                        {!collapsed && <span>More</span>}
+                        {!isCollapsed && <span>More</span>}
                     </button>
                 </div>
             </div>
 
             {/* Footer Profile & Logout */}
             <div className="shrink-0 p-2.5 border-t border-sidebar-border space-y-1.5">
-                {!collapsed && (
+                {!isCollapsed && (
                     <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-muted/60">
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-xs">
                             {userInfo?.name?.charAt(0)?.toUpperCase() ?? "U"}
@@ -406,7 +438,7 @@ export default function DashboardSidebarContent({
                     </div>
                 )}
 
-                <LogoutButton compact={collapsed} />
+                <LogoutButton compact={isCollapsed} />
             </div>
         </aside>
     );

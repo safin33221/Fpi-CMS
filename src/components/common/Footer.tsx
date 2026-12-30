@@ -30,6 +30,7 @@ const LINK_GROUPS: LinkGroup[] = [
     links: [
       { label: "About FPI", href: "/about" },
       { label: "Admission Information", href: "/admission" },
+      { label: "Apply Online (BTEB Admission)", href: "https://btebadmission.gov.bd", external: true },
       { label: "Notice Board", href: "/notices" },
       { label: "Campus Facilities & Hostels", href: "/about#infrastructure" },
       { label: "Contact & Location", href: "/contact" },

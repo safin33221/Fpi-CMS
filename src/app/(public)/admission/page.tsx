@@ -84,7 +84,7 @@ export default function AdmissionPage() {
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 rounded-md bg-[#0B5D3B] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200 editorial-ease hover:bg-[#094A2F]"
             >
-              <span>BTEB Admission Portal</span>
+              <span>Apply Now (BTEB Portal)</span>
               <ExternalLink
                 className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:translate-x-[2px]"
                 aria-hidden="true"
@@ -289,6 +289,18 @@ export default function AdmissionPage() {
               </div>
 
               <div className="flex flex-wrap gap-3">
+                <a
+                  href="https://btebadmission.gov.bd"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 rounded-md bg-[#0B5D3B] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200 editorial-ease hover:bg-[#094A2F]"
+                >
+                  <span>Apply on BTEB Portal</span>
+                  <ExternalLink
+                    className="h-4 w-4 transition-transform duration-200 editorial-ease group-hover:translate-x-[2px]"
+                    aria-hidden="true"
+                  />
+                </a>
                 <Link
                   href="/notices"
                   className="group inline-flex items-center gap-1.5 rounded-md border border-[#D1D5DB] bg-white px-5 py-2.5 text-sm font-medium text-[#111827] transition-colors duration-200 editorial-ease hover:border-[#0B5D3B] hover:text-[#0B5D3B]"

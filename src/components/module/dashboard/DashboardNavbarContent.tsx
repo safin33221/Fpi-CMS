@@ -7,6 +7,7 @@ import {
     Bell,
     ChevronRight,
     KeyRound,
+    Menu,
     Plus,
     Search,
     Settings,
@@ -33,7 +34,13 @@ import {
     CommandItem,
     CommandList,
 } from "@/components/ui/command";
+import {
+    Sheet,
+    SheetContent,
+    SheetTitle,
+} from "@/components/ui/sheet";
 import LogoutButton from "@/components/shared/logoutButton";
+import DashboardSidebarContent from "./DashboardSidebarContent";
 
 interface Props {
     user: IUser;
@@ -93,6 +100,7 @@ export default function DashboardNavbarContent({
     const pathname = usePathname();
     const router = useRouter();
     const [commandOpen, setCommandOpen] = useState(false);
+    const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -122,34 +130,46 @@ export default function DashboardNavbarContent({
 
     return (
         <>
-            <div className="flex h-14 items-center justify-between gap-4 px-4 md:px-6">
-                {/* Left: Breadcrumbs */}
-                <nav
-                    aria-label="Breadcrumb"
-                    className="flex items-center gap-1.5 min-w-0 text-[13px]"
-                >
-                    <Link
-                        href={dashboardHome}
-                        className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+            <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
+                {/* Left: Mobile Sidebar Trigger + Breadcrumbs */}
+                <div className="flex items-center gap-2 min-w-0">
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="lg:hidden shrink-0 -ml-1.5 text-foreground hover:bg-muted"
+                        onClick={() => setMobileSidebarOpen(true)}
+                        aria-label="Open navigation menu"
                     >
-                        ERP
-                    </Link>
+                        <Menu className="h-5 w-5" />
+                    </Button>
 
-                    {breadcrumbs.map((crumb, idx) => (
-                        <div key={idx} className="flex items-center gap-1.5 min-w-0">
-                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
-                            <span
-                                className={
-                                    crumb.isLast
-                                        ? "font-medium text-foreground truncate"
-                                        : "text-muted-foreground truncate"
-                                }
-                            >
-                                {crumb.label}
-                            </span>
-                        </div>
-                    ))}
-                </nav>
+                    <nav
+                        aria-label="Breadcrumb"
+                        className="flex items-center gap-1.5 min-w-0 text-[13px]"
+                    >
+                        <Link
+                            href={dashboardHome}
+                            className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                        >
+                            ERP
+                        </Link>
+
+                        {breadcrumbs.map((crumb, idx) => (
+                            <div key={idx} className="flex items-center gap-1.5 min-w-0">
+                                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
+                                <span
+                                    className={
+                                        crumb.isLast
+                                            ? "font-medium text-foreground truncate"
+                                            : "text-muted-foreground truncate"
+                                    }
+                                >
+                                    {crumb.label}
+                                </span>
+                            </div>
+                        ))}
+                    </nav>
+                </div>
 
                 {/* Right: Search, Quick Action, Notifications, User Menu */}
                 <div className="flex items-center gap-2 shrink-0">
@@ -252,6 +272,25 @@ export default function DashboardNavbarContent({
                     </DropdownMenu>
                 </div>
             </div>
+
+            {/* Mobile & Tablet Slide-Over Sidebar Drawer */}
+            <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
+                <SheetContent
+                    side="left"
+                    showCloseButton={false}
+                    className="w-[272px] max-w-[85vw] p-0 gap-0 border-r border-sidebar-border bg-sidebar"
+                >
+                    <SheetTitle className="sr-only">Dashboard Navigation</SheetTitle>
+                    <DashboardSidebarContent
+                        userInfo={user}
+                        navItems={navItems}
+                        dashboardHome={dashboardHome}
+                        mode="mobile"
+                        onNavigate={() => setMobileSidebarOpen(false)}
+                        onClose={() => setMobileSidebarOpen(false)}
+                    />
+                </SheetContent>
+            </Sheet>
 
             {/* Global Command Palette (Ctrl/Cmd + K) */}
             <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
